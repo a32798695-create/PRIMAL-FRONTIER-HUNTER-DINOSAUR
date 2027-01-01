@@ -43,6 +43,8 @@ signature and signal** that is there; add new ones freely.
 * Blender 5.3 as a Python module: `python3 script.py` with `import bpy` (enable Cycles with
   `bpy.ops.preferences.addon_enable(module='cycles')`, then `scene.render.engine = 'CYCLES'`). Also numpy, scipy, scikit-image, numba,
   trimesh, xatlas, fast-simplification, opensimplex, soundfile, Pillow, ffmpeg.
+* `tools/common/tex_import.py [--hq] <folder or files>` once for every new texture that is used in 3D, before importing: it switches on VRAM compression and
+  mipmaps and marks `*_normal` maps (a headless import otherwise keeps them uncompressed: slow and huge on a phone). `--hq` only for heroes.
 * `tools/common/import.sh` after adding assets, `tools/common/check.sh [filter]` must be clean before each commit,
   `tools/common/shot.sh shots.json [WxH]` renders any scene to PNG (read its header; then open the PNG with the Read tool and **look at
   it critically**). Numbers printed with each shot: draw calls, primitives, texture and buffer memory.
@@ -128,7 +130,12 @@ setting that changes nothing visible is a bug.
 
 **Humans** (lead): `res://assets/models/humans/fp_arms.glb`, first-person arms, bones `upperarm.L/R`, `forearm.L/R`, `hand.L/R`,
 `thumb_01..03.L/R`, `index_01..03`, `middle_01..03`, `ring_01..03`, `pinky_01..03`, finger poses as animations `pose_relaxed`, `pose_grip`,
-`pose_trigger`, `pose_forend`, `pose_pinch`, `pose_flat`. Arrives during milestone 1; until then build against the names.
+`pose_trigger`, `pose_forend`, `pose_pinch`, `pose_flat` (both hands in each; blend with `pose_flat` to open a grip for thicker handles).
+Use the ready scene `res://assets/models/humans/fp_arms.tscn` (root = eye position, looks along -Z, 11.8 k triangles, materials
+`res://assets/materials/humans/fp_hand.tres` and `fp_sleeve.tres`, shadows off). Bone axes: +Y runs along the bone, +Z is the back of the hand or
+finger, so bending a finger is a negative rotation about its own X on both sides. The skeleton contains the modifier `ForearmTwist`, which passes half of the
+wrist roll to `forearm_twist.*`: keep it the last child after your IK modifiers. Tested recipe: `TwoBoneIK3D` (upperarm, forearm, hand, target and
+pole markers) followed by `CopyTransformModifier3D` that copies the rotation of the target marker to the hand (`REFERENCE_TYPE_NODE`, not relative).
 
 **Stimuli**: whoever makes noise emits `Events.noise_emitted(position, radius, source, kind)`. Dinosaurs emit `footprint_made`. Strong shocks
 emit `camera_shake`.
