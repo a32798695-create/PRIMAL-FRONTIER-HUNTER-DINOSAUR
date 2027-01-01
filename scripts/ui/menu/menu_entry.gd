@@ -10,7 +10,10 @@ extends UiPressable
 		remark = value
 		queue_redraw()
 @export var font_size: int = 45
-@export var hero: bool = false
+@export var hero: bool = false:
+	set(value):
+		hero = value
+		update_minimum_size()
 
 var badge: int = 0:
 	set(value):
@@ -129,7 +132,8 @@ func _draw_savings(shift: float, center: float, ready_now: bool, pulse: float) -
 	var left := 86.0 + shift
 	var y := center + 25.0
 	var bar := Rect2(left, y, 300.0, 6.0)
-	draw_rect(bar, Color(0, 0, 0, 0.5))
+	draw_rect(bar.grow(1.0), Color(0, 0, 0, 0.45))
+	draw_rect(bar, Color(Ui.PARCHMENT, 0.20))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(lock_ratio, 0.0, 1.0), bar.size.y)), Ui.AMBER.lerp(Ui.AMBER_LIGHT, pulse))
 	var line := tr("Ready to unlock") if ready_now else lock_text
 	draw_string(Ui.font(&"label"), Vector2(bar.end.x + 16, y + 11), line, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Ui.AMBER_LIGHT if ready_now else Ui.PARCHMENT_DIM)

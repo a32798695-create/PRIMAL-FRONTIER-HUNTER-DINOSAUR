@@ -14,6 +14,7 @@ const TURNTABLE := preload("res://assets/shaders/ui/turntable.gdshader")
 ## Slow rotation when nobody touches it, degrees per second.
 @export var auto_spin: float = 9.0
 @export var placeholder_icon: StringName = &"rifle"
+@export var pool_color: Color = Color(0.46, 0.43, 0.33, 0.42)
 
 var stage: Stage = Stage.WEAPON
 
@@ -26,6 +27,7 @@ var _sun: DirectionalLight3D
 var _rim: DirectionalLight3D
 var _model: Node3D
 var _icon: TextureRect
+var _pool: Control
 var _path: String = ""
 var _loading: bool = false
 var _silhouette: bool = false
@@ -71,8 +73,22 @@ func _ready() -> void:
 	_icon.visible = false
 	# A container would stretch the picture over the viewport, so it lives beside it.
 	add_child(_icon, false, Node.INTERNAL_MODE_BACK)
+	# Pool of light behind the exhibit, so that dark steel stands out from a dark page.
+	_pool = Control.new()
+	_pool.show_behind_parent = true
+	_pool.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pool.draw.connect(_draw_pool)
+	add_child(_pool, false, Node.INTERNAL_MODE_FRONT)
 	resized.connect(_layout_icon)
 	_layout_icon()
+
+
+func _draw_pool() -> void:
+	var center := size * Vector2(0.5, 0.52)
+	var reach := Vector2(size.x * 0.62, size.y * 0.55)
+	var mote: Texture2D = load("res://assets/ui/textures/mote.png")
+	_pool.draw_texture_rect(mote, Rect2(center - reach * 1.35, reach * 2.7), false, Color(Ui.INK, 0.80))
+	_pool.draw_texture_rect(mote, Rect2(center - reach * 0.92, reach * 1.84), false, Color(pool_color, pool_color.a))
 
 
 func _layout_icon() -> void:
