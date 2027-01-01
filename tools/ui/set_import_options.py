@@ -6,7 +6,7 @@ import os
 import re
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-MIPMAPS = ["assets/icons/**/*.png.import", "assets/ui/textures/*.png.import", "assets/ui/logo/*.png.import", "assets/ui/art/*.import"]
+MIPMAPS = ["assets/icons/**/*.png.import", "assets/ui/textures/*.png.import", "assets/ui/*.png.import", "assets/ui/art/*.import"]
 
 
 def main() -> None:

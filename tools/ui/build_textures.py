@@ -5,6 +5,8 @@
   grain.png    tileable film grain that breaks up flat glass
   claws.png    three torn claw cuts, used by the dinosaur mode
   edge_wear.png  tileable horizontal strip of worn metal edge
+  mist.png     tileable fog: soft banks in alpha
+  mote.png     soft dot for dust and fireflies
 """
 import os
 
@@ -92,8 +94,24 @@ def edge_wear(width: int = 512, height: int = 16) -> np.ndarray:
     return np.clip(ramp * (0.55 + value * 0.35), 0.0, 1.0)
 
 
+def mist(size: int = 512) -> np.ndarray:
+    banks = periodic_noise(size, 1.9, 1.0, 40.0, 21)
+    wisps = periodic_noise(size, 1.3, 3.0, 90.0, 22)
+    mix = banks * 0.72 + wisps * 0.28
+    low, high = np.percentile(mix, (4, 97))
+    return np.clip((mix - low) / (high - low), 0, 1) ** 1.25
+
+
+def mote(size: int = 64) -> np.ndarray:
+    yy, xx = np.mgrid[0:size, 0:size]
+    r = np.hypot(xx - (size - 1) / 2, yy - (size - 1) / 2) / (size / 2)
+    return np.clip(np.exp(-(r**2) * 5.0) - 0.008, 0, 1) * 0.85 + np.clip(1 - r * 4.5, 0, 1) * 0.15
+
+
 def main() -> None:
     os.makedirs(OUT, exist_ok=True)
+    save_alpha(mist(), "mist.png")
+    save_alpha(mote(), "mote.png")
     save_alpha(topo(), "topo.png")
     save_alpha(grain(), "grain.png")
     save_alpha(claws(), "claws.png")
