@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"advanced_tranquilizer"
+order = 13
+display_name = "Advanced Tranquilizer"
+description = "Pneumatic repeater with smart darts. Strong enough to put a tyrant to sleep."
+category = 2
+fire_mode = 2
+price = 8000
+required_level = 16
+damage = 3.0
+pellets = 1
+fire_rate = 1.1
+accuracy = 0.88
+spread_hip_deg = 2.2
+spread_aim_deg = 0.08
+effective_range = 120.0
+max_range = 240.0
+muzzle_velocity = 190.0
+penetration = 0.0
+tranq_power = 120.0
+magazine_size = 5
+reserve_ammo = 30
+reload_time = 2.4
+reload_per_round = false
+raise_time = 0.5
+aim_time = 0.28
+aim_fov = 24.0
+has_scope = true
+scope_zoom = 4.0
+recoil_pitch_deg = 0.9
+recoil_yaw_deg = 0.3
+recoil_kick_back = 0.03
+sway_deg = 0.34
+move_multiplier = 1.02
+noise_radius = 25.0
+scene_path = "res://scenes/weapons/advanced_tranquilizer.tscn"
+icon_path = "res://assets/icons/weapons/advanced_tranquilizer.png"
+sound_prefix = "weapon.advanced_tranquilizer"

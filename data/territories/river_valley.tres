@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TerritoryData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/territory_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"river_valley"
+order = 1
+display_name = "River Valley"
+description = "The river feeds everything, so sooner or later everything comes to the river."
+danger = 1
+required_level = 1
+center = Vector2(140, 60)
+radius = 300.0
+map_color = Color(0.36, 0.62, 0.66, 1)
+discovery_coins = 20
+discovery_xp = 30

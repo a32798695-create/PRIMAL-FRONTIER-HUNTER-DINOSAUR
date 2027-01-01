@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TerritoryData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/territory_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"hidden_lake"
+order = 9
+display_name = "Hidden Lake"
+description = "It is on no map. Older hunters change the subject."
+danger = 5
+required_level = 15
+center = Vector2(-780, -240)
+radius = 190.0
+map_color = Color(0.28, 0.56, 0.7, 1)
+discovery_coins = 100
+discovery_xp = 160

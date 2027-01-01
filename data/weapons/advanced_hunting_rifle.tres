@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"advanced_hunting_rifle"
+order = 6
+display_name = "Advanced Hunting Rifle"
+description = "Straight-pull action in a carbon stock. Light on the shoulder, serious downrange."
+category = 0
+fire_mode = 0
+price = 4200
+required_level = 11
+damage = 175.0
+pellets = 1
+fire_rate = 1.0
+accuracy = 0.86
+spread_hip_deg = 3.0
+spread_aim_deg = 0.09
+effective_range = 220.0
+max_range = 460.0
+muzzle_velocity = 860.0
+penetration = 0.3
+tranq_power = 0.0
+magazine_size = 6
+reserve_ammo = 42
+reload_time = 2.5
+reload_per_round = false
+raise_time = 0.55
+aim_time = 0.3
+aim_fov = 30.0
+has_scope = true
+scope_zoom = 3.0
+recoil_pitch_deg = 3.0
+recoil_yaw_deg = 0.7
+recoil_kick_back = 0.075
+sway_deg = 0.38
+move_multiplier = 1.0
+noise_radius = 235.0
+scene_path = "res://scenes/weapons/advanced_hunting_rifle.tscn"
+icon_path = "res://assets/icons/weapons/advanced_hunting_rifle.png"
+sound_prefix = "weapon.advanced_hunting_rifle"

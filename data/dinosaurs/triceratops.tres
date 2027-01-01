@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="DinosaurData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/dinosaur_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"triceratops"
+order = 6
+display_name = "Triceratops"
+latin_name = "Triceratops horridus"
+description = "A herd closes ranks around its young. The frill stops most bullets; the charge stops most hunters."
+tier = 2
+diet = 0
+temperament = 2
+length_m = 8.4
+height_m = 3.0
+mass_kg = 8200.0
+body_radius = 1.5
+footprint_size = 0.55
+max_health = 950.0
+armor = 0.25
+tranq_resistance = 360.0
+head_multiplier = 0.9
+heart_multiplier = 1.7
+limb_multiplier = 0.6
+walk_speed = 1.5
+run_speed = 8.6
+acceleration = 3.2
+turn_rate_deg = 70.0
+stamina_seconds = 14.0
+can_swim = false
+attack_damage = 75.0
+attack_range = 3.4
+attack_cooldown = 2.4
+sight_range = 60.0
+sight_fov_deg = 230.0
+hearing = 0.9
+smell_range = 30.0
+group_min = 2
+group_max = 5
+habitats = Array[StringName]([&"grasslands", &"river_valley"])
+activity = &"day"
+abundance = 0.9
+reward_min = 100
+reward_max = 130
+xp_reward = 95
+playable = true
+market_price = 6000
+ability_1 = &"horn_charge"
+ability_2 = &"shield_stance"
+scene_path = "res://scenes/dinosaurs/triceratops.tscn"
+icon_path = "res://assets/icons/dinosaurs/triceratops.png"
+voice_pitch = 0.72

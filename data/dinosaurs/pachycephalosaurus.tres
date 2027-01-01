@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="DinosaurData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/dinosaur_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"pachycephalosaurus"
+order = 3
+display_name = "Pachycephalosaurus"
+latin_name = "Pachycephalosaurus wyomingensis"
+description = "Twenty-five centimetres of solid bone above the eyes. Aim anywhere else."
+tier = 0
+diet = 0
+temperament = 0
+length_m = 4.4
+height_m = 1.9
+mass_kg = 420.0
+body_radius = 0.6
+footprint_size = 0.28
+max_health = 110.0
+armor = 0.05
+tranq_resistance = 60.0
+head_multiplier = 0.5
+heart_multiplier = 2.0
+limb_multiplier = 0.8
+walk_speed = 1.7
+run_speed = 10.2
+acceleration = 7.0
+turn_rate_deg = 150.0
+stamina_seconds = 18.0
+can_swim = false
+attack_damage = 24.0
+attack_range = 2.0
+attack_cooldown = 1.8
+sight_range = 70.0
+sight_fov_deg = 250.0
+hearing = 1.1
+smell_range = 45.0
+group_min = 2
+group_max = 5
+habitats = Array[StringName]([&"mountain_forest", &"rocky_cliffs", &"dense_forest"])
+activity = &"day"
+abundance = 1.2
+reward_min = 16
+reward_max = 24
+xp_reward = 20
+playable = true
+market_price = 2500
+ability_1 = &"headbutt"
+ability_2 = &"adrenaline"
+scene_path = "res://scenes/dinosaurs/pachycephalosaurus.tscn"
+icon_path = "res://assets/icons/dinosaurs/pachycephalosaurus.png"
+voice_pitch = 1.05

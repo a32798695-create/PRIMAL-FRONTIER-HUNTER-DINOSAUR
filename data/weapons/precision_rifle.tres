@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"precision_rifle"
+order = 5
+display_name = "Precision Rifle"
+description = "Free-floating barrel, glass-bedded action and a six-power scope. Made for patient people."
+category = 0
+fire_mode = 0
+price = 2600
+required_level = 8
+damage = 150.0
+pellets = 1
+fire_rate = 0.7
+accuracy = 0.92
+spread_hip_deg = 4.2
+spread_aim_deg = 0.05
+effective_range = 260.0
+max_range = 520.0
+muzzle_velocity = 880.0
+penetration = 0.2
+tranq_power = 0.0
+magazine_size = 5
+reserve_ammo = 35
+reload_time = 3.0
+reload_per_round = false
+raise_time = 0.7
+aim_time = 0.4
+aim_fov = 18.0
+has_scope = true
+scope_zoom = 6.0
+recoil_pitch_deg = 3.2
+recoil_yaw_deg = 0.6
+recoil_kick_back = 0.08
+sway_deg = 0.42
+move_multiplier = 0.95
+noise_radius = 240.0
+scene_path = "res://scenes/weapons/precision_rifle.tscn"
+icon_path = "res://assets/icons/weapons/precision_rifle.png"
+sound_prefix = "weapon.precision_rifle"

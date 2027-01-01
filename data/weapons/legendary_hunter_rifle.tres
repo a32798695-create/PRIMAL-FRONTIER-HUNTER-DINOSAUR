@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"legendary_hunter_rifle"
+order = 15
+display_name = "Legendary Hunter Rifle"
+description = "Hand-engraved, gold-inlaid and carried by the first hunter who crossed the frontier."
+category = 0
+fire_mode = 0
+price = 38000
+required_level = 30
+damage = 620.0
+pellets = 1
+fire_rate = 1.1
+accuracy = 0.98
+spread_hip_deg = 2.4
+spread_aim_deg = 0.02
+effective_range = 400.0
+max_range = 850.0
+muzzle_velocity = 1020.0
+penetration = 0.65
+tranq_power = 0.0
+magazine_size = 6
+reserve_ammo = 36
+reload_time = 2.6
+reload_per_round = false
+raise_time = 0.55
+aim_time = 0.3
+aim_fov = 14.0
+has_scope = true
+scope_zoom = 8.0
+recoil_pitch_deg = 4.6
+recoil_yaw_deg = 0.7
+recoil_kick_back = 0.1
+sway_deg = 0.25
+move_multiplier = 1.0
+noise_radius = 300.0
+scene_path = "res://scenes/weapons/legendary_hunter_rifle.tscn"
+icon_path = "res://assets/icons/weapons/legendary_hunter_rifle.png"
+sound_prefix = "weapon.legendary_hunter_rifle"

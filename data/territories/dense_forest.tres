@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TerritoryData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/territory_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dense_forest"
+order = 3
+display_name = "Dense Forest"
+description = "Light falls here in coins. Most of what moves is only wind. Most of it."
+danger = 2
+required_level = 3
+center = Vector2(-420, 60)
+radius = 400.0
+map_color = Color(0.2, 0.42, 0.22, 1)
+discovery_coins = 30
+discovery_xp = 45

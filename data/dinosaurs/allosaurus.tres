@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="DinosaurData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/dinosaur_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"allosaurus"
+order = 8
+display_name = "Allosaurus"
+latin_name = "Allosaurus fragilis"
+description = "Patient and persistent. It will follow a wounded herd for a day."
+tier = 2
+diet = 1
+temperament = 3
+length_m = 9.2
+height_m = 3.6
+mass_kg = 2300.0
+body_radius = 1.15
+footprint_size = 0.5
+max_health = 820.0
+armor = 0.08
+tranq_resistance = 320.0
+head_multiplier = 2.3
+heart_multiplier = 1.8
+limb_multiplier = 0.7
+walk_speed = 1.9
+run_speed = 10.4
+acceleration = 5.0
+turn_rate_deg = 95.0
+stamina_seconds = 24.0
+can_swim = false
+attack_damage = 62.0
+attack_range = 3.2
+attack_cooldown = 1.7
+sight_range = 88.0
+sight_fov_deg = 180.0
+hearing = 1.1
+smell_range = 80.0
+group_min = 1
+group_max = 2
+habitats = Array[StringName]([&"mountain_forest", &"ancient_ruins"])
+activity = &"any"
+abundance = 0.6
+reward_min = 140
+reward_max = 180
+xp_reward = 130
+playable = true
+market_price = 12000
+ability_1 = &"hatchet_bite"
+ability_2 = &"hunting_fury"
+scene_path = "res://scenes/dinosaurs/allosaurus.tscn"
+icon_path = "res://assets/icons/dinosaurs/allosaurus.png"
+voice_pitch = 0.82

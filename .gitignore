@@ -1,0 +1,21 @@
+# Godot
+.godot/
+*.translation
+export/
+builds/tmp/
+
+# Android build leftovers
+android/build/
+*.keystore
+
+# Python / Blender pipelines
+__pycache__/
+*.pyc
+*.blend1
+tools/**/out/
+tools/**/cache/
+
+# Agent worktrees and local scratch
+.worktrees/
+.claude/
+.scratch/

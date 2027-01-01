@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="DinosaurData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/dinosaur_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"brachiosaurus"
+order = 12
+display_name = "Brachiosaurus"
+latin_name = "Brachiosaurus altithorax"
+description = "A walking landmark. Gentle, and large enough not to need any other quality."
+tier = 3
+diet = 0
+temperament = 1
+length_m = 21.0
+height_m = 11.5
+mass_kg = 42000.0
+body_radius = 2.9
+footprint_size = 1.0
+max_health = 2800.0
+armor = 0.22
+tranq_resistance = 1100.0
+head_multiplier = 2.4
+heart_multiplier = 1.4
+limb_multiplier = 0.6
+walk_speed = 1.4
+run_speed = 4.4
+acceleration = 1.4
+turn_rate_deg = 34.0
+stamina_seconds = 15.0
+can_swim = true
+attack_damage = 120.0
+attack_range = 5.5
+attack_cooldown = 3.4
+sight_range = 110.0
+sight_fov_deg = 280.0
+hearing = 0.8
+smell_range = 30.0
+group_min = 2
+group_max = 4
+habitats = Array[StringName]([&"waterfall", &"hidden_lake", &"grasslands"])
+activity = &"day"
+abundance = 0.5
+reward_min = 220
+reward_max = 270
+xp_reward = 180
+playable = true
+market_price = 40000
+ability_1 = &"ground_stomp"
+ability_2 = &"canopy_feast"
+scene_path = "res://scenes/dinosaurs/brachiosaurus.tscn"
+icon_path = "res://assets/icons/dinosaurs/brachiosaurus.png"
+voice_pitch = 0.5

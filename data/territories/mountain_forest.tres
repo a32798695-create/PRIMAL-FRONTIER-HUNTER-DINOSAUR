@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TerritoryData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/territory_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"mountain_forest"
+order = 5
+display_name = "Mountain Forest"
+description = "Thin air, old pines and narrow ledges shared with animals that weigh six tonnes."
+danger = 3
+required_level = 7
+center = Vector2(-480, -580)
+radius = 400.0
+map_color = Color(0.3, 0.4, 0.36, 1)
+discovery_coins = 50
+discovery_xp = 75

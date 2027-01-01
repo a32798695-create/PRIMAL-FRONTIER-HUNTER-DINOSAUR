@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="DinosaurData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/dinosaur_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dilophosaurus"
+order = 2
+display_name = "Dilophosaurus"
+latin_name = "Dilophosaurus wetherilli"
+description = "Twin crests and a very bad temper after dark. Keep your distance, then keep a little more."
+tier = 0
+diet = 1
+temperament = 3
+length_m = 6.0
+height_m = 2.2
+mass_kg = 400.0
+body_radius = 0.65
+footprint_size = 0.32
+max_health = 140.0
+armor = 0.0
+tranq_resistance = 70.0
+head_multiplier = 2.5
+heart_multiplier = 1.9
+limb_multiplier = 0.75
+walk_speed = 1.8
+run_speed = 9.4
+acceleration = 7.5
+turn_rate_deg = 165.0
+stamina_seconds = 20.0
+can_swim = false
+attack_damage = 18.0
+attack_range = 2.3
+attack_cooldown = 1.5
+sight_range = 65.0
+sight_fov_deg = 190.0
+hearing = 1.2
+smell_range = 55.0
+group_min = 1
+group_max = 2
+habitats = Array[StringName]([&"swamp", &"dense_forest", &"ancient_ruins"])
+activity = &"night"
+abundance = 0.9
+reward_min = 22
+reward_max = 30
+xp_reward = 26
+playable = true
+market_price = 1500
+ability_1 = &"venom_spit"
+ability_2 = &"frill_display"
+scene_path = "res://scenes/dinosaurs/dilophosaurus.tscn"
+icon_path = "res://assets/icons/dinosaurs/dilophosaurus.png"
+voice_pitch = 1.1

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TerritoryData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/territory_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"grasslands"
+order = 2
+display_name = "Open Grasslands"
+description = "Wide, golden and honest. You see them from far away. They see you too."
+danger = 2
+required_level = 1
+center = Vector2(-480, 620)
+radius = 380.0
+map_color = Color(0.72, 0.7, 0.36, 1)
+discovery_coins = 25
+discovery_xp = 35

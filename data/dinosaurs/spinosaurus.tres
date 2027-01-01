@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="DinosaurData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/dinosaur_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"spinosaurus"
+order = 10
+display_name = "Spinosaurus"
+latin_name = "Spinosaurus aegyptiacus"
+description = "Master of the shallows. The sail appears first. If you can read the scars, you are too close."
+tier = 3
+diet = 2
+temperament = 3
+length_m = 14.5
+height_m = 5.0
+mass_kg = 7400.0
+body_radius = 1.7
+footprint_size = 0.65
+max_health = 1500.0
+armor = 0.15
+tranq_resistance = 620.0
+head_multiplier = 2.0
+heart_multiplier = 1.6
+limb_multiplier = 0.65
+walk_speed = 1.7
+run_speed = 7.6
+acceleration = 3.6
+turn_rate_deg = 72.0
+stamina_seconds = 20.0
+can_swim = true
+attack_damage = 95.0
+attack_range = 4.4
+attack_cooldown = 2.1
+sight_range = 80.0
+sight_fov_deg = 180.0
+hearing = 1.0
+smell_range = 60.0
+group_min = 1
+group_max = 1
+habitats = Array[StringName]([&"swamp", &"hidden_lake", &"river_valley"])
+activity = &"any"
+abundance = 0.4
+reward_min = 230
+reward_max = 290
+xp_reward = 190
+playable = true
+market_price = 22000
+ability_1 = &"river_surge"
+ability_2 = &"claw_combo"
+scene_path = "res://scenes/dinosaurs/spinosaurus.tscn"
+icon_path = "res://assets/icons/dinosaurs/spinosaurus.png"
+voice_pitch = 0.68

@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="DinosaurData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/dinosaur_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"parasaurolophus"
+order = 4
+display_name = "Parasaurolophus"
+latin_name = "Parasaurolophus walkeri"
+description = "Its crest carries a call for kilometres. When one sings in alarm, every animal nearby listens."
+tier = 1
+diet = 0
+temperament = 0
+length_m = 9.2
+height_m = 4.0
+mass_kg = 2700.0
+body_radius = 1.15
+footprint_size = 0.42
+max_health = 360.0
+armor = 0.0
+tranq_resistance = 190.0
+head_multiplier = 2.4
+heart_multiplier = 1.8
+limb_multiplier = 0.7
+walk_speed = 1.6
+run_speed = 11.0
+acceleration = 4.6
+turn_rate_deg = 92.0
+stamina_seconds = 30.0
+can_swim = true
+attack_damage = 30.0
+attack_range = 2.8
+attack_cooldown = 2.2
+sight_range = 95.0
+sight_fov_deg = 270.0
+hearing = 1.4
+smell_range = 60.0
+group_min = 4
+group_max = 8
+habitats = Array[StringName]([&"river_valley", &"swamp", &"grasslands", &"waterfall"])
+activity = &"day"
+abundance = 1.3
+reward_min = 40
+reward_max = 55
+xp_reward = 42
+playable = true
+market_price = 3000
+ability_1 = &"resonant_call"
+ability_2 = &"fleet_foot"
+scene_path = "res://scenes/dinosaurs/parasaurolophus.tscn"
+icon_path = "res://assets/icons/dinosaurs/parasaurolophus.png"
+voice_pitch = 0.9

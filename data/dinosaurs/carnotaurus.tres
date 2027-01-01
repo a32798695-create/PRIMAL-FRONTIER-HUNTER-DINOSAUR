@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="DinosaurData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/dinosaur_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"carnotaurus"
+order = 7
+display_name = "Carnotaurus"
+latin_name = "Carnotaurus sastrei"
+description = "The fastest large predator of the plains. Turns badly, so let it run past you."
+tier = 2
+diet = 1
+temperament = 4
+length_m = 7.8
+height_m = 3.1
+mass_kg = 1900.0
+body_radius = 1.0
+footprint_size = 0.45
+max_health = 640.0
+armor = 0.05
+tranq_resistance = 260.0
+head_multiplier = 2.3
+heart_multiplier = 1.8
+limb_multiplier = 0.7
+walk_speed = 2.1
+run_speed = 14.0
+acceleration = 6.5
+turn_rate_deg = 78.0
+stamina_seconds = 16.0
+can_swim = false
+attack_damage = 52.0
+attack_range = 2.9
+attack_cooldown = 1.8
+sight_range = 90.0
+sight_fov_deg = 170.0
+hearing = 1.0
+smell_range = 70.0
+group_min = 1
+group_max = 1
+habitats = Array[StringName]([&"grasslands", &"rocky_cliffs"])
+activity = &"any"
+abundance = 0.7
+reward_min = 120
+reward_max = 155
+xp_reward = 110
+playable = true
+market_price = 9000
+ability_1 = &"ambush_sprint"
+ability_2 = &"ram"
+scene_path = "res://scenes/dinosaurs/carnotaurus.tscn"
+icon_path = "res://assets/icons/dinosaurs/carnotaurus.png"
+voice_pitch = 0.95

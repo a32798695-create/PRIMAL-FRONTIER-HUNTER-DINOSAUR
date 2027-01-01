@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"tranquilizer_rifle"
+order = 12
+display_name = "Tranquilizer Rifle"
+description = "CO2 dart rifle used by field researchers. Quiet, and the animal wakes up afterwards."
+category = 2
+fire_mode = 0
+price = 1200
+required_level = 5
+damage = 2.0
+pellets = 1
+fire_rate = 0.6
+accuracy = 0.75
+spread_hip_deg = 2.6
+spread_aim_deg = 0.22
+effective_range = 70.0
+max_range = 140.0
+muzzle_velocity = 120.0
+penetration = 0.0
+tranq_power = 45.0
+magazine_size = 3
+reserve_ammo = 24
+reload_time = 2.6
+reload_per_round = false
+raise_time = 0.5
+aim_time = 0.28
+aim_fov = 46.0
+has_scope = false
+scope_zoom = 1.5
+recoil_pitch_deg = 0.8
+recoil_yaw_deg = 0.3
+recoil_kick_back = 0.03
+sway_deg = 0.5
+move_multiplier = 1.02
+noise_radius = 35.0
+scene_path = "res://scenes/weapons/tranquilizer_rifle.tscn"
+icon_path = "res://assets/icons/weapons/tranquilizer_rifle.png"
+sound_prefix = "weapon.tranquilizer_rifle"

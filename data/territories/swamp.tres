@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TerritoryData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/territory_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"swamp"
+order = 6
+display_name = "Swamp"
+description = "Black water and cypress knees. Count the logs, then count them again."
+danger = 4
+required_level = 9
+center = Vector2(560, 640)
+radius = 330.0
+map_color = Color(0.34, 0.38, 0.24, 1)
+discovery_coins = 60
+discovery_xp = 90

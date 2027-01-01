@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"long_range_rifle"
+order = 11
+display_name = "Long Range Rifle"
+description = "A precision heavy rifle with a ten-power scope. The animal is down before the sound arrives."
+category = 0
+fire_mode = 0
+price = 14000
+required_level = 21
+damage = 460.0
+pellets = 1
+fire_rate = 0.5
+accuracy = 0.97
+spread_hip_deg = 6.0
+spread_aim_deg = 0.02
+effective_range = 450.0
+max_range = 900.0
+muzzle_velocity = 980.0
+penetration = 0.6
+tranq_power = 0.0
+magazine_size = 5
+reserve_ammo = 25
+reload_time = 4.0
+reload_per_round = false
+raise_time = 0.95
+aim_time = 0.55
+aim_fov = 10.0
+has_scope = true
+scope_zoom = 10.0
+recoil_pitch_deg = 6.8
+recoil_yaw_deg = 1.0
+recoil_kick_back = 0.16
+sway_deg = 0.45
+move_multiplier = 0.85
+noise_radius = 380.0
+scene_path = "res://scenes/weapons/long_range_rifle.tscn"
+icon_path = "res://assets/icons/weapons/long_range_rifle.png"
+sound_prefix = "weapon.long_range_rifle"

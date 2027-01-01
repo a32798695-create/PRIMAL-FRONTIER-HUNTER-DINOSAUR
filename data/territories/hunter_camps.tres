@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TerritoryData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/territory_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"hunter_camps"
+order = 0
+display_name = "Hunter Camps"
+description = "Canvas, coffee and radio static. The only place on the frontier with a door that locks."
+danger = 0
+required_level = 1
+center = Vector2(60, 520)
+radius = 150.0
+map_color = Color(0.8, 0.62, 0.34, 1)
+discovery_coins = 0
+discovery_xp = 0

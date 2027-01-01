@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TerritoryData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/territory_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rocky_cliffs"
+order = 8
+display_name = "Rocky Cliffs"
+description = "Red stone, long echoes and the lair of the tyrant."
+danger = 5
+required_level = 13
+center = Vector2(620, -520)
+radius = 380.0
+map_color = Color(0.56, 0.46, 0.38, 1)
+discovery_coins = 80
+discovery_xp = 130

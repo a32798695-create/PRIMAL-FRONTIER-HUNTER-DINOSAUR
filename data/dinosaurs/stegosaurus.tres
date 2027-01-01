@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="DinosaurData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/dinosaur_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"stegosaurus"
+order = 5
+display_name = "Stegosaurus"
+latin_name = "Stegosaurus stenops"
+description = "Slow and peaceful until something steps behind it. Nobody steps behind it twice."
+tier = 1
+diet = 0
+temperament = 2
+length_m = 8.0
+height_m = 3.9
+mass_kg = 5000.0
+body_radius = 1.35
+footprint_size = 0.45
+max_health = 520.0
+armor = 0.15
+tranq_resistance = 230.0
+head_multiplier = 2.2
+heart_multiplier = 1.6
+limb_multiplier = 0.65
+walk_speed = 1.2
+run_speed = 5.2
+acceleration = 2.4
+turn_rate_deg = 62.0
+stamina_seconds = 12.0
+can_swim = false
+attack_damage = 65.0
+attack_range = 4.2
+attack_cooldown = 2.6
+sight_range = 48.0
+sight_fov_deg = 250.0
+hearing = 0.8
+smell_range = 30.0
+group_min = 1
+group_max = 3
+habitats = Array[StringName]([&"river_valley", &"dense_forest", &"waterfall"])
+activity = &"day"
+abundance = 1.0
+reward_min = 60
+reward_max = 75
+xp_reward = 55
+playable = true
+market_price = 4000
+ability_1 = &"tail_sweep"
+ability_2 = &"plate_flush"
+scene_path = "res://scenes/dinosaurs/stegosaurus.tscn"
+icon_path = "res://assets/icons/dinosaurs/stegosaurus.png"
+voice_pitch = 0.85

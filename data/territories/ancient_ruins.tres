@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TerritoryData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/territory_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"ancient_ruins"
+order = 7
+display_name = "Ancient Ruins"
+description = "Nobody knows who stacked these stones. The raptors consider the question settled."
+danger = 4
+required_level = 11
+center = Vector2(620, 70)
+radius = 250.0
+map_color = Color(0.62, 0.56, 0.46, 1)
+discovery_coins = 70
+discovery_xp = 110

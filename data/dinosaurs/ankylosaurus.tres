@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="DinosaurData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/dinosaur_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"ankylosaurus"
+order = 9
+display_name = "Ankylosaurus"
+latin_name = "Ankylosaurus magniventris"
+description = "Living fortress. Light rounds only annoy it, and its tail answers with interest."
+tier = 1
+diet = 0
+temperament = 2
+length_m = 6.6
+height_m = 1.9
+mass_kg = 6000.0
+body_radius = 1.4
+footprint_size = 0.42
+max_health = 620.0
+armor = 0.5
+tranq_resistance = 300.0
+head_multiplier = 1.6
+heart_multiplier = 1.3
+limb_multiplier = 0.6
+walk_speed = 1.1
+run_speed = 4.6
+acceleration = 2.2
+turn_rate_deg = 66.0
+stamina_seconds = 10.0
+can_swim = false
+attack_damage = 90.0
+attack_range = 3.6
+attack_cooldown = 2.8
+sight_range = 42.0
+sight_fov_deg = 210.0
+hearing = 0.75
+smell_range = 35.0
+group_min = 1
+group_max = 2
+habitats = Array[StringName]([&"mountain_forest", &"hidden_lake"])
+activity = &"day"
+abundance = 0.8
+reward_min = 62
+reward_max = 75
+xp_reward = 60
+playable = true
+market_price = 14000
+ability_1 = &"tail_club"
+ability_2 = &"fortify"
+scene_path = "res://scenes/dinosaurs/ankylosaurus.tscn"
+icon_path = "res://assets/icons/dinosaurs/ankylosaurus.png"
+voice_pitch = 0.78

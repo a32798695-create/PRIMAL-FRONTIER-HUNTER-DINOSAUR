@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="DinosaurData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/dinosaur_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"tyrannosaurus_rex"
+order = 11
+display_name = "Tyrannosaurus Rex"
+latin_name = "Tyrannosaurus rex"
+description = "The ground announces it. Everything that lives here has an opinion about where it is right now."
+tier = 3
+diet = 1
+temperament = 3
+length_m = 12.3
+height_m = 4.9
+mass_kg = 8600.0
+body_radius = 1.6
+footprint_size = 0.8
+max_health = 1900.0
+armor = 0.18
+tranq_resistance = 760.0
+head_multiplier = 1.9
+heart_multiplier = 1.7
+limb_multiplier = 0.65
+walk_speed = 1.8
+run_speed = 9.0
+acceleration = 3.8
+turn_rate_deg = 74.0
+stamina_seconds = 22.0
+can_swim = false
+attack_damage = 130.0
+attack_range = 4.2
+attack_cooldown = 2.2
+sight_range = 105.0
+sight_fov_deg = 170.0
+hearing = 1.2
+smell_range = 130.0
+group_min = 1
+group_max = 1
+habitats = Array[StringName]([&"rocky_cliffs", &"grasslands", &"dense_forest"])
+activity = &"any"
+abundance = 0.35
+reward_min = 290
+reward_max = 350
+xp_reward = 240
+playable = true
+market_price = 35000
+ability_1 = &"crushing_bite"
+ability_2 = &"terror_roar"
+scene_path = "res://scenes/dinosaurs/tyrannosaurus_rex.tscn"
+icon_path = "res://assets/icons/dinosaurs/tyrannosaurus_rex.png"
+voice_pitch = 0.6
