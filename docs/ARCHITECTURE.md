@@ -1,6 +1,6 @@
 # Architecture and contracts
 
-Read this completely before writing anything. The code in `scripts/core` is the exact truth for signatures; this file explains rules,
+Read this completely before writing anything (specialists: also `docs/briefs/0_rules.md` and your own brief). The code in `scripts/core` is the exact truth for signatures; this file explains rules,
 ownership, ids and budgets. `docs/DESIGN.md` is the game design, `docs/SPEC_RU.md` the client's text.
 
 ## 1. Who owns what
