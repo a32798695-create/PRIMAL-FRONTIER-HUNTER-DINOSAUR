@@ -94,7 +94,7 @@ func _test(d: DinosaurData) -> void:
 	await live(3.0)
 	check(beast.move_speed < 0.1, "stops")
 	# --- attack
-	var near := beast.reach() + 0.4
+	var near := beast.reach() * 0.7 + beast.get_body_radius() + 0.35
 	var v := Victim.new()
 	v.health = 9000.0
 	add_child(v)
@@ -112,6 +112,11 @@ func _test(d: DinosaurData) -> void:
 		v.global_position = beast.global_position + beast.forward() * clampf((span.x + minf(span.y, 14.0)) * 0.5, near * 0.9, 14.0)
 		var hits := v.hits
 		v.effects.clear()
+		# large animals need longer for a strike
+		for i: int in 40:
+			if not beast.busy():
+				break
+			await live(0.1)
 		await tap(StringName("dino_ability_%d" % slot))
 		check(beast.current_action() == id, "%s begins" % id)
 		await live(5.5)

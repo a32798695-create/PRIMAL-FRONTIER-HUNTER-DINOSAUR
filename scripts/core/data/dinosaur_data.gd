@@ -48,6 +48,9 @@ enum Temperament { SKITTISH, NEUTRAL, DEFENSIVE, TERRITORIAL, AGGRESSIVE }
 @export var attack_damage: float = 15.0
 @export var attack_range: float = 2.0
 @export var attack_cooldown: float = 1.6
+## Share of a blow that the player's hunter takes from a wild animal: nobody would survive the real one. Measured by
+## tests/dinosaurs/test_balance.tscn.
+@export var people_damage: float = 0.55
 
 @export_group("Senses")
 @export var sight_range: float = 70.0

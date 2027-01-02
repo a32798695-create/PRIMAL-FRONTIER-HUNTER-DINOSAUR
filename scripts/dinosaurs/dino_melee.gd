@@ -2,6 +2,9 @@
 class_name DinoMelee
 extends RefCounted
 
+## The hardest blow of an ability against the hunter, compared with a usual one.
+const HARDEST := 1.4
+
 
 ## Everybody who could be hit: other dinosaurs, people, the player.
 static func actors(tree: SceneTree, except: Node) -> Array[Node3D]:
@@ -55,8 +58,11 @@ static func hit(source: Dinosaur, target: Node3D, amount: float, kind: DamageInf
 	if dir.length_squared() < 0.0001:
 		dir = -source.global_basis.z
 	if not target is Dinosaur:
-		# People would never survive a real bite; the blow is scaled so that a mistake hurts but can be answered.
-		amount = minf(amount * 0.55, 62.0)
+		if target.is_in_group(&"player"):
+			# The hunter would never survive a real bite: a mistake hurts but can be answered, and no ability kills at once.
+			amount = minf(amount, source.attack_power() * HARDEST) * source.data.people_damage
+		else:
+			amount = minf(amount * 0.55, 62.0)
 	var info := DamageInfo.make(amount, kind, source, point, dir)
 	info.penetration = penetration
 	info.impulse = impulse

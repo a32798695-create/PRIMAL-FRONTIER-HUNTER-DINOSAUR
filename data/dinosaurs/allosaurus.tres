@@ -32,6 +32,7 @@ can_swim = false
 attack_damage = 62.0
 attack_range = 3.2
 attack_cooldown = 1.7
+people_damage = 0.42
 sight_range = 88.0
 sight_fov_deg = 180.0
 hearing = 1.1
