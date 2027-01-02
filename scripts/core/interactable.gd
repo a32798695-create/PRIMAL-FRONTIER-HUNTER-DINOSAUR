@@ -15,6 +15,8 @@ signal interacted(by: Node3D)
 ## &"any", &"hunter" or &"dinosaur"
 @export var mode: StringName = &"any"
 @export var enabled: bool = true
+## When several things can be used at the same spot the higher one is offered first (trophies 1, tracks -1).
+@export var precedence: int = 0
 ## Free-form payload for systems (species id, poi id...). `payload.action` is answered by InteractionRouter.
 @export var payload: Dictionary = {}
 
