@@ -135,6 +135,10 @@ func obstacles_near(x: float, z: float, radius: float) -> PackedVector3Array:
 	return out
 
 
+func map_texture() -> Texture2D:
+	return load("res://assets/textures/environment/terrain/map.webp")
+
+
 func pois(kind: StringName = &"") -> Array[Dictionary]:
 	if data == null:
 		return []

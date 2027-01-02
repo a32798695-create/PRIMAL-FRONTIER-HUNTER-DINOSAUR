@@ -8,6 +8,7 @@ render_mode cull_disabled, diffuse_lambert, specular_schlick_ggx, world_vertex_c
 
 uniform sampler2D height_map : filter_nearest, repeat_disable;
 uniform sampler2D grass_map : filter_linear, repeat_disable;
+uniform sampler2D land_tint : filter_linear, repeat_disable;
 uniform vec4 ring = vec4(-2.0, -1.0, 30.0, 40.0);   // metres: appear from..to, vanish from..to
 uniform float blade_width = 0.011;
 uniform float share = 1.0;
@@ -51,7 +52,8 @@ void vertex() {
 	} else {
 		float ground = land(root);
 		float other = fract(luck * 37.17);
-		float tall = mix(0.05, 0.98, g.g) * (0.62 + 0.55 * other + 0.35 * (clump - 0.5)) * mix(0.25, 1.0, shown);
+		float tuft = smoothstep(0.55, 0.9, value_noise(root * 0.63 + 31.0));
+		float tall = (mix(0.05, 0.98, g.g) * (0.55 + 0.55 * other + 0.45 * (clump - 0.5)) + 0.20 * tuft * (0.4 + 0.6 * other)) * mix(0.25, 1.0, shown);
 		float turn = UV2.x * TAU;
 		vec2 across = vec2(cos(turn), sin(turn));
 		vec2 ahead = vec2(-across.y, across.x);
@@ -74,7 +76,8 @@ void vertex() {
 		float dry = clamp(g.b + (clump - 0.5) * 0.7 + (other - 0.5) * 0.35, 0.0, 1.0);
 		vec3 green = mix(vec3(0.058, 0.105, 0.022), vec3(0.125, 0.160, 0.040), other);
 		vec3 gold = mix(vec3(0.290, 0.205, 0.075), vec3(0.420, 0.315, 0.135), other);
-		color = mix(green, gold, smoothstep(0.25, 0.8, dry)) * mix(0.55, 1.15, t);
+		vec3 tint = textureLod(land_tint, root / WORLD_SIZE + 0.5, 0.0).rgb * 2.0;
+		color = mix(green, gold, smoothstep(0.25, 0.8, dry)) * tint * mix(0.55, 1.2, t);
 		up_share = t;
 		light = sky_access(canopy_at(root), 0.0) * mix(0.38, 1.0, t);
 	}
