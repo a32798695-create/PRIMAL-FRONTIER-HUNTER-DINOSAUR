@@ -49,7 +49,32 @@ func _walk() -> void:
 	check(way > 3.0, "walking works: %.1f m in 2 s" % way)
 
 
+## An open lane far from the camps: people there would join in, and trees would decide whether the test passes.
+func _go_hunting() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var camps := WorldInfo.pois(&"camp")
+	for i in 400:
+		var from := WorldInfo.random_point({"radius": 1.5}, rng)
+		if from == Vector3.INF or camps.any(func(c: Dictionary) -> bool: return (c["position"] as Vector3).distance_to(from) < 260.0):
+			continue
+		var yaw := rng.randf() * TAU
+		var way := Vector3(-sin(yaw), 0, -cos(yaw))
+		var free := true
+		for d in range(3, 50, 2):
+			var q := from + way * d
+			free = free and WorldInfo.water_depth(q.x, q.z) < 0.1 and absf(WorldInfo.height(q.x, q.z) - from.y) < 1.6 + d * 0.04 \
+					and WorldInfo.obstacles_near(q.x, q.z, 1.6).is_empty()
+		if free:
+			Game.player.global_position = from + Vector3.UP * 0.2
+			Game.player.rotation.y = yaw
+			print("        hunting ground %s after %d tries" % [from.round(), i + 1])
+			await seconds(1.5)
+			return
+
+
 func _hunt() -> void:
+	await _go_hunting()
 	var p := Game.player
 	var at := p.global_position - p.global_basis.z * 45.0
 	at.y = WorldInfo.height(at.x, at.z)

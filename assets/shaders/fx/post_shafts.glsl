@@ -31,9 +31,9 @@ void main() {
 	vec3 eye = P.cam[3].xyz;
 	vec3 sun = mat3(P.cam) * P.sun.xyz;
 	float toward = dot(way, sun);
-	// strong against the light, still visible from the side
-	float g = 0.62;
-	float phase = 0.16 + 0.84 * (1.0 - g * g) * (1.0 - g) * (1.0 - g) / ((1.0 + g) * pow(1.0 + g * g - 2.0 * g * toward, 1.5));
+	// bright against the light, hardly there with the sun in the back
+	float g = 0.66;
+	float phase = 0.05 + 0.95 * (1.0 - g) * (1.0 - g) * (1.0 - g) / pow(1.0 + g * g - 2.0 * g * toward, 1.5);
 
 	float reach = min(depth, P.shafts.z);
 	int steps = int(P.shafts.y);
@@ -44,18 +44,19 @@ void main() {
 	float last = 0.0;
 	for (int i = 0; i < steps; i++) {
 		float a = (float(i) + jitter) / float(steps);
-		float t = reach * a * (0.45 + 0.55 * a);
+		float t = reach * a * (0.35 + 0.65 * a);
 		vec3 q = eye + ray * t;
 		float cover = textureLod(canopy_map, (q.xz + crowns) / P.misc.w + 0.5, 0.0).r;
 		vec2 at = vec2(dot(q, P.beam_u.xyz), dot(q, P.beam_v.xyz));
-		vec2 gap = textureLod(beam_map, at, 0.0).rg;
-		gap.g = textureLod(beam_map, at * 3.1 + vec2(P.misc.y * 0.0016, 0.37), 0.0).g;
-		float beam = gap.r * (0.30 + 0.70 * gap.g);
+		// openings between crowns let bundles through, twigs cut them into single beams
+		float bundle = textureLod(beam_map, at * 0.37 + 0.21, 0.0).g;
+		float beam = textureLod(beam_map, at, 0.0).r * bundle;
+		beam *= 0.35 + 0.65 * textureLod(beam_map, at * 2.7 + vec2(P.misc.y * 0.0013, 0.37), 0.0).g;
 		float height = q.y - P.shafts.w;
-		float air = smoothstep(0.10, 0.42, cover) * (1.0 - smoothstep(9.0, 26.0, height)) * exp(-0.012 * t);
+		float air = smoothstep(0.12, 0.45, cover) * (1.0 - smoothstep(10.0, 28.0, height)) * exp(-0.018 * t);
 		sum += beam * air * (t - last);
 		last = t;
 	}
-	float shine = 1.0 - exp(-sum * 0.085);
+	float shine = 1.0 - exp(-sum * 0.24);
 	color = vec4(clamp(shine * phase, 0.0, 1.0), 0.0, packed_depth);
 }

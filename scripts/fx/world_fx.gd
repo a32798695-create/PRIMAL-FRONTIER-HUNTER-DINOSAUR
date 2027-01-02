@@ -156,7 +156,8 @@ func _update_light(cam: Camera3D) -> void:
 		return
 	post.sun_way = _light.global_basis.z.normalized()
 	var c := _light.light_color.srgb_to_linear() * _light.light_energy
-	post.sun_light = c
+	# light in the air looks warmer than on the ground
+	post.sun_light = Color(c.r * 1.06, c.g * 0.92, c.b * 0.72)
 	# beams need something in the air: morning mist, dust, rain that has just stopped
 	var moist := clampf(0.30 + 1.1 * Climate.fog + 0.45 * Climate.wetness + 0.55 * _morning(), 0.0, 1.25)
 	post.shaft_strength = 0.85 * moist * shaft_boost * (1.0 - 0.8 * Climate.rain)

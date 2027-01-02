@@ -9,8 +9,8 @@ Only the owner edits a path. Need a change elsewhere? Ask the lead (SendMessage 
 
 | Owner | Paths |
 |---|---|
-| Lead | `project.godot`, `export_presets.cfg`, `icon.png`, `scripts/core/**`, `scripts/npc/**`, `scripts/gameplay/**`, `scenes/main/**`, `scenes/npc/**`, `assets/**/humans/**`, `tests/*.gd`, `tests/sandbox/**`, `tools/common/**`, `tools/humans/**`, `docs/**` except your handoff |
-| 1 World | `scripts/world/**`, `scenes/world/**`, `scenes/environments/**`, `assets/{models,textures,materials,shaders}/environment/**`, `data/world/**`, `tools/world/**`, `scenes/fx/env_*`, `tests/world/**` |
+| Lead | `project.godot`, `export_presets.cfg`, `icon.png`, `scripts/core/**`, `scripts/npc/**`, `scripts/gameplay/**`, `scripts/fx/**`, `scenes/main/**`, `scenes/npc/**`, `scenes/fx/{world_fx,env_*}`, `assets/{shaders,textures,models}/fx/**`, `tools/fx/**`, `tests/{fx,flow,people}/**`, `assets/**/humans/**`, `tests/*.gd`, `tests/sandbox/**`, `tools/common/**`, `tools/humans/**`, `docs/**` except your handoff |
+| 1 World | `scripts/world/**`, `scenes/world/**`, `scenes/environments/**`, `assets/{models,textures,materials,shaders}/environment/**`, `data/world/**`, `tools/world/**`, `tests/world/**` |
 | 2 Dinosaurs | `scripts/dinosaurs/**`, `scripts/ai/**`, `scenes/dinosaurs/**`, `assets/{models,textures,materials,shaders,animations}/dinosaurs/**`, `data/dinosaurs/**`, `tools/dinosaurs/**`, `scenes/fx/dino_*`, `tests/dinosaurs/**` |
 | 3 Hunter | `scripts/player/**`, `scripts/weapons/**`, `scripts/economy/**`, `scripts/progression/**`, `scenes/hunter/**`, `scenes/weapons/**`, `assets/{models,textures,materials,shaders,animations}/weapons/**`, `data/{weapons,missions,achievements,economy}/**`, `data/territories/**`, `tools/weapons/**`, `scenes/fx/hit_*`, `scenes/fx/muzzle_*`, `tests/hunter/**` |
 | 4 UI and audio | `scripts/ui/**`, `scripts/audio/**`, `scripts/save/**`, `scripts/settings/**`, `scenes/menus/**`, `scenes/ui/**`, `assets/{icons,fonts,ui,audio}/**`, `assets/shaders/ui/**`, `data/{ui,audio}/**`, `tools/{audio,ui}/**`, `tests/ui/**` |
@@ -49,8 +49,9 @@ signature and signal** that is there; add new ones freely.
   `tools/common/shot.sh shots.json [WxH]` renders any scene to PNG (read its header; then open the PNG with the Read tool and **look at
   it critically**). Numbers printed with each shot: draw calls, primitives, texture and buffer memory.
 * `tests/sandbox/flat_world.tscn` is a flat lit field that satisfies the world API.
-* `tests/flow/run.sh` plays the whole loop headless through real button presses (menu, hunt, trophy, store, save, restart) in about 20 s.
-  `tests/people/camp_sim.tscn` and `dino_mode_sim.tscn` simulate the people and the activities of the dinosaur mode.
+* `tests/run_all.sh [name filter]` runs every suite (two at a time, about a minute): `check`, `flow_hunt` and `flow_dino` (the whole loop of
+  both modes played through real button presses, with a restart), `hunter`, `ui`, `camp`, `dino_mode`. Logs stay in a temp folder.
+* `tools/common/import.sh` first copies finished results from the other checkouts (`share_imports.py`), so an import after a merge takes seconds.
 
 ### Definition of done for anything visual
 
@@ -156,6 +157,12 @@ Living people are `Human` nodes (group `npcs`) driven by a `HumanBrain`: `CampBr
 and scent posts from the POIs `feed`, `drink`, `nest`, `lair`; they call `perform(kind, position, seconds, amount) -> bool` of the player's dinosaur, which
 emits `dino_activity_done` when it has finished. `HuntPressure` sends hunting parties, `NestGuard` raids on the nest.
 
+**Air and lens** (lead): `res://scenes/fx/world_fx.tscn` (`WorldFx`, `WorldFx.current`) works in every scene with a camera and a shadowed
+`DirectionalLight3D`. It adds what the Mobile renderer lacks (`PostStack`: ambient occlusion, contact shadows, light shafts below the crowns,
+motion blur, vignette), depth of field through `set_focus(distance, amount)`, rain with splashes, dust, falling leaves, insects, pterosaurs.
+It reads Climate, Settings and the global `canopy_map`; scenes without the big world set `fixed_canopy`. Under presets: LOW has no screen
+pass at all (fastest renderer path), rain and a few flyers stay.
+
 **Statuses**: actors may implement `apply_status(id, seconds, strength, source)` for `stun`, `slow`, `panic`, `blind`, `pin`.
 
 **Stimuli**: whoever makes noise emits `Events.noise_emitted(position, radius, source, kind)`. Dinosaurs emit `footprint_made`. Strong shocks
@@ -172,7 +179,7 @@ emit `camera_shake`.
   camp cave lake`, one-shots `amb.bird`, `amb.insect`, `amb.frog`, `amb.owl`, `amb.branch`. Weather `weather.rain_light rain_heavy thunder
   thunder_far gust`. Music `music.menu explore_day explore_night danger dinosaur unlock`.
 * Effects (`scenes/fx/<id>.tscn`): owner 3 `muzzle_rifle muzzle_shotgun muzzle_dart muzzle_energy hit_dirt hit_rock hit_wood hit_leaves hit_water
-  hit_hide hit_dart`; owner 1 `env_splash_small env_splash_big env_leaves env_dust env_mud env_rain_splash`; owner 2 `dino_step_dust dino_step_mud
+  hit_hide hit_dart`; lead `env_splash_small env_splash_big env_leaves env_dust env_mud`; owner 2 `dino_step_dust dino_step_mud
   dino_roar dino_venom dino_shockwave dino_impact dino_dig`.
 * Icons (`assets/icons/<name>.png`, white on transparent, 128 px, owner 4): fire aim reload swap sprint crouch stand jump interact binoculars
   flashlight map journal pause settings back close check lock coin xp level health stamina ammo rifle shotgun tranquilizer experimental track
