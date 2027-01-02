@@ -29,6 +29,8 @@ var _spoken: bool = false
 var _roared: bool = false
 var _fight_start: Vector3 = Vector3.ZERO
 var _strike_wait: float = 0.0
+## Pause between two cries.
+var _voice_rest: float = 0.0
 var _side: float = 1.0
 var _stuck: float = 0.0
 var _last_pos: Vector3 = Vector3.ZERO
@@ -75,6 +77,7 @@ func think(delta: float) -> void:
 	_rest = step
 	_wait -= step
 	_strike_wait -= step
+	_voice_rest -= step
 	_panic_left -= step
 	_nerves = maxf(_nerves - step * 0.02, 0.0)
 	_perceive(step)
@@ -126,8 +129,8 @@ func _perceive(step: float) -> void:
 		level = 2
 	elif senses.awareness >= DinoSenses.CURIOUS:
 		level = 1
-	if player != null and _foe_size(player) <= 0.0:
-		level = mini(level, 1)
+	if player is Dinosaur and _attitude(player as Dinosaur) == &"ignore":
+		level = 0
 	_react(level, player)
 
 
@@ -157,6 +160,15 @@ func _react(level: int, player: Node3D) -> void:
 
 
 func _alarmed(player: Node3D) -> void:
+	if player is Dinosaur:
+		var view := _attitude(player as Dinosaur)
+		if view == &"flee" and _gap(player) < 30.0:
+			_flee(player)
+		elif view == &"hunt" and state != State.INVESTIGATING and state != State.DETECTING:
+			_enter(State.INVESTIGATING, 12.0)
+		elif state != State.DETECTING and state != State.INVESTIGATING:
+			_enter(State.DETECTING, 4.0)
+		return
 	match body.data.temperament:
 		DinosaurData.Temperament.SKITTISH:
 			if _gap(player) < 35.0:
@@ -174,6 +186,9 @@ func _alarmed(player: Node3D) -> void:
 ## The animal knows that somebody is there and has to decide.
 func _certain(player: Node3D) -> void:
 	var gap := _gap(player)
+	if player is Dinosaur:
+		_meet(player as Dinosaur, gap)
+		return
 	var size := _foe_size(player)
 	match body.data.temperament:
 		DinosaurData.Temperament.SKITTISH:
@@ -202,6 +217,62 @@ func _certain(player: Node3D) -> void:
 				_flee(player)
 			else:
 				_attack(player)
+
+
+## The player is an animal too: size, diet, temper and company decide who runs.
+func _meet(who: Dinosaur, gap: float) -> void:
+	match _attitude(who):
+		&"flee":
+			if gap < 52.0:
+				_flee(who)
+				return
+		&"defend":
+			if gap < 40.0:
+				_begin_defence(who)
+				return
+		&"hunt":
+			if gap < 60.0 or _hurt_by_player:
+				_attack(who)
+			elif state != State.INVESTIGATING:
+				_enter(State.INVESTIGATING, 10.0)
+			return
+	if state != State.DETECTING:
+		_enter(State.DETECTING, 5.0)
+
+
+## What this animal thinks of another one: &"ignore", &"watch", &"flee", &"defend" (threatens, strikes when approached) or &"hunt".
+func _attitude(who: Dinosaur) -> StringName:
+	var temper := body.data.temperament
+	if who.data.id == body.data.id:
+		# Only a leader sees a rival in its own kind.
+		return &"defend" if body.variant == &"alpha" and body.is_predator() else &"ignore"
+	var pack := maxi(herd.awake_members().size(), 1)
+	var mine := might(body) * (1.0 + 0.3 * (mini(pack, 6) - 1))
+	var other := might(who)
+	if body.is_predator():
+		if who.is_predator():
+			if other > mine * 1.25:
+				return &"flee"
+			if temper == DinosaurData.Temperament.AGGRESSIVE or temper == DinosaurData.Temperament.TERRITORIAL:
+				return &"hunt" if mine > other * 1.1 else &"defend"
+			return &"watch"
+		var prey := who.data.mass_kg < body.data.mass_kg * (7.0 if pack > 2 else 1.8)
+		if prey and (temper == DinosaurData.Temperament.AGGRESSIVE or herd.activity == &"hunt"):
+			return &"hunt"
+		return &"watch" if prey else &"ignore"
+	if not who.is_predator():
+		return &"ignore"
+	if who.data.mass_kg < body.data.mass_kg * 0.025:
+		return &"watch"
+	if temper == DinosaurData.Temperament.SKITTISH:
+		return &"flee"
+	if temper == DinosaurData.Temperament.DEFENSIVE or body.data.mass_kg > who.data.mass_kg * 1.2:
+		return &"defend"
+	return &"flee"
+
+
+static func might(d: Dinosaur) -> float:
+	return sqrt(d.data.mass_kg) * (1.25 if d.is_predator() else 0.85) * (1.2 if d.variant == &"alpha" else 1.0) * (0.5 + 0.5 * d.health / maxf(d.max_health, 1.0))
 
 
 ## Threat of somebody compared with this animal: 0 no matter, about 0.5 worth running from, above 1.3 a superior enemy.
@@ -562,6 +633,8 @@ func _fight(_step: float) -> void:
 		_stand()
 		w.face = target.global_position - body.global_position
 		w.action = &"roar"
+		_voice_rest = 11.0
+		_strike_wait = 1.5
 		return
 	var reach := body.reach()
 	var to := target.global_position - body.global_position
@@ -569,6 +642,8 @@ func _fight(_step: float) -> void:
 	var off := absf(rad_to_deg(body.forward().angle_to(to)))
 	if _strike_wait <= 0.0:
 		var ability := body.abilities.choose(gap)
+		if ability in DinoAbilities.VOICES:
+			ability = ability if _voice_rest <= 0.0 else &""
 		if ability != &"" and (off < 30.0 or body.rig.attack_kind == &"tail") and randf() < 0.5:
 			_use(ability, target)
 			_strike_wait = randf_range(1.0, 2.4)
@@ -735,6 +810,8 @@ func on_damaged(info: DamageInfo) -> void:
 		_wait = maxf(_wait, 20.0)
 		return
 	var coward := body.data.temperament == DinosaurData.Temperament.SKITTISH or body.health < body.max_health * 0.2
+	if who is Dinosaur and might(who as Dinosaur) > might(body) * (1.0 + 0.3 * (herd.awake_members().size() - 1)) * 1.6:
+		coward = true
 	if body.data.temperament == DinosaurData.Temperament.NEUTRAL:
 		coward = _gap(who) > 14.0
 	if coward:

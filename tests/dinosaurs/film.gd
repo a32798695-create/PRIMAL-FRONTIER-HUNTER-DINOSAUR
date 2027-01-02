@@ -55,6 +55,9 @@ func _ready() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--film="):
 			_job = JSON.parse_string(FileAccess.get_file_as_string(arg.trim_prefix("--film=")))
+	if bool(_job.get("game", false)):
+		await _enter_game(_job["dinosaur"])
+		return
 	_world = (load(str(_job.get("world", "res://tests/sandbox/flat_world.tscn"))) as PackedScene).instantiate() as WorldBase
 	add_child(_world)
 	WorldInfo.register_world(_world)
@@ -98,6 +101,42 @@ func _ready() -> void:
 	Events.dinosaur_downed.connect(func(d: Node3D, i: DamageInfo) -> void: print("%.1f s down %s by %s" % [_t, d.name, i.source.name if i.source else "?"]))
 
 
+## "game": true plays in the real world with people, HUD and everything else. at: offset from the nest or "poi": kind.
+func _enter_game(d: Dictionary) -> void:
+	set_process(false)
+	Settings.apply_preset(int(_job.get("preset", 2)))
+	Profile.selected_dinosaur = StringName(d["species"])
+	Router.params = {"mode": Game.MODE_DINOSAUR}
+	RenderingServer.render_loop_enabled = false
+	var g := (load("res://scenes/main/game.tscn") as PackedScene).instantiate() as GameScene
+	add_child(g)
+	await g.ready_to_play
+	_beast = Game.player as PlayerDinosaur
+	_dummy = _beast
+	_pop = Game.population as DinosaurPopulation
+	Climate.running = false
+	Climate.set_time(float(_job.get("hour", 9.5)))
+	if d.has("poi"):
+		var q := WorldInfo.nearest_poi(StringName(d["poi"]), _beast.global_position)
+		if not q.is_empty():
+			_beast.teleport((q["position"] as Vector3) + _v(d.get("at", [0, 0, 0])), deg_to_rad(float(d.get("yaw", 0.0))))
+	elif d.has("at") or d.has("yaw"):
+		_beast.teleport(_beast.global_position + _v(d.get("at", [0, 0, 0])), deg_to_rad(float(d.get("yaw", rad_to_deg(_beast.rotation.y)))))
+	print("starts at %s in %s" % [_beast.global_position, WorldInfo.territory(_beast.global_position.x, _beast.global_position.z)])
+	for a: Dictionary in _job.get("animals", []):
+		var at := _beast.global_position + _beast.global_basis * _v(a["at"])
+		_herds.append(_pop.spawn_group(StringName(a["species"]), WorldInfo.ground(at), int(a.get("count", 1)), a.get("options", {})))
+	_events = _job.get("events", [])
+	_listen_to_player()
+	for i: int in int(_job.get("warm_up", 20)):
+		await get_tree().process_frame
+	add_child(_cam)
+	if _job.has("camera"):
+		_cam.make_current()
+	_t = 0.0
+	set_process(true)
+
+
 func _enter_as_dinosaur(d: Dictionary) -> void:
 	Game.begin(Game.MODE_DINOSAUR)
 	_beast = (load("res://scenes/dinosaurs/player_dinosaur.tscn") as PackedScene).instantiate() as PlayerDinosaur
@@ -108,6 +147,10 @@ func _enter_as_dinosaur(d: Dictionary) -> void:
 	_dummy = _beast
 	if _job.has("camera"):
 		_cam.make_current()
+	_listen_to_player()
+
+
+func _listen_to_player() -> void:
 	var say := func(what: String) -> void: print("%.1f s %s" % [_t, what])
 	Events.ability_cooldown.connect(func(slot: int, left: float, total: float) -> void: say.call("slot %d %.1f/%.1f" % [slot, left, total]))
 	Events.dino_activity_done.connect(func(k: StringName, _p: Vector3) -> void: say.call("done %s" % k))

@@ -31,6 +31,8 @@ const TABLE: Dictionary = {
 	&"canopy_feast": {"cooldown": 30.0, "range": Vector2(0.0, 40.0), "clip": &"eat", "radius": 24.0, "heal": 0.25, "seconds": 3.5},
 }
 
+## Abilities that are a cry; nobody cries twice in a row.
+const VOICES: Array[StringName] = [&"pack_call", &"frill_display", &"resonant_call", &"hunting_fury", &"terror_roar"]
 const CHARGES: Array[StringName] = [&"headbutt", &"horn_charge", &"ram", &"river_surge"]
 
 var _body: Dinosaur
