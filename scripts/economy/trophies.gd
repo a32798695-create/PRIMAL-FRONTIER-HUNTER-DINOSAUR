@@ -97,7 +97,7 @@ func _on_downed(dinosaur: Node3D, info: DamageInfo) -> void:
 	_open[dinosaur.get_instance_id()] = [hunt, blow.weapon]
 	trophy.icon = &"trophy"
 	# fresh tracks around the animal must not take the prompt away
-	trophy.priority = 1
+	trophy.precedence = 1
 	trophy.hold_time = maxf(trophy.hold_time, 0.6)
 	if not dinosaur.has_meta(META_WIRED):
 		dinosaur.set_meta(META_WIRED, true)

@@ -147,7 +147,7 @@ func test_camp_gives_the_last_hit() -> void:
 	rex.apply_damage(_guard_shot())
 	check(not rex.is_alive(), "the camp finished it")
 	var trophy := rex.get_node(^"Trophy") as Interactable
-	check(trophy.enabled and trophy.priority > 0, "still a trophy for the hunter")
+	check(trophy.enabled and trophy.precedence > 0, "still a trophy for the hunter")
 	var cards: Array[Dictionary] = []
 	var listen := func(_id: StringName, s: Dictionary) -> void: cards.append(s)
 	Events.trophy_claimed.connect(listen)
