@@ -38,6 +38,8 @@ One species = one file in `tools/dinosaurs/species/`. Always import after a buil
     godot --headless --fixed-fps 30 --path . res://tests/dinosaurs/test_player.tscn [-- --species=velociraptor]     the player's animal, everything it can do
     godot --headless --fixed-fps 30 --path . res://tests/dinosaurs/test_fight.tscn [-- --species=... --trace]       every wild animal has to hit one who stands,
                                                                                                         walks away or circles; one pack call per fight
+    godot --headless --fixed-fps 30 --path . res://tests/dinosaurs/test_balance.tscn [-- --species=...]             how long the real hunter survives when he
+                                                    stands still; tuned by `people_damage` in data/dinosaurs/<id>.tres (share of a blow the hunter takes)
     tools/dinosaurs/film.sh <job.json> 480x270      small scenario, contact sheet and a log of states (format in tests/dinosaurs/film.gd); `"dinosaur": {...}`
                                                     plays the player's animal, `"game": true` in the real world with HUD and people
     tools/dinosaurs/shoot.sh <species> turn head far variants

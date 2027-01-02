@@ -14,6 +14,8 @@ signal action_ended(action: StringName)
 enum Life { ALIVE, SLEEPING, DEAD }
 
 const GRAVITY := 17.0
+## Where a stomp comes down, as a share of the distance to the muzzle.
+const STOMP_AT := 0.5
 const FADE_SECONDS := 1.3
 const LYING: Array[StringName] = [&"rest", &"sleep"]
 
@@ -321,9 +323,9 @@ func mouth_position() -> Vector3:
 	return skeleton.global_transform * (skeleton.get_bone_global_pose(_head) * rig.mouth)
 
 
-## Distance from the middle of the body at which a bite still reaches a target.
+## Largest gap between two bodies at which the usual strike still lands: jaws and horns reach to the muzzle, a stomp to the forefeet.
 func reach() -> float:
-	return rig.front * body_scale * 0.9 + data.attack_range * 0.28
+	return maxf((rig.front * (STOMP_AT if rig.attack_kind == &"stomp" else 0.95) + rig.attack_radius) * body_scale - get_body_radius(), 0.6)
 
 
 func busy() -> bool:
@@ -862,7 +864,7 @@ func _land_attack() -> void:
 		var tip := skeleton.find_bone(rig.tail_bone)
 		to = skeleton.global_transform * skeleton.get_bone_global_pose(tip).origin
 	elif rig.attack_kind == &"stomp":
-		to = global_position + forward() * rig.front * body_scale * 0.5
+		to = global_position + forward() * rig.front * body_scale * STOMP_AT
 	var radius := rig.attack_radius * body_scale
 	var kind: DamageInfo.Kind = {&"bite": DamageInfo.Kind.BITE, &"gore": DamageInfo.Kind.CHARGE, &"ram": DamageInfo.Kind.CHARGE, &"tail": DamageInfo.Kind.TAIL,
 		&"claw": DamageInfo.Kind.CLAW, &"stomp": DamageInfo.Kind.STOMP}.get(rig.attack_kind, DamageInfo.Kind.BITE)
