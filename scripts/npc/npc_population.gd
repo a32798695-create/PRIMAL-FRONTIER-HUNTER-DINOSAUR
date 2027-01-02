@@ -168,7 +168,7 @@ func _update_groups(focus: Vector3) -> void:
 			if g.standing() == 0 and g.members.all(func(m: Variant) -> bool: return not is_instance_valid(m)):
 				g.members.clear()
 				g.out = COMEBACK
-			elif g.position.distance_to(focus) > REMOVE_AT + (60.0 if g.hunting else 0.0):
+			elif g.position.distance_to(focus) > REMOVE_AT + (60.0 if g.hunting else 0.0) and not g.on_raid():
 				for m in g.members:
 					if is_instance_valid(m):
 						m.queue_free()

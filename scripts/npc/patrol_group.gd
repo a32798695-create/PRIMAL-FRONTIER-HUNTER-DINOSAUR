@@ -59,6 +59,11 @@ func raid(at: Vector3, seconds: float) -> void:
 	_pick_up_trail()
 
 
+## On the way to a place, however far away the player is.
+func on_raid() -> bool:
+	return place != Vector3.INF and patience > 0.0 and state != State.RETREAT
+
+
 func is_out() -> bool:
 	return not members.is_empty()
 
@@ -156,14 +161,28 @@ func retreat() -> void:
 
 func goal_of(member: Human) -> Vector3:
 	var boss := leader()
-	if state == State.SEARCH:
-		return last_seen + Vector3(members.find(member) * 2.5 - 2.5, 0, 0)
-	if member == boss:
+	if boss == null or member == boss:
+		if state == State.SEARCH:
+			return last_seen
 		return route[_leg] if route.size() > 0 else position
 	var i := members.find(member)
+	if state == State.SEARCH and boss.global_position.distance_to(last_seen) < 26.0:
+		# side by side for the last part
+		return last_seen + boss.global_transform.basis.x * (3.2 * (1.0 if i % 2 == 0 else -1.0) * ceilf(i * 0.5))
 	var back := boss.global_transform.basis.z
 	var side := boss.global_transform.basis.x
 	return boss.global_position + back * (1.7 * i) + side * (1.1 if i % 2 == 0 else -1.1)
+
+
+## A party hurries while it is far away and sneaks for the last part.
+func is_close() -> bool:
+	return hunting and position.distance_to(last_seen) < 42.0
+
+
+func pace() -> float:
+	if not hunting:
+		return 1.27
+	return 1.1 if is_close() else 2.9
 
 
 func _pick_up_trail() -> void:

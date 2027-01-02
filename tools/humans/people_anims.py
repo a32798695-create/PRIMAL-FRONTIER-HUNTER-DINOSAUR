@@ -262,6 +262,7 @@ def rifle_fire(r):
     M.set_fingers(m, TRIGGER, "R")
     M.set_fingers(m, HOLD, "L")
     m.events = {"shot": 0.0}
+    m.loop = False
     return keep_weapon(m, o, gun)
 
 

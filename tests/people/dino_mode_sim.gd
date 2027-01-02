@@ -49,11 +49,16 @@ func _ready() -> void:
 	if act.pressure.party != null:
 		var party := act.pressure.party
 		var far := party.position.distance_to(beast.global_position)
-		for i in 80:
+		var shots := [0]
+		var count := func(_p: Vector3, _r: float, _who: Node, kind: StringName) -> void: shots[0] += int(kind == &"gunshot")
+		Events.noise_emitted.connect(count)
+		# the walk takes a minute, and a shot over 50 metres often misses
+		for i in 200:
 			await _live(1.0)
 			if beast.hits > 1:
 				break
-		print("        party from %.0f m, now %.0f m, state %d, %d hits" % [far, party.position.distance_to(beast.global_position), party.state, beast.hits])
+		Events.noise_emitted.disconnect(count)
+		print("        party from %.0f m, now %.0f m, state %d, %d shots, %d hits" % [far, party.position.distance_to(beast.global_position), party.state, shots[0], beast.hits])
 		check(beast.hits > 0, "they come and shoot: %d hits" % beast.hits)
 		for m in party.members:
 			if is_instance_valid(m):
@@ -77,11 +82,17 @@ func _ready() -> void:
 		act.guard.start()
 	check(act.guard.party != null, "raiders come to the nest")
 	if act.guard.party != null:
-		for i in 60:
+		# they sneak the last forty metres
+		for i in 130:
 			await _live(1.0)
 			if act.guard.state == NestGuard.State.AT_NEST:
 				break
+		var gang := act.guard.party
+		var nest: Vector3 = act.guard.nest["position"]
+		print("        raiders: state %d, %.0f m from the nest, %.0f m from the animal" % [gang.state, gang.position.distance_to(nest), gang.position.distance_to(beast.global_position)])
 		check(act.guard.state == NestGuard.State.AT_NEST, "they reach the nest")
+		beast.global_position = nest + Vector3(0, 0, 9)
+		await _live(1.0)
 		for m in act.guard.party.members:
 			if is_instance_valid(m):
 				m.apply_damage(DamageInfo.make(500.0, DamageInfo.Kind.BITE, beast, m.global_position, Vector3.FORWARD))

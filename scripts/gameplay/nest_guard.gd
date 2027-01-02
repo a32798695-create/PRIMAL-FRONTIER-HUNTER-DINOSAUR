@@ -26,6 +26,10 @@ var theft: float = 0.0
 var _next: float = 0.0
 var _left: float = 0.0
 var _tick: float = 0.0
+## True once the first raider stands in the world: animals and people arrive a few frames after they were asked for.
+var _met: bool = false
+## The player came to the nest or to the raiders. Without that the end of a raid is nobody's merit.
+var _took_part: bool = false
 
 
 func _ready() -> void:
@@ -53,6 +57,8 @@ func start() -> void:
 	raiders.clear()
 	party = null
 	theft = 0.0
+	_met = false
+	_took_part = false
 	_left = TIME_LIMIT
 	var at: Vector3 = nest["position"]
 	if randf() < 0.3 and Game.npcs is NpcPopulation:
@@ -82,16 +88,28 @@ func _run() -> void:
 	var at: Vector3 = nest["position"]
 	var near := 0
 	var around := 0
-	for h in _hostile():
+	var foes := _hostile()
+	if not _met:
+		_met = not foes.is_empty()
+		if not _met:
+			if _left < TIME_LIMIT - 20.0:
+				_call_off()
+			return
+	for h in foes:
 		var d := h.global_position.distance_to(at)
 		near += int(d < 13.0)
 		around += int(d < 85.0)
+		_took_part = _took_part or h.global_position.distance_to(Game.player.global_position) < 45.0
 	if near > 0:
 		state = State.AT_NEST
 		if Game.player.global_position.distance_to(at) > 16.0:
 			theft += 0.5
-	if around == 0 and state == State.AT_NEST or _hostile().is_empty():
-		_finish(true)
+	_took_part = _took_part or Game.player.global_position.distance_to(at) < 45.0
+	if around == 0 and state == State.AT_NEST or foes.is_empty():
+		if _took_part:
+			_finish(true)
+		else:
+			_call_off()
 	elif theft >= THEFT or _left <= 0.0:
 		_finish(_left <= 0.0 and theft < THEFT * 0.5)
 
@@ -106,6 +124,14 @@ func _hostile() -> Array[Node3D]:
 			if is_instance_valid(m) and not m.defeated:
 				out.append(m)
 	return out
+
+
+## Nobody came after all: no fight, no reward.
+func _call_off() -> void:
+	state = State.QUIET
+	_next = 90.0
+	Game.clear_marker(&"nest_raid")
+	party = null
 
 
 func _finish(won: bool) -> void:

@@ -23,6 +23,8 @@ var busy: bool = false
 var _speeds: Dictionary = {}
 var _scale: float = 1.0
 var _once: bool = false
+## Seconds until a clip that is shown once has ended.
+var _left: float = 0.0
 
 
 func _init(p: AnimationPlayer, motion_scale: float) -> void:
@@ -35,7 +37,9 @@ func _init(p: AnimationPlayer, motion_scale: float) -> void:
 
 func advance(delta: float) -> void:
 	player.advance(delta)
-	if _once and not player.is_playing():
+	_left -= delta
+	# clips that repeat can be shown once as well: they end after one round
+	if _once and (_left <= 0.0 or not player.is_playing()):
 		_once = false
 		busy = false
 		finished.emit(current)
@@ -66,7 +70,8 @@ func act(clip: StringName, blend: float = BLEND, rate: float = 1.0) -> float:
 	_once = true
 	_start(clip, blend)
 	player.speed_scale = rate
-	return player.get_animation(clip).length / rate
+	_left = player.get_animation(clip).length / rate
+	return _left
 
 
 ## Loops a clip until release() or another action.

@@ -48,13 +48,12 @@ func think(delta: float) -> void:
 			me.animator.release()
 			var to := group.goal_of(me)
 			var away := Vector2(to.x - me.global_position.x, to.z - me.global_position.z).length()
-			var close := group.hunting and away < 42.0
-			me.animator.gait = &"creep" if close else &"rifle"
+			me.animator.gait = &"creep" if group.is_close() else &"rifle"
 			if away > 1.1:
-				# a party hurries while it is far away and sneaks for the last part
-				var speed := 1.27 if not group.hunting else (1.1 if close else 2.9)
+				var speed := group.pace()
 				if me != group.leader():
-					speed = clampf(0.9 + away * 0.35, 0.9, Human.RUN)
+					# keeps its place beside the leader: catches up when behind, never runs ahead
+					speed = clampf(speed * 0.6 + away * 0.4, 0.6, minf(speed * 1.4 + 0.5, Human.RUN))
 				me.go(to, speed, 0.7)
 		PatrolGroup.State.HALT:
 			me.stop()
