@@ -109,7 +109,7 @@ class Dresser:
         self.add(Part("jacket", "jacket", jl, jh.v, density=1.0, budget=s["budget"]["jacket"]))
         torso = outfit.QuadKeep(jh_as_low(jl, jh), jh.zone == 0)
         self.torso = props.Surface(torso)
-        self.torso_mesh = torso
+        self.coat_mesh = quads.QuadMesh(jh.v, jh.f, jh.w)
         self.pants = props.Surface(quads.QuadMesh(th.v, th.f, th.w))
         self.sleeves = props.Surface(quads.QuadMesh(jh.v, jh.f, jh.w))
         self.axis = lambda y: np.array([0.0, y, 0.5 * (self.torso.v[np.abs(self.torso.v[:, 1] - y) < 0.02][:, 2].max() + self.torso.v[np.abs(self.torso.v[:, 1] - y) < 0.02][:, 2].min())])
@@ -583,17 +583,29 @@ class Dresser:
 
     def wear_suspenders(self, width=0.030):
         """Straps over both shoulders, laid over the shirt and its pockets."""
-        over = props.Surface(self.torso_mesh, *[p.low for p in self.parts if p.name.startswith("pocket_")])
+        # the whole shirt: at the shoulder the straps run over cloth that belongs to the sleeves
+        over = props.Surface(self.coat_mesh, *[p.low for p in self.parts if p.name.startswith("pocket_")])
         for s in (1, -1):
-            pts, nn, _c = props.ring_on(over, np.array([0.083 * s, 0.38, self.axis(0.38)[2]]), (1.0, 0, 0.0 + 0.12 * s), (0, 0, 1.0), 64, 0.004)
-            keep = pts[:, 1] > self.belt_y
-            start = int(np.nonzero(keep & ~np.roll(keep, 1))[0][0])
-            o = np.roll(np.arange(64), -start)[: keep.sum()]
-            p2, c2 = props.smooth_ring(pts[o], 3, False), props.smooth_ring(nn[o], 4, False)
+            # from the belt in front over the shoulder, outside of the collar, to the belt at the back
+            plane = np.array([1.0, -0.13 * s, 0.10 * s])
+            plane /= np.linalg.norm(plane)
+            o = np.array([0.090 * s, 0.38, self.axis(0.38)[2]])
+            ahead = np.array([0, 0, 1.0]) - plane[2] * plane
+            ahead /= np.linalg.norm(ahead)
+            up = np.cross(ahead, plane)
+            up *= np.sign(up[1])
+            pts, nn = [], []
+            for a in np.linspace(np.radians(-62), np.radians(242), 72):
+                q, n = over.from_outside(o, np.cos(a) * ahead + np.sin(a) * up)
+                if q is not None and q[1] > self.belt_y:
+                    n = n - (n @ plane) * plane * 0.7
+                    pts.append(q + n * 0.004)
+                    nn.append(n)
+            p2, c2 = props.smooth_ring(np.array(pts), 3, False), props.smooth_ring(np.array(nn), 4, False)
             c2 /= np.linalg.norm(c2, axis=1, keepdims=True)
             rb = props.ribbon(p2, c2, width, 0.0028, False)
             rb.v = props.clear(rb.v, rb.f, over, 0.0035, rounds=4)
-            self.shell(f"suspender_{s}", "leather", rb, self.torso, density=0.9)
+            self.shell(f"suspender_{s}", "leather", rb, self.sleeves, density=0.9)
 
     def wear_scarf(self, color=None, kind="scarf", radius=0.017, drop=0.02):
         """Neckerchief: a loosely twisted ring with a knot and two tails."""

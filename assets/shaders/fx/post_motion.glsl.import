@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://ce8ohannt1hwb"
+path="res://.godot/imported/post_motion.glsl-bdd19c3c2604f54b1fa278265ecec575.res"
+
+[deps]
+
+source_file="res://assets/shaders/fx/post_motion.glsl"
+dest_files=["res://.godot/imported/post_motion.glsl-bdd19c3c2604f54b1fa278265ecec575.res"]
+
+[params]
+
