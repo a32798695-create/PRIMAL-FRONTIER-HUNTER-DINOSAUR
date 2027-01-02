@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"identify_100"
+order = 31
+title = "I Know That Walk"
+description = "Identify 100 animals."
+stat = &"animals_identified"
+goal = 100
+reward_coins = 120
+reward_xp = 150
+icon = &"binoculars"

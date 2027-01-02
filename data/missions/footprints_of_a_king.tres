@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"footprints_of_a_king"
+mode = &"hunter"
+kind = 1
+type = &"track"
+title = "Footprints of a King"
+description = "Each print is as long as your arm. Read four of them and, if possible, do not meet their owner."
+target = &"tyrannosaurus_rex"
+count = 4
+territory = &""
+required_level = 15
+difficulty = 3
+reward_coins = 120
+reward_xp = 95
+conditions = {}
+story_index = -1

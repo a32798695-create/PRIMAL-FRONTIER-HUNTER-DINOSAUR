@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"gentle_giant"
+mode = &"hunter"
+kind = 1
+type = &"tranquilize"
+title = "The Gentle Giant"
+description = "Twenty-one metres of sleeping dinosaur. Please choose a place without tents."
+target = &"brachiosaurus"
+count = 1
+territory = &""
+required_level = 17
+difficulty = 4
+reward_coins = 480
+reward_xp = 380
+conditions = {}
+story_index = -1

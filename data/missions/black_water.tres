@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"black_water"
+mode = &"hunter"
+kind = 0
+type = &"hunt"
+title = "Black Water"
+description = "The swamp wakes up when the sun goes down. Two Dilophosaurus have been following the trappers' lanterns."
+target = &"dilophosaurus"
+count = 2
+territory = &"swamp"
+required_level = 9
+difficulty = 3
+reward_coins = 105
+reward_xp = 85
+conditions = {
+"period": "night"
+}
+story_index = 11

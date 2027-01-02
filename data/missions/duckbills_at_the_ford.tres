@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"duckbills_at_the_ford"
+mode = &"hunter"
+kind = 0
+type = &"hunt"
+title = "Duckbills at the Ford"
+description = "Parasaurolophus herds cross the shallows in daylight. Stay low, mind the wind and aim behind the foreleg."
+target = &"parasaurolophus"
+count = 1
+territory = &""
+required_level = 1
+difficulty = 2
+reward_coins = 85
+reward_xp = 70
+conditions = {}
+story_index = 4

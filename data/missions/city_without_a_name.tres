@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"city_without_a_name"
+mode = &"hunter"
+kind = 0
+type = &"visit"
+title = "City Without a Name"
+description = "Somebody built walls here long before us and then left them to the vines. Find out what moved in."
+target = &"ruin"
+count = 1
+territory = &"ancient_ruins"
+required_level = 11
+difficulty = 3
+reward_coins = 90
+reward_xp = 70
+conditions = {}
+story_index = 13

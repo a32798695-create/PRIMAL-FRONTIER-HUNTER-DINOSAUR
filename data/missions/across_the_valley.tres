@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"across_the_valley"
+mode = &"hunter"
+kind = 1
+type = &"hunt"
+title = "Across the Valley"
+description = "An apex animal from 150 metres or more. Closer would be braver, but this is not about that."
+target = &"apex"
+count = 1
+territory = &""
+required_level = 19
+difficulty = 5
+reward_coins = 480
+reward_xp = 380
+conditions = {
+"min_distance": 150.0
+}
+story_index = -1

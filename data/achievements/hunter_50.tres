@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"hunter_50"
+order = 3
+title = "Known at Every Fire"
+description = "Claim 50 trophies."
+stat = &"trophies"
+goal = 50
+reward_coins = 120
+reward_xp = 150
+icon = &"trophy"

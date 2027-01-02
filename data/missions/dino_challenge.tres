@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dino_challenge"
+mode = &"dinosaur"
+kind = 0
+type = &"duel"
+title = "The Challenge"
+description = "An alpha has crossed your scent and did not turn back. Answer."
+target = &""
+count = 1
+territory = &""
+required_level = 1
+difficulty = 4
+reward_coins = 195
+reward_xp = 155
+conditions = {}
+story_index = 9

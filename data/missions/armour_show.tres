@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"armour_show"
+mode = &"hunter"
+kind = 1
+type = &"hunt"
+title = "Plates for the Hall"
+description = "The hall above the trader's counter has one empty hook, and it is exactly a Stegosaurus wide."
+target = &"stegosaurus"
+count = 1
+territory = &"dense_forest"
+required_level = 4
+difficulty = 2
+reward_coins = 100
+reward_xp = 80
+conditions = {}
+story_index = -1

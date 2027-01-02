@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rare_10"
+order = 19
+title = "Collector of Exceptions"
+description = "Claim 10 rare animals."
+stat = &"rare_trophies"
+goal = 10
+reward_coins = 450
+reward_xp = 500
+icon = &"star"

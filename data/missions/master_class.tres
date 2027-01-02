@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"master_class"
+mode = &"hunter"
+kind = 1
+type = &"hunt"
+title = "Master Class"
+description = "An apex animal, unaware, through the heart. There are four people alive who can do this."
+target = &"apex"
+count = 1
+territory = &""
+required_level = 24
+difficulty = 5
+reward_coins = 530
+reward_xp = 420
+conditions = {
+"zone": "heart",
+"unseen": true
+}
+story_index = -1

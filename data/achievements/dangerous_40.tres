@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dangerous_40"
+order = 23
+title = "Professional Risk"
+description = "Claim 40 dangerous dinosaurs."
+stat = &"trophies_tier.2"
+goal = 40
+reward_coins = 400
+reward_xp = 450
+icon = &"hunter"

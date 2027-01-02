@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"fully_grown"
+order = 63
+title = "Ancient Ones"
+description = "Buy 30 growth stages."
+stat = &"growth_bought"
+goal = 30
+reward_coins = 700
+reward_xp = 800
+icon = &"collection"

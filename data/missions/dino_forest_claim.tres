@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dino_forest_claim"
+mode = &"dinosaur"
+kind = 1
+type = &"mark"
+title = "Claim the Forest"
+description = "Two posts below the giant trees carry a rival's scent."
+target = &""
+count = 2
+territory = &"dense_forest"
+required_level = 1
+difficulty = 2
+reward_coins = 40
+reward_xp = 30
+conditions = {}
+story_index = -1

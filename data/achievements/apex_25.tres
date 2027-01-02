@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"apex_25"
+order = 25
+title = "Nobody Above You"
+description = "Claim 25 apex dinosaurs."
+stat = &"trophies_tier.3"
+goal = 25
+reward_coins = 800
+reward_xp = 900
+icon = &"dinosaur"

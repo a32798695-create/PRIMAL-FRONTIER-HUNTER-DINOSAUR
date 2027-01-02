@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"up_the_mountain"
+mode = &"hunter"
+kind = 3
+type = &"expedition"
+title = "Up the Mountain"
+description = "Thin air, tall pines and a sound like falling rocks. It is not falling rocks."
+target = &""
+count = 1
+territory = &""
+required_level = 8
+difficulty = 3
+reward_coins = 310
+reward_xp = 250
+conditions = {
+"stages": [{
+"type": "visit",
+"text": "Climb into the mountain forest",
+"target": "mountain_forest",
+"count": 1,
+"territory": ""
+}, {
+"type": "hunt",
+"text": "Hunt Pachycephalosaurus",
+"target": "pachycephalosaurus",
+"count": 2,
+"territory": ""
+}, {
+"type": "visit",
+"text": "Find shelter in a cave",
+"target": "cave",
+"count": 1,
+"territory": ""
+}, {
+"type": "hunt",
+"text": "Hunt an Ankylosaurus",
+"target": "ankylosaurus",
+"count": 1,
+"territory": ""
+}]
+}
+story_index = -1

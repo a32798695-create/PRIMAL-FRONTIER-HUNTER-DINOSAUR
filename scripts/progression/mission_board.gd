@@ -153,10 +153,14 @@ static func possible(d: MissionData) -> bool:
 		return false
 	if c.has("weapon") and not Profile.owns_weapon(StringName(str(c["weapon"]))):
 		return false
-	if d.mode == &"dinosaur" and c.has("diet"):
-		var mine := Db.dinosaur(Profile.selected_dinosaur)
-		return mine != null and (str(c["diet"]) == "herbivore") == (mine.diet == DinosaurData.Diet.HERBIVORE)
-	return true
+	if d.mode != Game.MODE_DINOSAUR:
+		return true
+	var mine := Db.dinosaur(Profile.selected_dinosaur)
+	if mine == null:
+		return false
+	if c.has("diet") and (str(c["diet"]) == "herbivore") != (mine.diet == DinosaurData.Diet.HERBIVORE):
+		return false
+	return mine.tier >= int(c.get("min_tier", 0)) and mine.tier <= int(c.get("max_tier", 3))
 
 
 ## A little more work and pay for experienced players, so that early contracts do not become pocket money.
@@ -164,6 +168,10 @@ static func scaled(d: MissionData) -> MissionInstance:
 	var m := MissionInstance.from_data(d)
 	var above := maxi(Profile.level - d.required_level, 0)
 	var k := minf(1.0 + 0.035 * above, MAX_SCALE)
+	var mine := Db.dinosaur(Profile.selected_dinosaur) if d.mode == Game.MODE_DINOSAUR else null
+	if mine != null:
+		# a bigger animal moves bigger things: this is why the market is worth saving for
+		k *= 1.0 + 0.45 * mine.tier
 	m.reward_coins = snappedi(roundi(d.reward_coins * k), 5)
 	m.reward_xp = snappedi(roundi(d.reward_xp * k), 5)
 	if d.kind == MissionData.Kind.DAILY and d.count > 1:
