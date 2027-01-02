@@ -19,6 +19,8 @@ var target: Node3D
 
 var _rest: float = 0.0
 var _time: float = 0.0
+## Time since the last decision.
+var _since: float = 0.0
 var _goal: Vector3 = Vector3.INF
 var _wait: float = 0.0
 var _flee_from: Vector3 = Vector3.ZERO
@@ -67,12 +69,13 @@ func alert_level() -> int:
 func think(delta: float) -> void:
 	_rest -= delta
 	_time += delta
+	_since += delta
 	if _rest > 0.0:
 		return
-	var step: float = [0.1, 0.22, 0.45][body.detail]
-	if state == State.ATTACKING or state == State.ESCAPING:
-		step *= 0.7
-	_rest = step
+	_rest = [0.1, 0.22, 0.45][body.detail] * (0.7 if state == State.ATTACKING or state == State.ESCAPING else 1.0)
+	# The pauses below count real time, whatever the frame rate is.
+	var step := minf(_since, 1.0)
+	_since = 0.0
 	_wait -= step
 	_strike_wait -= step
 	_panic_left -= step
@@ -126,8 +129,8 @@ func _perceive(step: float) -> void:
 		level = 2
 	elif senses.awareness >= DinoSenses.CURIOUS:
 		level = 1
-	if player != null and _foe_size(player) <= 0.0:
-		level = mini(level, 1)
+	if player is Dinosaur and _attitude(player as Dinosaur) == &"ignore":
+		level = 0
 	_react(level, player)
 
 
@@ -157,6 +160,15 @@ func _react(level: int, player: Node3D) -> void:
 
 
 func _alarmed(player: Node3D) -> void:
+	if player is Dinosaur:
+		var view := _attitude(player as Dinosaur)
+		if view == &"flee" and _gap(player) < 30.0:
+			_flee(player)
+		elif view == &"hunt" and state != State.INVESTIGATING and state != State.DETECTING:
+			_enter(State.INVESTIGATING, 12.0)
+		elif state != State.DETECTING and state != State.INVESTIGATING:
+			_enter(State.DETECTING, 4.0)
+		return
 	match body.data.temperament:
 		DinosaurData.Temperament.SKITTISH:
 			if _gap(player) < 35.0:
@@ -174,6 +186,9 @@ func _alarmed(player: Node3D) -> void:
 ## The animal knows that somebody is there and has to decide.
 func _certain(player: Node3D) -> void:
 	var gap := _gap(player)
+	if player is Dinosaur:
+		_meet(player as Dinosaur, gap)
+		return
 	var size := _foe_size(player)
 	match body.data.temperament:
 		DinosaurData.Temperament.SKITTISH:
@@ -202,6 +217,62 @@ func _certain(player: Node3D) -> void:
 				_flee(player)
 			else:
 				_attack(player)
+
+
+## The player is an animal too: size, diet, temper and company decide who runs.
+func _meet(who: Dinosaur, gap: float) -> void:
+	match _attitude(who):
+		&"flee":
+			if gap < 52.0:
+				_flee(who)
+				return
+		&"defend":
+			if gap < 40.0:
+				_begin_defence(who)
+				return
+		&"hunt":
+			if gap < 60.0 or _hurt_by_player:
+				_attack(who)
+			elif state != State.INVESTIGATING:
+				_enter(State.INVESTIGATING, 10.0)
+			return
+	if state != State.DETECTING:
+		_enter(State.DETECTING, 5.0)
+
+
+## What this animal thinks of another one: &"ignore", &"watch", &"flee", &"defend" (threatens, strikes when approached) or &"hunt".
+func _attitude(who: Dinosaur) -> StringName:
+	var temper := body.data.temperament
+	if who.data.id == body.data.id:
+		# Only a leader sees a rival in its own kind.
+		return &"defend" if body.variant == &"alpha" and body.is_predator() else &"ignore"
+	var pack := maxi(herd.awake_members().size(), 1)
+	var mine := might(body) * (1.0 + 0.3 * (mini(pack, 6) - 1))
+	var other := might(who)
+	if body.is_predator():
+		if who.is_predator():
+			if other > mine * 1.25:
+				return &"flee"
+			if temper == DinosaurData.Temperament.AGGRESSIVE or temper == DinosaurData.Temperament.TERRITORIAL:
+				return &"hunt" if mine > other * 1.1 else &"defend"
+			return &"watch"
+		var prey := who.data.mass_kg < body.data.mass_kg * (7.0 if pack > 2 else 1.8)
+		if prey and (temper == DinosaurData.Temperament.AGGRESSIVE or herd.activity == &"hunt"):
+			return &"hunt"
+		return &"watch" if prey else &"ignore"
+	if not who.is_predator():
+		return &"ignore"
+	if who.data.mass_kg < body.data.mass_kg * 0.025:
+		return &"watch"
+	if temper == DinosaurData.Temperament.SKITTISH:
+		return &"flee"
+	if temper == DinosaurData.Temperament.DEFENSIVE or body.data.mass_kg > who.data.mass_kg * 1.2:
+		return &"defend"
+	return &"flee"
+
+
+static func might(d: Dinosaur) -> float:
+	return sqrt(d.data.mass_kg) * (1.25 if d.is_predator() else 0.85) * (1.2 if d.variant == &"alpha" else 1.0) * (0.5 + 0.5 * d.health / maxf(d.max_health, 1.0))
 
 
 ## Threat of somebody compared with this animal: 0 no matter, about 0.5 worth running from, above 1.3 a superior enemy.
@@ -438,6 +509,10 @@ func _search() -> void:
 # ---------------------------------------------------------------- flight
 
 func _flee(from: Node3D) -> void:
+	if herd.brave and _panic_left <= 0.0:
+		if from != null and state != State.ATTACKING:
+			_attack(from)
+		return
 	if state == State.ATTACKING and body.data.tier >= DinosaurData.Tier.DANGEROUS and body.health > body.max_health * 0.3:
 		return
 	target = from
@@ -539,7 +614,7 @@ func _fight(_step: float) -> void:
 	var gap := _gap(target)
 	var hurt := body.health / body.max_health
 	var brave := 0.12 if body.data.tier >= DinosaurData.Tier.DANGEROUS else 0.3
-	if hurt < brave and body.data.temperament != DinosaurData.Temperament.TERRITORIAL:
+	if hurt < brave and not herd.brave and body.data.temperament != DinosaurData.Temperament.TERRITORIAL:
 		_flee(target)
 		return
 	var tired := body.stamina < 0.06 and gap > 14.0
@@ -552,42 +627,84 @@ func _fight(_step: float) -> void:
 		return
 	w.look_at = target.global_position + Vector3.UP * (1.2 if not target is Dinosaur else (target as Dinosaur).rig.hip_height)
 	w.target = target
+	var to := target.global_position - body.global_position
+	to.y = 0.0
+	var reach := body.reach()
+	var leaving := maxf(_drift(target).dot(to.normalized()), 0.0)
 	if body.busy():
 		if body.current_action() != &"" and not body.abilities.is_charging():
-			w.face = target.global_position - body.global_position
+			w.face = to
+			if body.current_action() == &"attack":
+				_keep_up(to, gap, reach, leaving)
 		return
 	# Big animals warn first: the player gets a chance to back away.
 	if not _roared:
 		_roared = true
 		_stand()
-		w.face = target.global_position - body.global_position
+		w.face = to
 		w.action = &"roar"
+		herd.voice_rest = 11.0
+		_strike_wait = 1.5
 		return
-	var reach := body.reach()
-	var to := target.global_position - body.global_position
-	to.y = 0.0
+	# Where the other one will be when the jaws close.
+	var then := gap + leaving * 0.45
 	var off := absf(rad_to_deg(body.forward().angle_to(to)))
+	var ready := _strike_wait <= 0.0 and body.can_strike()
 	if _strike_wait <= 0.0:
-		var ability := body.abilities.choose(gap)
+		var ability := body.abilities.choose(then)
+		if ability in DinoAbilities.VOICES:
+			ability = ability if herd.voice_rest <= 0.0 else &""
+		elif ability in DinoAbilities.BITES and then > reach:
+			ability = &""
 		if ability != &"" and (off < 30.0 or body.rig.attack_kind == &"tail") and randf() < 0.5:
 			_use(ability, target)
+			if ability in DinoAbilities.VOICES:
+				herd.voice_rest = 11.0
 			_strike_wait = randf_range(1.0, 2.4)
 			return
 	var tail := body.rig.attack_kind == &"tail"
-	if gap < (body.rig.back * body.body_scale * 0.8 if tail else reach) and _strike_wait <= 0.0:
+	if (gap if tail else gap + leaving * 0.2) < (body.rig.back * body.body_scale * 0.8 if tail else reach) and ready:
 		if tail and off < 110.0:
 			# Tail fighters turn their back on the enemy before they strike.
 			_stand()
 			w.face = -to
 			return
-		if tail or off < 42.0:
+		if not tail and off >= (62.0 if body.data.mass_kg < 500.0 else 42.0):
+			# Close enough, but the mouth points elsewhere: turn on the spot instead of running circles.
 			_stand()
+			w.face = to
+			return
+		if tail or off < 62.0:
+			if tail:
+				_stand()
+			else:
+				_keep_up(to, gap, reach, leaving)
 			w.action = &"attack"
 			_strike_wait = body.data.attack_cooldown * randf_range(0.9, 1.6)
 			_wait = maxf(_wait, 14.0)
 			_side = -_side
 			return
 	_approach(to, gap, reach)
+
+
+## Stays at biting distance during a strike, also when the other one walks on.
+func _keep_up(to: Vector3, gap: float, reach: float, leaving: float) -> void:
+	var speed := minf(leaving * 1.1 + maxf(gap - reach * 0.45, 0.0) * 2.5, body.data.run_speed * 0.85)
+	if speed > 0.3:
+		body.intent.go(to.normalized(), speed)
+	else:
+		_stand()
+
+
+## Velocity of somebody over the ground.
+func _drift(who: Node3D) -> Vector3:
+	var v := Vector3.ZERO
+	if who is Dinosaur:
+		v = (who as Dinosaur).forward() * (who as Dinosaur).move_speed
+	elif who is CharacterBody3D:
+		v = (who as CharacterBody3D).velocity
+	v.y = 0.0
+	return v
 
 
 func _approach(to: Vector3, gap: float, reach: float) -> void:
@@ -601,27 +718,28 @@ func _approach(to: Vector3, gap: float, reach: float) -> void:
 			var b := m.brain as AiBrain
 			if b != null and b.state == State.ATTACKING and b.target == target:
 				crowd += 1
+	var v := _drift(target)
 	var circle := small and (_strike_wait > 0.35 or crowd >= ATTACKERS) and gap < 11.0
 	if circle:
 		# Packs dance around the prey and dart in one after the other.
 		var ring := 5.5 + crowd * 1.2
 		var around := dir.cross(Vector3.UP) * _side
-		dir = (around + dir * clampf((gap - ring) / 3.0, -1.0, 1.0)).normalized()
-		speed *= 0.5
+		var wish := v + (around + dir * clampf((gap - ring) / 3.0, -1.0, 1.0)).normalized() * speed * 0.5
+		speed = minf(wish.length(), speed)
+		dir = wish.normalized()
 	elif gap < reach * 0.8 and _strike_wait > 0.0:
 		_stand()
 		w.face = to
 		return
 	else:
 		# Aim at where the target will be.
-		var v := Vector3.ZERO
-		if target is Dinosaur:
-			v = (target as Dinosaur).forward() * (target as Dinosaur).move_speed
-		elif target is CharacterBody3D:
-			v = (target as CharacterBody3D).velocity
 		dir = (to + v * clampf(gap / maxf(speed, 1.0), 0.0, 1.2) * 0.7).normalized()
-		if gap < reach * 1.6:
-			speed *= 0.72
+		# Nobody can bite what lies inside the own turning circle, and a heavy body needs room to brake.
+		var off := body.forward().angle_to(dir)
+		var turn := deg_to_rad(body.data.turn_rate_deg) * 0.65
+		var fits := turn * to.length() / (2.0 * maxf(sin(minf(off, PI * 0.5)), 0.05))
+		var brake := sqrt(2.6 * body.data.acceleration * maxf(gap - reach * 0.45, 0.0)) + maxf(v.dot(dir), 0.0) * 1.15
+		speed = minf(speed, minf(fits, brake))
 	dir += DinoSteering.spacing(body, herd.members) * 0.8
 	w.go(DinoSteering.steer(body, dir, speed), speed)
 
@@ -735,6 +853,8 @@ func on_damaged(info: DamageInfo) -> void:
 		_wait = maxf(_wait, 20.0)
 		return
 	var coward := body.data.temperament == DinosaurData.Temperament.SKITTISH or body.health < body.max_health * 0.2
+	if who is Dinosaur and might(who as Dinosaur) > might(body) * (1.0 + 0.3 * (herd.awake_members().size() - 1)) * 1.6:
+		coward = true
 	if body.data.temperament == DinosaurData.Temperament.NEUTRAL:
 		coward = _gap(who) > 14.0
 	if coward:

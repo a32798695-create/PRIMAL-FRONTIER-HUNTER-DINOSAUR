@@ -88,7 +88,7 @@ func _new_slot() -> Dictionary:
 # ---------------------------------------------------------------- public API
 
 ## Creates a herd at once. options: fixed (bool) stays near the place, variant, size, radius, ally_of (Dinosaur), seconds (lifetime),
-## hostile_to (Node3D), yaw (float), from (Vector3): the animals start there and trot to `position`, which becomes their home.
+## hostile_to (Node3D), brave (bool) never runs away, yaw (float), from (Vector3): the animals start there and trot to `position`, which becomes their home.
 func spawn_group(species: StringName, position: Vector3, count: int, options: Dictionary = {}) -> Array[Dinosaur]:
 	var d := Db.dinosaur(species)
 	if d == null or count <= 0:
@@ -98,6 +98,7 @@ func spawn_group(species: StringName, position: Vector3, count: int, options: Di
 	h.home_radius = float(options.get("radius", h.home_radius))
 	h.lifetime = float(options.get("seconds", INF))
 	h.ally_of = options.get("ally_of", null) as Dinosaur
+	h.brave = bool(options.get("brave", false))
 	for s: Dictionary in h.slots:
 		s["variant"] = StringName(options.get("variant", s["variant"]))
 		s["size"] = float(options.get("size", s["size"]))

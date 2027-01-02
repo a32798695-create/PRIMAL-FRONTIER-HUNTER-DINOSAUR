@@ -44,7 +44,7 @@ func tick(delta: float) -> void:
 
 
 func speed_factor() -> float:
-	if has(&"stun") or has(&"pinned"):
+	if has(&"stun") or has(&"pinned") or has(&"rooted"):
 		return 0.0
 	return (1.0 + strength(&"haste")) * (1.0 - clampf(strength(&"slow"), 0.0, 0.9))
 

@@ -364,19 +364,19 @@ def feathers(k):
 ANIM = dict(
     walk=dict(speed=1.9, stride=1.86, duty=.60, lift=.17, heel=46, heel_swing=74, toe_up=10, curl=34, push=.36, bob=.016, sway=.016, roll=2.2, yaw=5.5, pitch=1.0, narrow=.30,
               shift=.03, crouch=-.03, nod=4.5, level=.96, tail=7, tail_lag=.035, tail_lift=3, tail_bounce=2.0, arm=5, arm_rest=(6, 10)),
-    run=dict(speed=12.0, stride=3.75, duty=.29, lift=.20, heel=58, heel_swing=84, toe_up=12, curl=44, push=.46, bob=.045, vault=-1.0, sway=.010, roll=2.2, yaw=8, pitch=2.8,
-             lean=-9, narrow=.25, shift=.02, crouch=-.085, neck=-20, curve=-8, nod=2.0, level=.97, tail=9, tail_lag=.04, tail_lift=7, tail_bounce=8, jaw=6, arm=9, arm_rest=(10, 24)),
+    run=dict(speed=12.0, stride=3.6, duty=.29, lift=.20, heel=60, heel_swing=84, toe_up=12, curl=44, push=.48, bob=.040, vault=-1.0, sway=.010, roll=2.2, yaw=8, pitch=2.6,
+             lean=-9, narrow=.25, shift=.01, crouch=-.105, neck=-20, curve=-8, nod=2.0, level=.97, tail=9, tail_lag=.04, tail_lift=7, tail_bounce=8, jaw=6, arm=9, arm_rest=(10, 24)),
     turn=dict(duty=.60, lift=.16), turn_angle=75, turn_time=.95, attack_kind="bite", attack_radius=.34,
     idle=dict(length=4.2, sway=.014, look=15, turn=48, tail=7, neck=2), alert=dict(pitch=7, neck=12, curl=-8, tail=12, head=4, jaw=3),
     roar=dict(time=2.0, open=44, shake=5.0, neck=-14, rear=24, head=17), bite=dict(time=.95, reach=.34, open=52, low=.9),
     reach=dict(pitch=34, spine=14, neck=66, crouch=.16, head=40), rest_pose=dict(neck=-18, curl=16, pitch=5, rise=.18, arm=30, elbow=26), eat_time=3.0, tug=1.35, lie_time=2.1,
-    death=dict(time=2.2, fall=.8, roll=84))
+    death=dict(time=2.2, fall=.8, roll=84), mark=dict(yaw=36, low=-46, scrape=.34), jump=True)
 
 
 def clips(k):
     """Leap with both sickle claws forward, pack call, slashing kick."""
     T = 1.25
-    lead = {"H": dict(f=[(0, 0), (.30, 0), (.44, -.20), (.62, .30), (.82, .42), (.92, .10), (T, 0)], h=[(0, 0), (.30, 0), (.42, .18), (.62, .52), (.82, .30), (.92, 0), (T, 0)],
+    lead = {"H": dict(f=[(0, 0), (.30, 0), (.43, -.24), (.62, .46), (.82, .60), (.92, .12), (T, 0)], h=[(0, 0), (.30, 0), (.42, .08), (.62, .33), (.82, .25), (.92, 0), (T, 0)],
                       heel=[(0, 0), (.30, 40), (.42, 70), (.62, -10), (.82, -32), (.92, 0), (T, 0)], toes=[(0, 0), (.36, 0), (.50, -35), (.80, 30), (.92, 0), (T, 0)],
                       free=[(0, 0), (.34, 0), (.42, 1), (.86, 1), (.92, 0), (T, 0)])}
     pounce = k.make(T, dict(h=[(0, 0), (.22, -.24), (.38, .05), (.62, .10), (.86, .0), (.98, -.20), (T, 0)], f=[(0, 0), (.22, -.10), (.38, .18), (.8, .05), (T, 0)],
@@ -390,7 +390,7 @@ def clips(k):
     call = k.make(T, dict(pitch=[(0, 0), (.25, 12), (1.4, 12), (T, 0)], nk_pitch=pulse(20, 26), nk_curl=[(0, 0), (.25, -10), (1.4, -8), (T, 0)], level=.55, hd_pitch=pulse(30, 14), jaw=pulse(46, 6), throat=pulse(1.0, .1),
                           tl_pitch=pulse(18, 9), arm_out=pulse(24, 8), breath=pulse(-1.0, 1.0), h=[(0, 0), (.3, .02), (1.4, .02), (T, 0)], blink=pulse(.55, 0)), hit=.38)
     T = 1.05
-    kick = {"HR": dict(f=[(0, 0), (.20, -.10), (.44, .62), (.56, .58), (.80, .05), (T, 0)], h=[(0, 0), (.20, .30), (.44, .62), (.56, .46), (.80, .02), (T, 0)], heel=[(0, 0), (.2, 50), (.44, -30), (.56, 4), (.8, 0), (T, 0)],
+    kick = {"HR": dict(f=[(0, 0), (.20, .04), (.34, .42), (.46, .68), (.60, .56), (.80, .06), (T, 0)], h=[(0, 0), (.20, .16), (.34, .30), (.46, .40), (.60, .22), (.80, .02), (T, 0)], heel=[(0, 0), (.2, 50), (.44, -30), (.56, 4), (.8, 0), (T, 0)],
                       toes=[(0, 0), (.3, -8), (.45, 34), (.58, -24), (.8, 0), (T, 0)])}
     slash = k.make(T, dict(pitch=[(0, 0), (.2, 8), (.44, 20), (.6, 14), (T, 0)], yaw=[(0, 0), (.44, 9), (T, 0)], s=[(0, 0), (.2, -.07), (.6, -.07), (T, 0)], h=[(0, 0), (.2, -.04), (.45, .02), (T, 0)], level=.95,
                            nk_pitch=[(0, 0), (.44, -10), (T, 0)], jaw=[(0, 0), (.3, 30), (.5, 34), (.8, 6), (T, 0)], arm_out=[(0, 0), (.4, 34), (.7, 20), (T, 0)], arm_pitch=[(0, 6), (.4, 40), (T, 6)],

@@ -5,7 +5,9 @@ extends RefCounted
 
 signal action_finished(clip: StringName)
 
-const UPPER: PackedStringArray = ["spine_", "neck_", "head", "jaw", "eyelid", "clavicle", "upperarm", "forearm", "hand", "fingers", "breath", "throat"]
+## Bones that an action may move while the legs keep running.
+const FRONT: PackedStringArray = ["neck_", "head", "jaw", "eyelid", "breath", "throat"]
+const FRONT_TWO_LEGS: PackedStringArray = ["spine_", "clavicle", "upperarm", "forearm", "hand", "fingers"]
 
 ## Phase of the step cycle 0..1, used for footsteps.
 var phase: float = 0.0
@@ -88,7 +90,7 @@ func _build(player: AnimationPlayer) -> AnimationNodeBlendTree:
 		for anim: Animation in [sample, full]:
 			for i: int in anim.get_track_count():
 				var path := anim.track_get_path(i)
-				for u: String in UPPER:
+				for u: String in FRONT + (PackedStringArray() if _rig.quadruped else FRONT_TWO_LEGS):
 					if String(path.get_concatenated_subnames()).begins_with(u):
 						s.mix.set_filter_path(path, true)
 						break

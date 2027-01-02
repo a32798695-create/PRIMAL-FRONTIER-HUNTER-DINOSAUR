@@ -8,6 +8,7 @@ signal downed(info: DamageInfo)
 signal woke_up()
 ## An attack or ability reached its effective moment.
 signal action_landed(action: StringName)
+signal action_started(action: StringName)
 signal action_ended(action: StringName)
 
 enum Life { ALIVE, SLEEPING, DEAD }
@@ -51,9 +52,10 @@ var airborne: bool = false
 var camera_distance: float = 0.0
 ## 0 full, 1 half, 2 quarter animation rate.
 var detail: int = 0
-## Multipliers of player animals (needs, growth).
+## Multipliers of player animals (needs, growth). agility: how briskly the body answers in turns and starts.
 var power: float = 1.0
 var pace: float = 1.0
+var agility: float = 1.0
 
 var _steps: DinoSteps
 var _preview: bool = false
@@ -85,8 +87,12 @@ var _shape: CollisionShape3D
 var _hits: Array[Hitbox] = []
 var _trophy: Interactable
 var _head: int = -1
+var _hips: int = 0
 var _dust_at: float = -1.0
 var _ground_wait: float = 0.0
+var _idle_time: float = 0.0
+## Share of the speed that is left while wading.
+var _wade: float = 1.0
 
 
 func _ready() -> void:
@@ -132,6 +138,8 @@ func reset(p_variant: StringName = &"", p_size_roll: float = 0.5) -> void:
 	_limp = 0.0
 	_landed = true
 	_dust_at = -1.0
+	_wade = 1.0
+	_idle_time = randf_range(0.0, 6.0)
 	_voice_wait = randf_range(3.0, 14.0)
 	airborne = false
 	swimming = false
@@ -157,6 +165,7 @@ func _build_model() -> void:
 	for i: int in rig.materials.size():
 		mesh.set_surface_override_material(i, rig.materials[i])
 	_head = skeleton.find_bone("head")
+	_hips = maxi(skeleton.find_bone("pelvis"), 0)
 	poser = DinoPoser.new()
 	poser.name = "Poser"
 	skeleton.add_child(poser)
@@ -319,6 +328,11 @@ func reach() -> float:
 
 func busy() -> bool:
 	return _action != &"" or _posture_busy > 0.0
+
+
+## True when a requested attack would begin at once.
+func can_strike() -> bool:
+	return not busy() and _cooldown <= 0.0 and not LYING.has(_posture) and not status.has(&"stun")
 
 
 func current_action() -> StringName:
@@ -516,15 +530,37 @@ func _preview_step(delta: float) -> void:
 	skeleton.advance(delta)
 
 
+## The prompt belongs to the whole body: it sits where the hunter looks, as far as he can reach from where he stands, and above the
+## ground, where nothing hides it.
+func _place_trophy() -> void:
+	if _trophy == null or not _trophy.enabled or not Game.has_player():
+		return
+	var from := Game.player.global_position
+	if from.distance_squared_to(global_position) > 1200.0:
+		return
+	var hips := skeleton.global_transform * skeleton.get_bone_global_pose(_hips).origin
+	var head := head_position()
+	var p := Geometry3D.get_closest_point_to_segment(from + Vector3.UP * 0.8, hips, head)
+	var cam := get_viewport().get_camera_3d()
+	if cam != null:
+		var eye := cam.global_position
+		var seen := Geometry3D.get_closest_points_between_segments(eye, eye - cam.global_basis.z * 14.0, hips, head)[1]
+		for i: int in 5:
+			var q := seen.lerp(p, i * 0.25)
+			if q.distance_to(from) < _trophy.max_distance * 0.9:
+				p = q
+				break
+	p.y = maxf(p.y, WorldInfo.height(p.x, p.z) + 0.5)
+	_trophy.global_position = p
+
+
 func _live(delta: float) -> void:
 	_calm_time += delta
+	if life != Life.ALIVE:
+		_place_trophy()
 	sedation = maxf(sedation - data.tranq_resistance * 0.006 * delta, 0.0) if life == Life.ALIVE else sedation
 	_limp = maxf(_limp - delta * 0.008, 0.0)
-	var running := move_speed > data.walk_speed * 1.6
-	if running and not status.has(&"tireless"):
-		stamina = maxf(stamina - delta / maxf(data.stamina_seconds, 1.0), 0.0)
-	else:
-		stamina = minf(stamina + delta / maxf(data.stamina_seconds * 1.4, 1.0), 1.0)
+	_breathe(delta)
 	if _dust_at >= 0.0 and animator.current_time() >= _dust_at:
 		_dust_at = -1.0
 		_thud()
@@ -540,11 +576,32 @@ func _live(delta: float) -> void:
 		Life.ALIVE:
 			if _calm_time > 25.0 and health < max_health:
 				health = minf(health + max_health * 0.004 * delta, max_health)
+			_fidget(delta)
 			_voice_wait -= delta
 			if _voice_wait <= 0.0:
 				_voice_wait = randf_range(9.0, 26.0)
 				if camera_distance < 90.0 and _posture != &"sleep" and not is_in_group(&"player"):
 					_say(&"idle")
+
+
+## Running costs breath, everything slower gives it back.
+func _breathe(delta: float) -> void:
+	var running := move_speed > data.walk_speed * 1.6
+	if running and not status.has(&"tireless"):
+		stamina = maxf(stamina - delta / maxf(data.stamina_seconds, 1.0), 0.0)
+	else:
+		stamina = minf(stamina + delta / maxf(data.stamina_seconds * 1.4, 1.0), 1.0)
+
+
+## Nobody stands like a statue: now and then a resting body looks around.
+func _fidget(delta: float) -> void:
+	if move_speed > 0.1 or busy() or _posture != &"" or absf(turn_speed) > 4.0 or detail > 1:
+		_idle_time = 0.0
+		return
+	_idle_time += delta
+	if _idle_time > 9.0 + 7.0 * size_roll:
+		_idle_time = randf_range(-6.0, 2.0)
+		animator.play(&"idle_look", 0.5, 0.6)
 
 
 func _thud() -> void:
@@ -558,7 +615,7 @@ func _thud() -> void:
 ## How well the body can run right now.
 func condition() -> float:
 	var h := health / maxf(max_health, 1.0)
-	var f := status.speed_factor() * pace * (1.0 - 0.42 * _limp)
+	var f := status.speed_factor() * pace * _wade * (1.0 - 0.42 * _limp)
 	if h < 0.35:
 		f *= lerpf(0.72, 1.0, h / 0.35)
 	return f * (1.0 - 0.65 * smoothstep(0.35, 1.0, sedation_ratio()))
@@ -583,17 +640,18 @@ func _move(delta: float) -> void:
 	var err := 0.0
 	if free and facing.length_squared() > 0.0001:
 		err = rad_to_deg(wrapf(atan2(-facing.x, -facing.z) - rotation.y, -PI, PI))
-	var limit := data.turn_rate_deg * (1.0 - 0.42 * clampf(move_speed / data.run_speed, 0.0, 1.0)) * minf(condition() + 0.25, 1.1)
+	var limit := data.turn_rate_deg * agility * (1.0 - 0.42 * clampf(move_speed / data.run_speed, 0.0, 1.0)) * minf(condition() + 0.25, 1.1)
 	if move_speed < data.walk_speed * 0.5:
-		limit = minf(limit, 120.0)
-	var goal_turn := clampf(-err * 3.2, -limit, limit)
+		limit = minf(limit, 120.0 * agility)
+	# Light bodies answer quickly, heavy ones swing round slowly.
+	var goal_turn := clampf(-err * clampf(6.2 - 0.9 * log(data.mass_kg / 30.0) / log(10.0) * 1.4, 2.8, 5.2), -limit, limit)
 	turn_speed = move_toward(turn_speed, goal_turn, limit * 4.0 * delta)
 	rotation.y = wrapf(rotation.y - deg_to_rad(turn_speed) * delta, -PI, PI)
 	if absf(err) > 80.0 and move_speed < data.walk_speed * 0.6:
 		want = 0.0
 	else:
 		want *= clampf(1.3 - absf(err) / 110.0, 0.3, 1.0)
-	var acc := data.acceleration * (1.0 if want > move_speed else 1.7)
+	var acc := data.acceleration * agility * (1.0 if want > move_speed else 1.7)
 	move_speed = move_toward(move_speed, want, acc * delta)
 	_push = _push.lerp(Vector3.ZERO, 1.0 - exp(-(0.4 if airborne else 5.0) * delta))
 	_travel(forward() * move_speed + _push, delta)
@@ -601,14 +659,27 @@ func _move(delta: float) -> void:
 
 ## Wild animals glide over the height field without physics. The player's animal overrides this with real collisions.
 func _travel(v: Vector3, delta: float) -> void:
-	var p := global_position + v * delta
-	var ground := WorldInfo.height(p.x, p.z)
+	_settle(global_position + v * delta, delta)
+
+
+## Height of whatever carries the feet.
+func _floor_at(x: float, z: float) -> float:
+	return WorldInfo.height(x, z)
+
+
+## Puts the body on the ground, lets it float in deep water or fall.
+func _settle(p: Vector3, delta: float) -> void:
+	var ground := _floor_at(p.x, p.z)
 	swimming = false
 	var water := WorldInfo.water_height(p.x, p.z)
 	var draught := rig.swim_depth * body_scale
-	if life == Life.ALIVE and water - ground > draught:
-		swimming = true
-		ground = water - draught
+	_wade = 1.0
+	if life == Life.ALIVE and water > ground:
+		var depth := clampf((water - ground) / draught, 0.0, 1.0)
+		_wade = 1.0 - (0.22 if data.can_swim else 0.5) * smoothstep(0.15, 1.0, depth)
+		if depth >= 1.0:
+			swimming = true
+			ground = water - draught
 	if airborne:
 		_fall_speed -= GRAVITY * delta
 		p.y += _fall_speed * delta
@@ -629,6 +700,8 @@ func _animate(delta: float) -> void:
 		animator.set_motion(move_speed / body_scale, turn_speed, delta)
 		if move_speed > 0.15:
 			_steps.update(animator.phase, move_speed > data.walk_speed * 1.6)
+			if animator.current() == &"idle_look":
+				animator.stop(0.25)
 	var every := 1 << detail
 	if (_frame + get_instance_id()) % every != 0:
 		return
@@ -675,7 +748,7 @@ func _feel_ground() -> void:
 			continue
 		var bone := skeleton.find_bone(rig.foot_bones[leg])
 		var p := skeleton.global_transform * skeleton.get_bone_global_pose(bone).origin
-		var h := WorldInfo.height(p.x, p.z)
+		var h := _floor_at(p.x, p.z)
 		poser.ground[i] = clampf((inv * Vector3(p.x, h, p.z)).y, -0.22 * rig.hip_height, 0.22 * rig.hip_height)
 		i += 1
 
@@ -748,6 +821,7 @@ func start_action(action: StringName, clip: StringName, target: Node3D, rate: fl
 	_action_hit = rig.hit_time(clip) / rate
 	_action_end = animator.play(clip, 0.14, 0.3, rate, false, not rooted) - 0.15
 	_posture = &""
+	action_started.emit(action)
 
 
 func _run_action(delta: float) -> void:
