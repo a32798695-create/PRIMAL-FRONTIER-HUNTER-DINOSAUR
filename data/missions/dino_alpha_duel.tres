@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dino_alpha_duel"
+mode = &"dinosaur"
+kind = 1
+type = &"duel"
+title = "Scars"
+description = "An alpha stands on your hill."
+target = &""
+count = 1
+territory = &""
+required_level = 1
+difficulty = 4
+reward_coins = 160
+reward_xp = 130
+conditions = {}
+story_index = -1

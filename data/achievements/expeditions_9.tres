@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"expeditions_9"
+order = 48
+title = "Out of Maps"
+description = "Complete 9 expeditions."
+stat = &"missions_kind.3"
+goal = 9
+reward_coins = 500
+reward_xp = 600
+icon = &"expedition"

@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"old_forest"
+mode = &"hunter"
+kind = 3
+type = &"expedition"
+title = "The Old Forest"
+description = "Three days under the canopy, they say. You have until the lamp oil runs out."
+target = &""
+count = 1
+territory = &""
+required_level = 4
+difficulty = 2
+reward_coins = 275
+reward_xp = 220
+conditions = {
+"stages": [{
+"type": "visit",
+"text": "Enter the dense forest",
+"target": "dense_forest",
+"count": 1,
+"territory": ""
+}, {
+"type": "track",
+"text": "Read tracks below the giants",
+"target": "",
+"count": 3,
+"territory": "dense_forest"
+}, {
+"type": "inspect_nest",
+"text": "Check a nest",
+"target": "",
+"count": 1,
+"territory": ""
+}, {
+"type": "hunt",
+"text": "Hunt a Stegosaurus",
+"target": "stegosaurus",
+"count": 1,
+"territory": ""
+}]
+}
+story_index = -1

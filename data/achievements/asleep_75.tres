@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"asleep_75"
+order = 17
+title = "Sandman"
+description = "Put 75 dinosaurs to sleep."
+stat = &"tranquilized"
+goal = 75
+reward_coins = 450
+reward_xp = 500
+icon = &"dart"

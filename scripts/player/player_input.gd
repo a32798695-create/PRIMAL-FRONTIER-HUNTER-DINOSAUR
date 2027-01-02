@@ -13,6 +13,29 @@ var _touch_used: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_ignore_emulated_clicks()
+	Events.game_ended.connect(func(_mode: StringName) -> void: clear())
+
+
+## Nothing of the last game may keep running in the next one.
+func clear() -> void:
+	touch_move = Vector2.ZERO
+	touch_sprint = false
+	_look = Vector2.ZERO
+
+
+## The engine turns the first finger into a mouse as well, for the menus. Without this every touch of the joystick would also pull the
+## trigger, because the left mouse button fires. Real mice have their own device number, the emulated one does not.
+func _ignore_emulated_clicks() -> void:
+	for action in InputMap.get_actions():
+		if str(action).begins_with("ui_"):
+			continue
+		for event in InputMap.action_get_events(action):
+			if event is InputEventMouseButton and event.device == InputEvent.DEVICE_ID_EMULATION:
+				var real := event.duplicate() as InputEventMouseButton
+				real.device = InputEvent.DEVICE_ID_MOUSE
+				InputMap.action_erase_event(action, event)
+				InputMap.action_add_event(action, real)
 
 
 func touch_active() -> bool:

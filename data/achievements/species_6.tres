@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"species_6"
+order = 29
+title = "Field Notes"
+description = "Identify 6 species."
+stat = &"species_found"
+goal = 6
+reward_coins = 60
+reward_xp = 80
+icon = &"binoculars"

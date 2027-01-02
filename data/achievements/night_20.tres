@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"night_20"
+order = 14
+title = "Night Eyes"
+description = "Claim 20 trophies between dusk and dawn."
+stat = &"night_trophies"
+goal = 20
+reward_coins = 140
+reward_xp = 160
+icon = &"flashlight"

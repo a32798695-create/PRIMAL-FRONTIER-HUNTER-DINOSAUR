@@ -26,3 +26,12 @@ One species = one file in `tools/dinosaurs/species/`.
     tools/common/check.sh dinosaurs
     tools/dinosaurs/film.sh <job.json> 480x270      small scenario on the flat world, contact sheet and a log of states (format in tests/dinosaurs/film.gd)
     tools/dinosaurs/shoot.sh <species> turn head far variants
+
+## Contract with the places of the dinosaur mode (from the lead, `scenes/npc/dino_activities.tscn`)
+* `player_dinosaur` finds the best `Interactable` (group `interactable`, `can_interact(self)`), emits `interaction_focus_changed` and `interaction_progress`
+  like the hunter and calls `try_interact(self)` on the `interact` action.
+* The place answers with `perform(kind, position, seconds, amount) -> bool`, kind `eat`, `drink`, `rest`, `mark`: turn to the position, play the clips, fill the
+  need by `amount` evenly over the time, then `Events.dino_activity_done(kind, position)`. Moving, attacking or damage ends it early without the event; false
+  when it cannot start.
+* `restore()` and `teleport(position, yaw)`; death: `player_died`, 4 s, wake at the nearest own nest or `spawn_dinosaur`, `player_respawned`.
+* Humans implement `apply_status` for stun, slow, panic, blind, pin.

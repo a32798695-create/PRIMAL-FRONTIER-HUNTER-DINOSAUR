@@ -263,7 +263,7 @@ func _daily_life() -> void:
 		_follow_ally()
 		return
 	match herd.activity:
-		&"roam", &"hunt", &"drink":
+		&"roam", &"hunt", &"drink", &"march":
 			_travel_with_herd()
 		&"rest":
 			_rest_a_while()
@@ -314,7 +314,8 @@ func _travel_with_herd() -> void:
 	var first := herd.leader()
 	if first == body or first == null:
 		if herd.goal.distance_to(body.global_position) > body.get_body_radius() * 2.0 + 3.0:
-			_travel_to(herd.goal, body.data.walk_speed, State.WALKING)
+			var trot := herd.activity == &"march"
+			_travel_to(herd.goal, body.data.run_speed * 0.5 if trot else body.data.walk_speed, State.RUNNING if trot else State.WALKING)
 			return
 	else:
 		var back := first.forward() * -(first.get_body_radius() * 2.0 + 1.0) * ceilf(slot * 0.5 + 0.2) * 1.4

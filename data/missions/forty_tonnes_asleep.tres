@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"forty_tonnes_asleep"
+mode = &"hunter"
+kind = 0
+type = &"tranquilize"
+title = "Forty Tonnes Asleep"
+description = "The station wants the heartbeat of a Brachiosaurus. It takes many darts, a steady hand and room to step aside."
+target = &"brachiosaurus"
+count = 1
+territory = &""
+required_level = 18
+difficulty = 4
+reward_coins = 600
+reward_xp = 480
+conditions = {}
+story_index = 17

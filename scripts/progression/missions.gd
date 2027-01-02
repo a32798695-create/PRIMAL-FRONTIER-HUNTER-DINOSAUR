@@ -23,7 +23,7 @@ func _ready() -> void:
 	_places.source = _running
 	_places.tracker = _tracker
 	_tracker.advanced.connect(_on_advanced)
-	for n: Node in [_tracker, _places, Trophies.new(), Places.new(), DinoIncome.new()]:
+	for n: Node in [_tracker, _places, Trophies.new(), Places.new(), Chronicle.new(), DinoIncome.new()]:
 		add_child(n)
 	Events.game_started.connect(_on_game_started)
 	Events.level_up.connect(func(_l: int) -> void: refresh())
@@ -143,7 +143,8 @@ func _complete(m: MissionInstance) -> void:
 	_remove(m)
 	board.finished(m)
 	Profile.add_stat(&"missions" if m.data.mode == Game.MODE_HUNTER else &"dino_missions")
-	Profile.add_stat(StringName("missions_kind.%d" % m.data.kind))
+	if m.data.mode == Game.MODE_HUNTER:
+		Profile.add_stat(StringName("missions_kind.%d" % m.data.kind))
 	Profile.add_coins(m.reward_coins, &"mission")
 	Profile.add_xp(m.reward_xp)
 	m.state = MissionInstance.State.CLAIMED

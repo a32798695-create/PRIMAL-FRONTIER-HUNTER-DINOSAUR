@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"crown_of_the_frontier"
+mode = &"hunter"
+kind = 3
+type = &"expedition"
+title = "Crown of the Frontier"
+description = "All four rulers of this land in one journey. Nobody has done it. Nobody has come back to say so, at least."
+target = &""
+count = 1
+territory = &""
+required_level = 24
+difficulty = 5
+reward_coins = 1425
+reward_xp = 1150
+conditions = {
+"stages": [{
+"type": "hunt",
+"text": "Hunt a Triceratops",
+"target": "triceratops",
+"count": 1,
+"territory": ""
+}, {
+"type": "hunt",
+"text": "Hunt an Allosaurus",
+"target": "allosaurus",
+"count": 1,
+"territory": ""
+}, {
+"type": "hunt",
+"text": "Hunt a Spinosaurus",
+"target": "spinosaurus",
+"count": 1,
+"territory": ""
+}, {
+"type": "hunt",
+"text": "Hunt a Tyrannosaurus Rex",
+"target": "tyrannosaurus_rex",
+"count": 1,
+"territory": ""
+}]
+}
+story_index = -1

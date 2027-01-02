@@ -36,6 +36,12 @@ func on_hurt(_info: DamageInfo) -> void:
 	pass
 
 
+## &"panic" or &"blind" from an ability of a dinosaur; stun, pin and slow are handled by Human itself.
+func on_status(id: StringName, _seconds: float, source: Node3D) -> void:
+	if id == &"panic" and source != null:
+		on_threat(source, 2)
+
+
 ## Called by NpcPopulation: something dangerous is near (null = all clear).
 func on_threat(_threat: Node3D, _level: int) -> void:
 	pass

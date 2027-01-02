@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"daily_medium"
+mode = &"hunter"
+kind = 2
+type = &"hunt"
+title = "A Proper Meal"
+description = "Hunt one medium dinosaur."
+target = &"medium"
+count = 1
+territory = &""
+required_level = 1
+difficulty = 1
+reward_coins = 75
+reward_xp = 60
+conditions = {}
+story_index = -1

@@ -86,7 +86,7 @@ func count_once(id: Variant) -> bool:
 
 ## One line for the HUD: what to do right now.
 func objective() -> String:
-	return str(_step("text", data.title))
+	return MissionText.objective(self)
 
 
 func _step(key: String, fallback: Variant) -> Variant:

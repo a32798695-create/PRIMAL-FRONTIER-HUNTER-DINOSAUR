@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"expeditions_3"
+order = 47
+title = "Long Way Round"
+description = "Complete 3 expeditions."
+stat = &"missions_kind.3"
+goal = 3
+reward_coins = 200
+reward_xp = 240
+icon = &"expedition"

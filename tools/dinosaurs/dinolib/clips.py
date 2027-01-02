@@ -24,12 +24,14 @@ class Kit:
         self.body_sel = col(["head", "jaw", "pelvis", "breath", "throat"] + body.spine + body.neck + body.tail) > .5
         self.cache = {}
 
-    def make(self, length, ch, feet=None, loop=False, tail_lag=.10, neck_lag=0.0, ground=None, **info):
+    def make(self, length, ch, feet=None, loop=False, tail_lag=.10, ground=None, stretch=1.0, **info):
         """ch: channel -> number, [(t, v)...] or array. tail_lag: seconds per joint of soft tail follow-through."""
-        n = max(int(round(length * self.tau * FPS)), 6)
+        n = max(int(round(length * stretch * self.tau * FPS)), 6)
         t = np.linspace(0, length, n + 1)
         c = {}
         for k, v in ch.items():
+            if isinstance(v, np.ndarray) and len(v) != n + 1:
+                v = np.interp(np.linspace(0, 1, n + 1), np.linspace(0, 1, len(v)), v)
             c[k] = np.asarray(v, float) if isinstance(v, np.ndarray) else keys(t, v, length if loop and not np.isscalar(v) and self._cyclic(v, length) else None)
         m = len(self.b.tail)
         if tail_lag:
@@ -80,7 +82,9 @@ class Kit:
                 out = self.b.solve(n + 1, c, ft, loop=loop)
         out.info.update(loop=loop, length=n / FPS, **info)
         if "hit" in out.info:
-            out.info["hit"] = float(out.info["hit"] * self.tau)
+            out.info["hit"] = float(out.info["hit"] * self.tau * stretch)
+        if "events" in out.info:
+            out.info["events"] = [float(x * self.tau * stretch) for x in out.info["events"]]
         return out
 
     @staticmethod
@@ -321,7 +325,7 @@ def _dead_feet(k, F, d):
 def biped(k, a):
     lie, touch = k.cache.setdefault("post", postures(k, a))
     i = a.get("idle", {})
-    L = i.get("length", 5.0)
+    L = 5.0
     sway, curious = i.get("sway", .010), i.get("look", 6.0)
     ar = a["walk"].get("arm_rest", (0, 0))
     arms = dict(arm_pitch=ar[0], elbow=ar[1])
@@ -330,7 +334,7 @@ def biped(k, a):
                              "h": -.004 + .0022 * k.breathe(L), "nk_pitch": i.get("neck", 0) + .9 * k.breathe(L), "nk_yaw": [(0, 0), (.9, curious), (2.0, curious * .8), (3.0, -curious * .9), (4.3, -curious * .5), (L, 0)],
                              "level": .8, "hd_yaw": [(0, 0), (.8, curious * .9), (2.1, curious * .5), (2.8, -curious * .8), (4.3, -curious * .6), (L, 0)], "hd_pitch": [(0, 0), (1.6, -2), (3.4, 1.5), (L, 0)],
                              "tl_yaw": [(0, 0), (1.2, i.get("tail", 9)), (3.5, -i.get("tail", 9)), (L, 0)], "tl_pitch": .8 * k.breathe(L), "blink": blink(1.0, 3.1),
-                             "jaw": i.get("jaw", 0.0) + .6 * k.breathe(L), "grip": [(0, 0), (1.9, 0), (2.2, 14), (2.6, 0), (L, 0)]}, loop=True)
+                             "jaw": i.get("jaw", 0.0) + .6 * k.breathe(L), "grip": [(0, 0), (1.9, 0), (2.2, 14), (2.6, 0), (L, 0)]}, loop=True, stretch=i.get("length", 5.0) / 5.0)
     T = 4.6
     q = i.get("turn", 32.0)
     out["idle_look"] = k.make(T, {**arms, "breath": k.breathe(T), "nk_pitch": [(0, 0), (.7, 9), (3.6, 7), (T, 0)], "nk_yaw": [(0, 0), (.55, q * .8), (1.7, q), (2.35, -q * .7), (3.5, -q), (T, 0)],
@@ -342,7 +346,7 @@ def biped(k, a):
     up = {c: v for c, v in gr.items()}
     def scaled(f):
         return {c: (v * f if c not in ("level",) else v) for c, v in gr.items()}
-    L = a.get("eat_time", 3.6)
+    L = 3.6
     w = a.get("tug", 1.0)
     hi = .78
     move = lambda c, a1=1.0, a2=hi: [(0, gr[c] * a1), (.55, gr[c] * a1), (1.15, gr[c] * a2), (1.9, gr[c] * a2), (2.5, gr[c] * a1), (L, gr[c] * a1)]
@@ -350,7 +354,7 @@ def biped(k, a):
                             "hd_pitch": [(0, gr["hd_pitch"]), (.5, gr["hd_pitch"] - 4), (1.15, gr["hd_pitch"] + 22 * w), (1.9, gr["hd_pitch"] + 26 * w), (2.5, gr["hd_pitch"]), (L, gr["hd_pitch"])],
                             "hd_yaw": [(0, 0), (.5, 0), (.75, 11 * w), (.98, -12 * w), (1.2, 7 * w), (1.5, 0), (L, 0)], "hd_roll": [(0, 0), (.5, 0), (.75, 13 * w), (.98, -13 * w), (1.25, 0), (L, 0)],
                             "nk_yaw": [(0, 0), (.5, 0), (.78, 7 * w), (1.0, -8 * w), (1.3, 0), (L, 0)], "jaw": [(0, 5), (.18, 24), (.40, 2), (1.15, 4), (1.32, 18), (1.48, 3), (1.66, 16), (1.82, 3), (2.2, 8), (2.75, 22), (3.0, 3), (3.3, 9), (L, 5)],
-                            "throat": [(0, 0), (1.8, 0), (2.05, .9), (2.4, 0), (L, 0)], "tl_yaw": [(0, 0), (1.0, -8), (2.2, 8), (L, 0)], "breath": k.breathe(L), "blink": blink(1.5)}, loop=True)
+                            "throat": [(0, 0), (1.8, 0), (2.05, .9), (2.4, 0), (L, 0)], "tl_yaw": [(0, 0), (1.0, -8), (2.2, 8), (L, 0)], "breath": k.breathe(L), "blink": blink(1.5)}, loop=True, stretch=a.get("eat_time", 3.6) / 3.6)
     L = 4.2
     out["drink"] = k.make(L, {**arms, **{c: [(0, gr[c]), (1.9, gr[c]), (2.6, gr[c] * .62), (3.3, gr[c] * .62), (L, gr[c])] for c in ("pitch", "h", "sp_pitch", "nk_pitch", "nk_curl", "tl_pitch", "f")}, "level": 1.0,
                               "hd_pitch": [(0, gr["hd_pitch"] * .55), (1.9, gr["hd_pitch"] * .55), (2.6, 16), (3.3, 18), (L, gr["hd_pitch"] * .55)],
@@ -363,23 +367,23 @@ def biped(k, a):
                               "gaze_yaw": [(0, 0), (.35, 12), (1.3, 13), (1.6, -11), (2.7, -12), (L, 0)], "nk_yaw": [(0, 0), (.45, 7), (1.3, 8), (1.8, -6), (2.7, -7), (L, 0)],
                               "tl_pitch": al.get("tail", 8), "tl_yaw": [(0, 0), (1.0, 5), (2.3, -5), (L, 0)], "breath": k.breathe(L, .8, 1.6), "blink": blink(1.45), "sp_pitch": 2, "jaw": al.get("jaw", 0)}, loop=True)
     r = a.get("roar", {})
-    T, o = r.get("time", 2.9), r.get("open", 48)
+    T, o = 2.9, r.get("open", 48)
     shake = [(1.02 + .11 * j, (1 if j % 2 else -1) * r.get("shake", 4.0) * (1 - j / 14)) for j in range(11)]
     out["roar"] = k.make(T, {**arms, "pitch": [(0, 0), (.55, 9), (.95, -7), (1.9, -5), (2.4, -1), (T, 0)], "h": [(0, 0), (.5, .012), (.95, -.045), (2.0, -.035), (T, 0)], "f": [(0, 0), (.5, -.06), (.95, .09), (2.0, .07), (T, 0)],
                              "nk_pitch": [(0, 0), (.5, r.get("rear", 22)), (.95, r.get("neck", -8)), (2.0, r.get("neck", -8) + 5), (T, 0)], "nk_curl": [(0, 0), (.5, 14), (1.0, -8), (T, 0)], "level": [(0, .8), (.5, .9), (2.2, .9), (T, .8)],
                              "hd_pitch": [(0, 0), (.5, -12), (.95, r.get("head", 15)), (1.5, r.get("head", 15) + 5), (2.1, r.get("head", 15)), (T, 0)], "hd_yaw": [(0, 0), (.95, 0)] + shake + [(2.4, 0), (T, 0)],
                              "nk_yaw": [(0, 0), (.9, -7), (1.5, 9), (2.0, -4), (T, 0)], "jaw": [(0, 0), (.5, 5), (.82, o * .9), (1.1, o), (1.9, o * .92), (2.25, 10), (T, 0)], "throat": [(0, 0), (.5, .6), (.9, -.3), (1.2, .7), (1.5, .2), (1.8, .7), (2.2, 0), (T, 0)],
                              "tl_pitch": [(0, 0), (.5, -8), (1.0, 15), (2.0, 11), (T, 0)], "tl_yaw": [(0, 0), (.9, 9), (1.6, -13), (2.2, 6), (T, 0)], "breath": [(0, 0), (.55, 2.2), (1.9, -1.6), (T, 0)], "blink": [(0, 0), (.8, 0), (1.0, .55), (1.9, .5), (2.2, 0), (T, 0)],
-                             "arm_out": [(0, 0), (.9, 14), (2.0, 10), (T, 0)], "grip": [(0, 0), (.9, -18), (2.0, -14), (T, 0)]}, hit=.95)
+                             "arm_out": [(0, 0), (.9, 14), (2.0, 10), (T, 0)], "grip": [(0, 0), (.9, -18), (2.0, -14), (T, 0)]}, hit=.95, stretch=r.get("time", 2.9) / 2.9)
     b = a.get("bite", {})
-    T = b.get("time", 1.25)
+    T = 1.25
     R = b.get("reach", .30)
     low = b.get("low", 1.0)
     out["attack"] = k.make(T, {**arms, "f": [(0, 0), (.26, -.09), (.50, R), (.66, R * .95), (T, 0)], "h": [(0, 0), (.24, -.03), (.50, -.07 * low), (.7, -.06 * low), (T, 0)], "pitch": [(0, 0), (.24, 6), (.50, -11 * low), (.7, -9 * low), (T, 0)],
                                "nk_pitch": [(0, 0), (.26, 20), (.48, -16 * low), (.7, -13 * low), (T, 0)], "nk_curl": [(0, 0), (.26, 26), (.48, -20), (.7, -14), (T, 0)], "level": .9, "hd_pitch": [(0, 0), (.26, -4), (.44, 13), (.54, -10), (.72, -4), (T, 0)],
                                "jaw": [(0, 0), (.22, 12), (.42, b.get("open", 50)), (.52, 2), (.80, 0), (T, 0)], "hd_roll": [(0, 0), (.46, 9), (.62, -11), (.78, 7), (T, 0)], "hd_yaw": [(0, 0), (.5, 0), (.62, 8), (.76, -7), (.95, 0), (T, 0)],
                                "tl_pitch": [(0, 0), (.26, -7), (.52, 12), (T, 0)], "breath": [(0, 0), (.3, 1), (.55, -1), (T, 0)], "blink": [(0, 0), (.40, 0), (.50, .9), (.66, 0), (T, 0)],
-                               "arm_pitch": [(0, ar[0]), (.5, ar[0] + 14), (T, ar[0])]}, hit=.50, tail_lag=.07)
+                               "arm_pitch": [(0, ar[0]), (.5, ar[0] + 14), (T, ar[0])]}, hit=.50, tail_lag=.07, stretch=b.get("time", 1.25) / 1.25)
     T = .85
     out["hurt"] = k.make(T, {**arms, "s": [(0, 0), (.12, -.045), (.4, -.02), (T, 0)], "h": [(0, 0), (.13, -.035), (.45, -.01), (T, 0)], "roll": [(0, 0), (.12, -6), (.42, 2), (T, 0)], "sp_yaw": [(0, 0), (.12, -9), (.45, 3), (T, 0)],
                              "nk_yaw": [(0, 0), (.10, 20), (.34, -12), (T, 0)], "nk_pitch": [(0, 0), (.12, 16), (.45, 3), (T, 0)], "hd_roll": [(0, 0), (.12, 12), (.4, -5), (T, 0)], "level": .6, "jaw": [(0, 0), (.12, 26), (.5, 7), (T, 0)],
@@ -392,25 +396,25 @@ def biped(k, a):
 def quadruped(k, a):
     lie, touch = k.cache.setdefault("post", postures(k, a))
     i = a.get("idle", {})
-    L = i.get("length", 5.0)
+    L = 5.0
     sway, curious = i.get("sway", .010), i.get("look", 6.0)
     out = {}
     out["idle"] = k.make(L, {"breath": k.breathe(L), "s": [(0, 0), (1.3, sway), (2.6, sway * .3), (3.9, -sway), (L, 0)], "roll": [(0, 0), (1.3, -.8), (3.9, .8), (L, 0)], "h": -.003 + .002 * k.breathe(L),
                              "nk_pitch": i.get("neck", 0) + .8 * k.breathe(L), "nk_yaw": [(0, 0), (1.0, curious), (2.1, curious * .7), (3.1, -curious), (4.3, -curious * .5), (L, 0)], "level": .7,
                              "hd_yaw": [(0, 0), (.9, curious), (2.1, curious * .5), (2.9, -curious), (4.3, -curious * .5), (L, 0)], "hd_pitch": [(0, 0), (1.6, -2.5), (3.4, 1.5), (L, 0)], "jaw": [(0, 0), (.4, 3), (.8, 0), (1.2, 3), (1.6, 0), (L, 0)],
-                             "tl_yaw": [(0, 0), (1.0, i.get("tail", 12)), (2.1, -i.get("tail", 12) * .7), (3.4, i.get("tail", 12) * .8), (L, 0)], "blink": blink(1.0, 3.3)}, loop=True)
+                             "tl_yaw": [(0, 0), (1.0, i.get("tail", 12)), (2.1, -i.get("tail", 12) * .7), (3.4, i.get("tail", 12) * .8), (L, 0)], "blink": blink(1.0, 3.3)}, loop=True, stretch=i.get("length", 5.0) / 5.0)
     T, q = 4.6, i.get("turn", 26.0)
     out["idle_look"] = k.make(T, {"breath": k.breathe(T), "nk_pitch": [(0, 0), (.8, i.get("raise", 10)), (3.5, i.get("raise", 10) * .8), (T, 0)], "nk_yaw": [(0, 0), (.7, q * .8), (1.8, q), (2.6, -q * .7), (3.6, -q), (T, 0)],
                                   "gaze_yaw": [(0, 0), (.6, q), (1.8, q * 1.4), (2.5, -q), (3.6, -q * 1.4), (T, 0)], "level": [(0, .7), (.6, 1), (4.0, 1), (T, .7)], "hd_pitch": [(0, 0), (.9, 5), (2.8, 3), (T, 0)],
                                   "hd_roll": [(0, 0), (1.2, 5), (2.9, -5), (T, 0)], "sp_yaw": [(0, 0), (1.5, 4), (3.4, -4), (T, 0)], "tl_yaw": [(0, 0), (1.2, -14), (2.4, 12), (3.4, -8), (T, 0)], "blink": blink(.6, 2.5)})
     gr = touch(.0)
     chans = ("pitch", "h", "sp_pitch", "nk_pitch", "nk_curl", "tl_pitch", "f")
-    L = a.get("eat_time", 3.6)
+    L = 3.6
     out["eat"] = k.make(L, {**{c: [(0, gr[c]), (1.1, gr[c]), (1.6, gr[c] * .90), (2.4, gr[c] * .88), (3.0, gr[c]), (L, gr[c])] for c in chans}, "level": 1.0,
                             "hd_pitch": [(0, gr["hd_pitch"]), (.9, gr["hd_pitch"] - 3), (1.35, gr["hd_pitch"] + 13), (2.4, gr["hd_pitch"] + 11), (3.0, gr["hd_pitch"]), (L, gr["hd_pitch"])],
                             "hd_yaw": [(0, 0), (.7, 6), (1.15, -4), (1.35, 7), (2.6, -6), (L, 0)], "hd_roll": [(0, 0), (1.1, 0), (1.3, 7), (1.7, 0), (L, 0)], "nk_yaw": [(0, 0), (1.0, 5), (2.6, -6), (L, 0)],
                             "jaw": [(0, 3), (.25, 13), (.5, 1), (.75, 12), (1.0, 1), (1.4, 2), (1.6, 8), (1.8, 1), (2.0, 8), (2.2, 1), (2.45, 8), (2.7, 1), (L, 3)], "throat": [(0, 0), (2.5, 0), (2.8, .6), (3.1, 0), (L, 0)],
-                            "tl_yaw": [(0, 0), (.9, 12), (2.0, -9), (3.0, 7), (L, 0)], "breath": k.breathe(L), "blink": blink(2.0)}, loop=True)
+                            "tl_yaw": [(0, 0), (.9, 12), (2.0, -9), (3.0, 7), (L, 0)], "breath": k.breathe(L), "blink": blink(2.0)}, loop=True, stretch=a.get("eat_time", 3.6) / 3.6)
     L = 4.2
     out["drink"] = k.make(L, {**{c: [(0, gr[c]), (2.1, gr[c]), (2.8, gr[c] * .80), (3.4, gr[c] * .80), (L, gr[c])] for c in chans}, "level": 1.0,
                               "hd_pitch": [(0, gr["hd_pitch"] * .9), (2.1, gr["hd_pitch"] * .9), (2.8, gr["hd_pitch"] * .3 + 4), (3.4, gr["hd_pitch"] * .3 + 5), (L, gr["hd_pitch"] * .9)],
@@ -422,12 +426,12 @@ def quadruped(k, a):
                               "gaze_yaw": [(0, 0), (.35, 11), (1.3, 12), (1.6, -10), (2.7, -11), (L, 0)], "nk_yaw": [(0, 0), (.45, 6), (1.3, 7), (1.8, -5), (2.7, -6), (L, 0)], "tl_pitch": al.get("tail", 7),
                               "tl_yaw": [(0, 0), (1.0, 6), (2.3, -6), (L, 0)], "breath": k.breathe(L, .8, 1.6), "blink": blink(1.45)}, loop=True)
     r = a.get("roar", {})
-    T, o = r.get("time", 2.6), r.get("open", 26)
+    T, o = 2.6, r.get("open", 26)
     shake = [(1.02 + .12 * j, (1 if j % 2 else -1) * r.get("shake", 3.0) * (1 - j / 12)) for j in range(9)]
     out["roar"] = k.make(T, {"pitch": [(0, 0), (.5, -3), (.95, r.get("rear_up", 4)), (1.8, r.get("rear_up", 4) * .7), (T, 0)], "h": [(0, 0), (.5, -.02), (.95, .008), (T, 0)], "f": [(0, 0), (.5, -.03), (.95, .04), (1.9, .03), (T, 0)],
                              "nk_pitch": [(0, 0), (.5, -12), (.95, r.get("neck", 20)), (1.9, r.get("neck", 20) * .9), (T, 0)], "level": .9, "hd_pitch": [(0, 0), (.5, -8), (.95, r.get("head", 20)), (1.8, r.get("head", 20) * 1.1), (T, 0)],
                              "hd_yaw": [(0, 0), (.95, 0)] + shake + [(2.2, 0), (T, 0)], "jaw": [(0, 0), (.55, 3), (.9, o), (1.8, o * .9), (2.1, 4), (T, 0)], "throat": [(0, 0), (.9, .4), (1.2, 1), (1.5, .3), (1.8, .9), (T, 0)],
-                             "tl_pitch": [(0, 0), (.9, 12), (1.9, 8), (T, 0)], "tl_yaw": [(0, 0), (.9, 12), (1.5, -14), (2.1, 6), (T, 0)], "breath": [(0, 0), (.5, 2), (1.8, -1.4), (T, 0)]}, hit=.95)
+                             "tl_pitch": [(0, 0), (.9, 12), (1.9, 8), (T, 0)], "tl_yaw": [(0, 0), (.9, 12), (1.5, -14), (2.1, 6), (T, 0)], "breath": [(0, 0), (.5, 2), (1.8, -1.4), (T, 0)]}, hit=.95, stretch=r.get("time", 2.6) / 2.6)
     b = a.get("gore", {})
     T, R, dn = b.get("time", 1.35), b.get("reach", .22), b.get("down", 1.0)
     out["attack"] = k.make(T, {"f": [(0, 0), (.30, -.08), (.58, R), (.74, R * .9), (T, 0)], "h": [(0, 0), (.30, -.045), (.58, -.02), (T, 0)], "pitch": [(0, 0), (.30, -5), (.58, 2), (.76, 5), (T, 0)],

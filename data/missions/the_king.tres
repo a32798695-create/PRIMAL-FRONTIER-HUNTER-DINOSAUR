@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"the_king"
+mode = &"hunter"
+kind = 0
+type = &"hunt"
+title = "The King"
+description = "Everything else has been practice."
+target = &"tyrannosaurus_rex"
+count = 1
+territory = &"rocky_cliffs"
+required_level = 20
+difficulty = 5
+reward_coins = 580
+reward_xp = 460
+conditions = {}
+story_index = 18

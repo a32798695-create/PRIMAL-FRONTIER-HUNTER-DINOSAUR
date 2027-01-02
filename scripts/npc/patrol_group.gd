@@ -23,6 +23,12 @@ var out: float = 0.0
 var accuracy: float = 0.55
 var bite: float = 0.03
 
+## The animal a party follows, or the place it wants to reach.
+var prey: Node3D
+var place: Vector3 = Vector3.INF
+## Seconds until a party gives up.
+var patience: float = 0.0
+
 var _leg: int = 0
 var _step: int = 1
 var _rest: float = 0.0
@@ -35,6 +41,22 @@ func _init(points: Array[Vector3], p_crew: Array[Dictionary]) -> void:
 	if not route.is_empty():
 		_leg = randi() % route.size()
 		position = route[_leg]
+
+
+## Party that follows an animal. It knows the trail, not the exact place.
+func track(animal: Node3D, seconds: float) -> void:
+	hunting = true
+	prey = animal
+	patience = seconds
+	_pick_up_trail()
+
+
+## Party that walks to a place and stays there.
+func raid(at: Vector3, seconds: float) -> void:
+	hunting = true
+	place = at
+	patience = seconds
+	_pick_up_trail()
 
 
 func is_out() -> bool:
@@ -78,9 +100,16 @@ func think(delta: float) -> void:
 	if boss == null:
 		return
 	position = boss.global_position
+	if hunting:
+		patience -= delta
+		if patience <= 0.0 and state != State.FIGHT:
+			retreat()
 	match state:
 		State.MARCH:
-			_march(boss, delta)
+			if hunting:
+				_pick_up_trail()
+			else:
+				_march(boss, delta)
 		State.HALT:
 			_rest -= delta
 			if _rest < 0.0:
@@ -91,7 +120,7 @@ func think(delta: float) -> void:
 			_rest -= delta
 			if boss.global_position.distance_to(last_seen) < 6.0 or _rest < 0.0:
 				state = State.HALT
-				_rest = 8.0
+				_rest = 3.5 if hunting else 8.0
 
 
 func engage(t: Node3D) -> void:
@@ -135,6 +164,19 @@ func goal_of(member: Human) -> Vector3:
 	var back := boss.global_transform.basis.z
 	var side := boss.global_transform.basis.x
 	return boss.global_position + back * (1.7 * i) + side * (1.1 if i % 2 == 0 else -1.1)
+
+
+func _pick_up_trail() -> void:
+	if place != Vector3.INF:
+		last_seen = place + Vector3(randf_range(-3, 3), 0, randf_range(-3, 3))
+	elif is_instance_valid(prey):
+		var blur := clampf(position.distance_to(prey.global_position) * 0.22, 3.0, 28.0)
+		last_seen = WorldInfo.ground(prey.global_position + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)) * blur)
+	else:
+		retreat()
+		return
+	state = State.SEARCH
+	_rest = 18.0
 
 
 func _march(boss: Human, delta: float) -> void:

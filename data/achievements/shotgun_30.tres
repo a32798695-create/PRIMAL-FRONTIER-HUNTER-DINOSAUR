@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"shotgun_30"
+order = 28
+title = "Close Enough"
+description = "Claim 30 trophies with shotguns."
+stat = &"trophies_category.1"
+goal = 30
+reward_coins = 140
+reward_xp = 160
+icon = &"reload"

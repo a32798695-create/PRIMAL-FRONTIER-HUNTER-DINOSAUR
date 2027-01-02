@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"untouched"
+mode = &"hunter"
+kind = 1
+type = &"hunt"
+title = "Untouched"
+description = "Bring down a dangerous animal without a scratch on yourself. The bonus is for the doctor's free evening."
+target = &"dangerous"
+count = 1
+territory = &""
+required_level = 10
+difficulty = 4
+reward_coins = 240
+reward_xp = 190
+conditions = {
+"no_damage": true
+}
+story_index = -1

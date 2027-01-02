@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"walk_200"
+order = 42
+title = "Third Pair of Boots"
+description = "Walk 200 kilometres."
+stat = &"distance_m"
+goal = 200000
+reward_coins = 400
+reward_xp = 450
+icon = &"sprint"

@@ -107,7 +107,7 @@ func _choose_hunting_ground(m: MissionInstance, from: Vector3) -> void:
 		return
 	var d := Db.dinosaur(species)
 	var found: Dictionary = {}
-	if Game.population != null and Game.population.has_method(&"nearest") and m.type() != &"duel":
+	if Game.population != null and Game.population.has_method(&"nearest") and not _wants_alpha(m):
 		found = Game.population.call(&"nearest", species, from)
 	var at: Vector3 = found.get("position", Vector3.INF)
 	if at != Vector3.INF and (m.territory() == &"" or WorldInfo.territory(at.x, at.z) == m.territory()) and from.distance_to(at) < 900.0:
@@ -115,7 +115,9 @@ func _choose_hunting_ground(m: MissionInstance, from: Vector3) -> void:
 		var off := Vector3(_rng.randf_range(-0.5, 0.5), 0.0, _rng.randf_range(-0.5, 0.5)) * SEARCH_RADIUS
 		m.location = WorldInfo.ground(at + off)
 	else:
-		var homes: Array[StringName] = [m.territory()] if m.territory() != &"" else d.habitats
+		var homes: Array[StringName] = d.habitats.duplicate()
+		if m.territory() != &"":
+			homes.assign([m.territory()])
 		var best := INF
 		for h in homes:
 			var p := WorldInfo.random_point({"territory": h, "near": from, "min_dist": 200.0, "max_dist": 1400.0, "radius": d.body_radius}, _rng)
@@ -150,13 +152,17 @@ func _ensure_targets(m: MissionInstance) -> void:
 		return
 	m.extra["spawned"] = true
 	var near: Dictionary = Game.population.call(&"nearest", species, m.location)
-	if m.type() != &"duel" and near.get("position", Vector3.INF) != Vector3.INF and m.location.distance_to(near["position"]) < SEARCH_RADIUS * 1.3:
+	if not _wants_alpha(m) and near.get("position", Vector3.INF) != Vector3.INF and m.location.distance_to(near["position"]) < SEARCH_RADIUS * 1.3:
 		return
 	var d := Db.dinosaur(species)
 	var options := {"mission": m.uid}
-	if m.type() == &"duel":
+	if _wants_alpha(m):
 		options["variant"] = &"alpha"
-	Game.population.call(&"spawn_group", species, m.location, 1 if m.type() == &"duel" else maxi(d.group_min, mini(m.goal - m.progress, d.group_max)), options)
+	Game.population.call(&"spawn_group", species, m.location, 1 if _wants_alpha(m) else maxi(d.group_min, mini(m.goal - m.progress, d.group_max)), options)
+
+
+static func _wants_alpha(m: MissionInstance) -> bool:
+	return m.type() == &"duel" or str(m.condition("variant", "")) == "alpha"
 
 
 static func _flat(v: Vector3) -> Vector2:

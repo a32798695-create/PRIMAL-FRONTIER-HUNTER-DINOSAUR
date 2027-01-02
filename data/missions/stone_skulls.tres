@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"stone_skulls"
+mode = &"hunter"
+kind = 0
+type = &"hunt"
+title = "Stone Skulls"
+description = "You can hear them before you see them: skull against skull, echoing through the mountain pines."
+target = &"pachycephalosaurus"
+count = 2
+territory = &"mountain_forest"
+required_level = 7
+difficulty = 2
+reward_coins = 70
+reward_xp = 55
+conditions = {}
+story_index = 10

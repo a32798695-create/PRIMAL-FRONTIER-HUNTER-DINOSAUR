@@ -40,6 +40,8 @@ var move_input := Vector2.ZERO
 var wants_sprint: bool = false
 var aiming: bool = false
 var speed_multiplier: float = 1.0
+## Written by HunterStatus: 0 = held down, 1 = free.
+var status_factor: float = 1.0
 var can_sprint: bool = true
 
 var crouched: bool = false
@@ -78,7 +80,8 @@ func setup(body: CharacterBody3D, collider: CollisionShape3D) -> void:
 
 
 func request_jump() -> void:
-	_jump_wish = JUMP_BUFFER
+	if status_factor > 0.3:
+		_jump_wish = JUMP_BUFFER
 
 
 func toggle_crouch() -> void:
@@ -140,6 +143,10 @@ func _wish_direction() -> Vector3:
 
 
 func _target_speed(wish: Vector3) -> float:
+	return _free_speed(wish) * status_factor
+
+
+func _free_speed(wish: Vector3) -> float:
 	var forward := move_input.y > 0.35 and absf(move_input.x) <= move_input.y * 1.35
 	sprinting = wants_sprint and can_sprint and forward and not aiming and not crouched and wish.length_squared() > 0.25
 	if swimming:

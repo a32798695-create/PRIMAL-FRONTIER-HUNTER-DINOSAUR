@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"hunter_200"
+order = 4
+title = "Name on the Wall"
+description = "Claim 200 trophies."
+stat = &"trophies"
+goal = 200
+reward_coins = 350
+reward_xp = 400
+icon = &"trophy"

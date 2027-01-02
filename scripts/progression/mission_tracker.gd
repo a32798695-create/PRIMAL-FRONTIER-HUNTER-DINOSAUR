@@ -155,6 +155,8 @@ static func fits_hunt(m: MissionInstance, s: Dictionary, hurt: bool) -> bool:
 		return false
 	if m.condition("zone") != null and str(m.condition("zone")) != str(s.get("zone", "")):
 		return false
+	if m.condition("variant") != null and str(m.condition("variant")) != str(s.get("variant", "")):
+		return false
 	if bool(m.condition("one_shot", false)) and int(s.get("hits", 1)) > 1:
 		return false
 	if bool(m.condition("unseen", false)) and not bool(s.get("unseen", false)):

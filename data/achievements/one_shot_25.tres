@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"one_shot_25"
+order = 8
+title = "Economy of Motion"
+description = "Bring down 25 animals with a single shot each."
+stat = &"one_shot_trophies"
+goal = 25
+reward_coins = 150
+reward_xp = 180
+icon = &"fire"

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dino_plates"
+mode = &"dinosaur"
+kind = 1
+type = &"prey"
+title = "Mind the Tail"
+description = "A Stegosaurus stands on the best ground in the valley."
+target = &"stegosaurus"
+count = 1
+territory = &""
+required_level = 1
+difficulty = 3
+reward_coins = 80
+reward_xp = 65
+conditions = {
+"min_tier": 1
+}
+story_index = -1

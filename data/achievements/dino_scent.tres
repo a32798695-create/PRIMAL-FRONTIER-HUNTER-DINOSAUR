@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dino_scent"
+order = 65
+title = "Property Line"
+description = "Mark 30 scent posts."
+stat = &"dino_mark"
+goal = 30
+reward_coins = 140
+reward_xp = 160
+icon = &"nest"

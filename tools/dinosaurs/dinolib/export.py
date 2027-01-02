@@ -127,7 +127,7 @@ def write(root, sp, sc, rig, m, clips):
         "tail_bone": [n for n in rig.names if n.startswith("tail_")][-2],
         "swim_depth": float(getattr(sp, "SWIM_DEPTH", .74)) * H, "look_limits": {k: float(v) for k, v in getattr(sp, "LOOK", {"yaw": 62, "up": 34, "down": 30}).items()}}
     folder = f"{root}/assets/models/dinosaurs"
-    mats = [f"{name}.tres"] + [f"{name}_{i + 1}.tres" for i in range(len(getattr(sp, "EXTRA_SURFACES", [])))]
+    mats = [f"{name}.tres"] + [f"{name}_{i + 1}.tres" for i in range(1 if hasattr(sp, "feathers") else 0)]
     with open(f"{folder}/{name}_rig.tres", "w") as o:
         o.write(f'[gd_resource type="Resource" script_class="DinoRig" load_steps={3 + len(mats)} format=3]\n\n'
                 f'[ext_resource type="Script" path="res://scripts/dinosaurs/dino_rig.gd" id="1"]\n'

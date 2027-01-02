@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"health_check"
+mode = &"hunter"
+kind = 1
+type = &"tranquilize"
+title = "Health Check"
+description = "The herd coughs at night. Put one animal to sleep so that the doctor can listen."
+target = &"parasaurolophus"
+count = 1
+territory = &""
+required_level = 5
+difficulty = 2
+reward_coins = 95
+reward_xp = 75
+conditions = {}
+story_index = -1

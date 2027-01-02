@@ -56,6 +56,7 @@ func _build() -> void:
 	load_progress.emit(0.9, "Waking the forest")
 	await get_tree().process_frame
 	Game.npcs = _add(NPC_POPULATION)
+	add_child(InteractionRouter.new())
 	if mode == Game.MODE_DINOSAUR:
 		_add(DINO_ACTIVITIES)
 	load_progress.emit(0.95, "Waking the forest")
