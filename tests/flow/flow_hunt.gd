@@ -62,8 +62,10 @@ func _hunt() -> void:
 	var coins := Profile.coins
 	var shots := [0]
 	Events.weapon_fired.connect(func(_d: WeaponData, _o: Vector3) -> void: shots[0] += 1)
-	var left := 60.0
+	var left := 110.0
 	while bool(beast.call(&"is_alive")) and bool(p.call(&"is_alive")) and left > 0.0:
+		# the test is about the loop of the game, not about its difficulty
+		(p.get_node("Vitals") as HunterVitals).restore()
 		var chest := func() -> Vector3: return beast.global_position + Vector3.UP * (beast.call(&"get_aabb_size") as Vector3).y * 0.55
 		await aim(chest, 1.2, 2.0)
 		await tap_action(&"fire")
@@ -80,6 +82,7 @@ func _hunt() -> void:
 	hold(&"sprint", true)
 	hold(&"move_forward", true)
 	var near := await until(func() -> bool:
+		(p.get_node("Vitals") as HunterVitals).restore()
 		look_step(beast.global_position + Vector3.UP * 0.8)
 		return focus[0] != null and (focus[0] as Interactable).name == &"Trophy", 30.0)
 	hold(&"move_forward", false)

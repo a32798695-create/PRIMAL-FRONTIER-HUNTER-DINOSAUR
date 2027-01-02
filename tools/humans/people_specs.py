@@ -62,8 +62,8 @@ PEOPLE = {
         boots=dict(top=-0.625, shaft=0.018, flare=0.005, sole=0.028),
         hair=dict(style="short", volume=0.007), beard=dict(volume=0.011, length=1.3, color=(0.215, 0.105, 0.050)), hat_y=0.056,
         look=dict(tone=(0.715, 0.500, 0.400), red=(0.68, 0.28, 0.22), hair=(0.215, 0.110, 0.055), age=0.55, iris=(0.15, 0.22, 0.30), tan=0.7, seed=341, grime=0.45),
-        wear=[("collar", dict(stand=0.026, fall=0.048, gap=0.32)), ("rolled",), ("belt", dict(width=0.046)), ("suspenders",), ("tools",), ("pouch", dict(deg=-62, size=(0.105, 0.125, 0.050))), ("pouch", dict(deg=48, size=(0.070, 0.085, 0.040))),
-              ("pocket", dict(x=0.092, y=0.45, w=0.100, h=0.110)), ("hat", dict(style="helmet"))],
+        wear=[("collar", dict(stand=0.026, fall=0.048, gap=0.32)), ("rolled",), ("belt", dict(width=0.046)), ("tools",), ("pouch", dict(deg=-62, size=(0.105, 0.125, 0.050))), ("pouch", dict(deg=48, size=(0.070, 0.085, 0.040))),
+              ("pocket", dict(x=0.092, y=0.45, w=0.100, h=0.110)), ("suspenders",), ("hat", dict(style="helmet"))],
         paint=dict(
             jacket=dict(color=(0.42, 0.10, 0.08), pattern="plaid", stitch=(0.30, 0.10, 0.08), seed=303, soil=0.30), trousers=dict(color=(0.215, 0.265, 0.345), stitch=(0.66, 0.50, 0.28), seed=309, soil=0.65, mottling=0.16),
             shirt=(0.58, 0.57, 0.54), leather=(0.330, 0.205, 0.120), boot=(0.420, 0.275, 0.150), pack=(0.30, 0.27, 0.19), helmet=(0.760, 0.475, 0.090), gloves=(0.520, 0.420, 0.280), gloves_full=True, webbing=(0.09, 0.085, 0.08),

@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://di7n7pexenlis"
+path="res://.godot/imported/post_compose.glsl-b845f3af418939ce06300a37bc61312d.res"
+
+[deps]
+
+source_file="res://assets/shaders/fx/post_compose.glsl"
+dest_files=["res://.godot/imported/post_compose.glsl-b845f3af418939ce06300a37bc61312d.res"]
+
+[params]
+

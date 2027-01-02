@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://lige8hoybfw5"
+path="res://.godot/imported/post_blur.glsl-99a14176cdb962be4573ffd996d4ccab.res"
+
+[deps]
+
+source_file="res://assets/shaders/fx/post_blur.glsl"
+dest_files=["res://.godot/imported/post_blur.glsl-99a14176cdb962be4573ffd996d4ccab.res"]
+
+[params]
+
