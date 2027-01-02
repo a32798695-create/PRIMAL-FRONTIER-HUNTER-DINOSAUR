@@ -64,8 +64,12 @@ def glb(gun, path):
         ob = bpy.data.objects.new(p.name, me)
         ob.location = p.pivot
         sc.collection.objects.link(ob)
-    for m in bpy.data.materials:
+    for m in list(bpy.data.materials):
         if m.name.startswith("out_"):
+            # the modelling stage owns a material of the same name; Blender would export "lens.001" and Godot would not find it
+            old = bpy.data.materials.get(m.name[4:])
+            if old is not None:
+                bpy.data.materials.remove(old)
             m.name = m.name[4:]
     os.makedirs(os.path.dirname(path), exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_yup=True, export_apply=False, export_normals=True,

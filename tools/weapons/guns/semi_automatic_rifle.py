@@ -41,7 +41,7 @@ def animate(g):
     c.hand("L", 0.0, "forend").hand("L", 0.26, "mag", arc=(-0.030, -0.010, -0.030)).hand("L", 1.19, "mag").hand("L", 1.52, "forend", arc=(-0.030, 0.0, -0.025))
     # rocks out forwards, drops away, the full one rocks in from the front
     c.part("Mag", 0.0).part("Mag", 0.30).part("Mag", 0.40, (0, 0.006, -0.010), (-17, 0, 0), "io").part("Mag", 0.66, *low, ease="in")
-    c.part("Mag", 0.74, *low).part("Mag", 1.02, (0, 0.007, -0.016), (-19, 0, 0), "io").part("Mag", 1.10, (0, 0.005, -0.006), (-15, 0, 0)).part("Mag", 1.19, ease="slam")
+    c.part("Mag", 0.74, *low).part("Mag", 0.91, (-0.085, 0.012, -0.060), (-14, 24, -14), "out").part("Mag", 1.05, (0, 0.007, -0.016), (-19, 0, 0), "io").part("Mag", 1.10, (0, 0.005, -0.006), (-15, 0, 0)).part("Mag", 1.19, ease="slam")
     c.cue(0.31, "action").cue(1.17, "insert").kick(0.33, (0, 0.002, 0), (-0.6, 0.6, 0), 10, 14).kick(1.19, (0, -0.002, 0.004), (1.3, -0.6, 0), 9, 12)
     # slingshot of the operating rod
     c.hand("R", 0.0, "grip").hand("R", 1.26, "grip").hand("R", 1.54, "rod", arc=(0.030, -0.010, 0.012)).hand("R", 1.70, "rod").hand("R", 1.76, "rod_off", ease="out").hand("R", 2.08, "grip", arc=(0.018, 0, 0.004))
@@ -152,7 +152,7 @@ def build():
     g.marker("Sight", (0, -0.330, SIGHT_Z))
     g.hold("grip", "R", center=(0.002, -0.096, -0.0650), axis=(-0.08, 0.47, 0.88), palm=(-0.95, 0.0, -0.28), radius=0.0190, pose="pose_trigger")
     g.hold("forend", "L", center=(0, 0.255, -0.0165), axis=(-0.40, 0.91, 0.0), palm=(0.24, 0.0, 0.97), radius=0.0230, pose="pose_forend")
-    g.hold("mag", "L", part="Mag", center=(0, 0.0760, -0.0860), axis=(0.10, 0.42, 0.90), palm=(0.90, 0.40, -0.10), radius=0.0210, pose="pose_grip")
+    g.hold("mag", "L", part="Mag", center=(0, 0.0720, -0.1030), axis=(-0.30, 0.93, 0.20), palm=(0.28, 0.05, 0.96), radius=0.0180, pose="pose_forend")
     g.hold("rod", "R", part="Bolt", center=(0.0400, 0.0470, 0.0050), axis=(0.30, 0.45, 0.84), palm=(-0.60, 0.78, -0.10), radius=0.0100, pose="pose_pinch")
     g.hold("rod_off", "R", center=(0.0520, -0.0300, 0.0120), axis=(0.30, 0.45, 0.84), palm=(-0.60, 0.78, -0.10), radius=0.0100, pose="pose_pinch")
 

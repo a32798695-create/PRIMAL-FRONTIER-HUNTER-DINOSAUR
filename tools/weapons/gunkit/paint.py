@@ -18,7 +18,7 @@ FONTS = {
     "italic": "/usr/share/fonts/truetype/liberation/LiberationSerif-BoldItalic.ttf",
 }
 # Materials that keep their own Godot material instead of the baked atlas.
-SPECIAL = ("lens", "reflex_glass", "glow_red", "glow_coil", "glow_cell", "glow_screen")
+SPECIAL = ("lens", "reflex_glass", "glow_red", "glow_coil", "glow_cell", "glow_screen", "glow_dose")
 
 
 class Surface:

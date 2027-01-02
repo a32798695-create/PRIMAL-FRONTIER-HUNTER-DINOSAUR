@@ -3,6 +3,8 @@ extends HunterTest
 
 var hunter: Node3D
 var day: int = 20000
+## The offers of a test are the same in every run.
+var board_seed: int = 7
 
 
 func _start(mode: StringName = &"hunter", level: int = 1) -> void:
@@ -10,6 +12,7 @@ func _start(mode: StringName = &"hunter", level: int = 1) -> void:
 	Profile.level = level
 	bench.add_child(PaperWorld.new())
 	Missions.board.today = func() -> int: return day
+	Missions.board.seed_random(board_seed)
 	Missions.load_state({})
 	Game.begin(mode)
 	hunter = Node3D.new()
@@ -25,6 +28,10 @@ func _stop() -> void:
 
 
 func _take(id: StringName) -> MissionInstance:
+	# the board may offer the same mission by chance; the real one never shows it twice
+	for o: MissionInstance in Missions.available.duplicate():
+		if o.data.id == id:
+			Missions.available.erase(o)
 	var m := MissionInstance.from_data(Db.mission(id))
 	m.uid = 900 + Missions.active.size()
 	Missions.available.append(m)
@@ -230,6 +237,14 @@ func test_dinosaur_missions() -> void:
 
 
 func test_saving() -> void:
+	# whatever the board offers
+	for i in 25:
+		board_seed = i
+		_save_and_load()
+	board_seed = 7
+
+
+func _save_and_load() -> void:
 	_start(&"hunter", 7)
 	var m := _take(&"raptors_at_the_fence")
 	_trophy(&"velociraptor")
