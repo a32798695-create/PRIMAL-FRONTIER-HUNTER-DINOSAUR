@@ -111,6 +111,10 @@ def main():
     p = os.path.join(TEX, "terrain/canopy.webp")
     Image.fromarray((np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8)).save(p, lossless=True, quality=60, method=4)
     flat_import(p, mode=0, border=False)
+    if os.path.exists(os.path.join(OUT, "grass.npy")):
+        g = os.path.join(TEX, "terrain/grass.webp")
+        Image.fromarray(np.load(os.path.join(OUT, "grass.npy"))).save(g, quality=92, method=5)
+        flat_import(g, mode=0, mips=False)
     log("textures")
     with open(os.path.join(OUT, "vectors.pkl"), "rb") as f:
         v = pickle.load(f)
