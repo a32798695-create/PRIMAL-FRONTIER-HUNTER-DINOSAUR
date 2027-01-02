@@ -45,3 +45,12 @@ Every point is a Dictionary `{position: Vector3 on the ground, yaw: radians (per
 * Main camp: about 9 work points of mixed kinds, 2 talk pairs, 4 sit points at the fire. Other camps: 4-5 work points, 1 pair, 2-3 sit points, shelter and patrol points.
 * One more POI kind `patrol_route`, data `{"points": Array[Vector3]}`: 3-4 routes between camps along roads or easy ground, 20-60 m between points.
 * Size reference: `res://assets/models/humans/{hunter,researcher,researcher_f,worker,trader,ranger}.tscn` (AnimationPlayer: idle, walk, sit, hammer, ...).
+
+## Division of work (changed by the lead)
+
+The lead builds the post stack (AO, contact shadows, sun shafts, motion blur, grading, vignette, DOF helper, bloom tuning), rain streaks, splashes, drips, mist, gusts with leaves, floating life and all `scenes/fx/env_*`
+in `scripts/fx/`, `assets/shaders/fx/`, `assets/textures/fx/`, `scenes/fx/world_fx.tscn`. `GameScene` adds `world_fx.tscn`; the menu diorama instantiates it as a child as soon as it exists.
+World keeps: sky, sun, moon, ambient light, fog, lightning flash and bolts, wet ground, puddles, rain rings on water, waterfall foam and mist, campfire flames and smoke.
+
+Actions of `Interactable.payload.action`: "trade", "board", "sleep", "supplies", "nest" (+ "species"), "lore" (+ "text", one or two sentences), "feed". Optional scene that the lead loads when it exists:
+`scenes/environments/scent_post.tscn`, a weathered dead trunk or standing stone about 2.5 m high with deep claw marks, origin on the ground.

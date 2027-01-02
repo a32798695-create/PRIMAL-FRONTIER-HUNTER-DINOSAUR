@@ -3,10 +3,18 @@
 class_name World
 extends WorldBase
 
-var data: WorldData
+## The land is read on first use: the game asks for places and heights before build() to choose where to start.
+var data: WorldData:
+	get:
+		if data == null:
+			data = load("res://data/world/land.res")
+			data.prepare()
+			_index_pois()
+		return data
 var sky: SkyDirector
 var terrain: TerrainRenderer
 var ground: TerrainCollision
+var water: WaterSurfaces
 var vegetation: Vegetation
 var grass: GrassField
 
@@ -20,9 +28,6 @@ var _all_pois: Array[Dictionary] = []
 func build(focus: Vector3) -> void:
 	_focus_point = focus
 	await _step(0.02, "Reading the land")
-	data = load("res://data/world/land.res")
-	data.prepare()
-	_index_pois()
 	RenderingServer.global_shader_parameter_set(&"canopy_map", load("res://assets/textures/environment/terrain/canopy.webp"))
 	sky = SkyDirector.new()
 	sky.name = "Sky"
@@ -39,6 +44,11 @@ func build(focus: Vector3) -> void:
 	ground.setup(data)
 	ground.build_near(focus, 200.0)
 	terrain.update(focus)
+	await _step(0.3, "Filling the river")
+	water = WaterSurfaces.new()
+	water.name = "Water"
+	add_child(water)
+	water.setup(heights)
 	await _step(0.4, "Growing the forest")
 	vegetation = Vegetation.new()
 	vegetation.name = "Vegetation"
@@ -110,6 +120,8 @@ func obstacles_near(x: float, z: float, radius: float) -> PackedVector3Array:
 
 
 func pois(kind: StringName = &"") -> Array[Dictionary]:
+	if data == null:
+		return []
 	if kind == &"":
 		return _all_pois
 	var out: Array[Dictionary] = []
@@ -134,5 +146,6 @@ func _step(ratio: float, label: String) -> void:
 func _on_graphics_changed() -> void:
 	sky.apply_graphics()
 	terrain.apply_graphics()
+	water.apply_graphics()
 	vegetation.apply_graphics()
 	grass.apply_graphics()
