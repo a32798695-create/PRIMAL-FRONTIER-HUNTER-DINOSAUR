@@ -11,6 +11,7 @@ const PAGES: Dictionary = {
 	&"market": "res://scripts/ui/screens/dinosaur_market.gd",
 	&"collection": "res://scripts/ui/screens/collection.gd",
 	&"settings": "res://scripts/ui/screens/settings_screen.gd",
+	&"touch_editor": "res://scripts/ui/screens/touch_editor.gd",
 	&"map": "res://scripts/ui/screens/map_screen.gd",
 	&"journal": "res://scripts/ui/screens/journal.gd",
 	&"trader": "res://scripts/ui/screens/weapon_store.gd",

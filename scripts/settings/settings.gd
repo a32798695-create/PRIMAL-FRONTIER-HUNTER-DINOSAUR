@@ -24,7 +24,7 @@ const DEFAULTS: Dictionary = {
 	&"graphics/ambient_occlusion": 1,
 	&"graphics/post_processing": 2,
 	&"graphics/render_scale": 0.9,
-	&"graphics/antialiasing": 1,
+	&"graphics/antialiasing": 2,
 	&"graphics/bloom": true,
 	&"graphics/motion_blur": false,
 	&"graphics/depth_of_field": true,
@@ -44,6 +44,9 @@ const DEFAULTS: Dictionary = {
 	&"controls/aim_assist": true,
 	&"controls/force_touch_ui": false,
 	&"controls/gyro_aim": false,
+	# Moved and resized touch buttons: id -> [x, y, scale], see TouchLayout.
+	&"controls/layout_hunter": {},
+	&"controls/layout_dinosaur": {},
 	&"audio/master": 1.0,
 	&"audio/music": 0.7,
 	&"audio/sfx": 1.0,
@@ -135,6 +138,11 @@ func _guess_first_values() -> void:
 
 func get_value(key: StringName) -> Variant:
 	return _values.get(key, DEFAULTS.get(key))
+
+
+## Back to the value a fresh installation would have.
+func reset_value(key: StringName) -> void:
+	set_value(key, DEFAULTS[key].duplicate() if DEFAULTS[key] is Dictionary else DEFAULTS[key])
 
 
 func set_value(key: StringName, value: Variant) -> void:
