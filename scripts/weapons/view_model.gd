@@ -118,7 +118,7 @@ func eject_point() -> Transform3D:
 func _apparent(world: Vector3) -> Vector3:
 	var cam := _head.camera
 	var p := cam.global_transform.affine_inverse() * world
-	var k := tan(deg_to_rad(cam.fov * 0.5)) / tan(deg_to_rad(weapon.view_fov * 0.5))
+	var k := tan(deg_to_rad(cam.fov * 0.5)) / tan(deg_to_rad(weapon.current_fov * 0.5))
 	return cam.global_transform * Vector3(p.x * k, p.y * k, p.z)
 
 
@@ -136,6 +136,9 @@ func update(delta: float) -> void:
 	var calm := 1.0 if weapon.current_action.begins_with("reload") else lerpf(1.0, 0.45, a)
 	pose = pose * Transform3D.IDENTITY.interpolate_with(anim, calm)
 	weapon.transform = pose * _recoil(delta)
+	var fov := lerpf(weapon.view_fov, weapon.aim_view_fov, a)
+	weapon.set_view_fov(fov)
+	arms.set_view_fov(fov)
 	arms.visible = weapon.visible
 	arms.update(delta)
 	_flash_left -= delta

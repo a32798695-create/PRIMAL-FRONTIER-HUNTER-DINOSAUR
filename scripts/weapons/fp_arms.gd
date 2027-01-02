@@ -13,6 +13,8 @@ var _right := HandTarget.new()
 var _left := HandTarget.new()
 var _source_right: HandTarget
 var _source_left: HandTarget
+var _materials: Array[BaseMaterial3D] = []
+var _fov: float = 0.0
 
 
 func setup(view_fov: float) -> void:
@@ -29,7 +31,16 @@ func setup(view_fov: float) -> void:
 	solver.setup(anim)
 	solver.set_targets(_right, _left)
 	for n: Node in _rig.find_children("*", "MeshInstance3D", true, false):
-		WeaponModel.apply_view_material(n as MeshInstance3D, view_fov)
+		_materials.append_array(WeaponModel.apply_view_material(n as MeshInstance3D, view_fov))
+	_fov = view_fov
+
+
+func set_view_fov(fov: float) -> void:
+	if absf(fov - _fov) < 0.05:
+		return
+	_fov = fov
+	for m in _materials:
+		m.fov_override = fov
 
 
 func follow(right: HandTarget, left: HandTarget) -> void:

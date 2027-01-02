@@ -117,7 +117,7 @@ def build():
     leaf = plate([(0.187, 0.0222), (0.256, 0.0212), (0.256, 0.0236, 0.0008), (0.196, 0.0252, 0.001), (0.187, 0.0252, 0.001)], 0.0062, "steel_blued")
     leaf.bevel(0.0005, 1)
     slider = box(0, 0.229, 0.0236, 0.0165, 0.0095, 0.0062).bevel(0.0008, 2)
-    notch = notch_leaf(0.1885, 0.0215, SIGHT_Z - 0.0215 + 0.0008, 0.0150, 0.0032, 0.0021, shape="U")
+    notch = notch_leaf(0.1885, 0.0215, SIGHT_Z - 0.0215 + 0.0008, 0.0150, 0.0054, 0.0030, shape="U")
     # front sight with protecting ears
     fs = lathe([(0.574, 0), (0.574, 0.0108), (0.5755, 0.0114), (0.5945, 0.0114), (0.596, 0.0108), (0.596, 0)], 28, "steel_blued")
     block = plate([(0.5745, 0.006), (0.5955, 0.006), (0.5955, 0.0165, 0.001), (0.5745, 0.0165, 0.001)], 0.0062).bevel(0.0006, 1)
@@ -126,7 +126,7 @@ def build():
         e = plate([(0.5765, 0.010), (0.5935, 0.010), (0.5930, 0.0330, 0.0045), (0.5775, 0.0330, 0.0045)], 0.0010, x=0)
         e.rot("Y", s * -3.0, (0, 0, 0.012)).move(s * 0.0076, 0, 0).bevel(0.0005, 1)
         ears.append(e)
-    blade = plate([(0.5785, 0.014), (0.5920, 0.014), (0.5900, SIGHT_Z - 0.0020, 0.002), (0.5810, SIGHT_Z, 0.0006), (0.5790, SIGHT_Z, 0.0004)], 0.00085)
+    blade = plate([(0.5785, 0.014), (0.5920, 0.014), (0.5900, SIGHT_Z - 0.0020, 0.002), (0.5810, SIGHT_Z, 0.0006), (0.5790, SIGHT_Z, 0.0004)], 0.00125)
     blade.bevel(0.0002, 1)
 
     # barrel band with swivel
@@ -197,7 +197,7 @@ def build():
     # --- markers and hands
     g.marker("Muzzle", (0, 0.606, 0))
     g.marker("Eject", (0.014, 0.060, 0.010), (1, -0.2, 0.55))
-    g.marker("Sight", (0, -0.150, SIGHT_Z))
+    g.marker("Sight", (0, -0.335, SIGHT_Z))
     g.hold("grip", "R", center=(0.002, -0.078, -0.050), axis=(-0.10, 0.42, 0.90), palm=(-0.95, 0.0, -0.28), radius=0.0205, pose="pose_trigger")
     g.hold("forend", "L", center=(0, 0.262, -0.014), axis=(-0.42, 0.90, 0.0), palm=(0.22, 0.0, 0.97), radius=0.0225, pose="pose_forend")
     g.hold("knob", "R", part="Bolt", center=(0.0478, -0.0305, -0.0465), axis=(0.25, 0.25, 0.93), palm=(-0.55, 0.80, 0.10), radius=0.010, pose="pose_pinch")
@@ -220,5 +220,5 @@ def build():
         Lettering("No. 2417  CAL .30", (-0.006, 0.0040), 0.0028, "left", "sans", mats=("steel_blued",), color="#8d877c", alpha=0.5, spacing=0.08),
     ]
     animate(g)
-    g.view = {"hip": {"pos": (0.098, 0.265, -0.104), "rot": (1.2, -2.0, 3.0)}, "fov": 52.0}
+    g.view = {"hip": {"pos": (0.135, 0.285, -0.118), "rot": (1.0, 1.0, 4.0)}, "fov": 54.0, "aim_fov": 28.0}
     return g

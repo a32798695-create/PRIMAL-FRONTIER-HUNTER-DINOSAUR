@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/fx_burst.gd" id="1_toxu6"]
+[ext_resource type="Material" path="res://assets/materials/weapons/fx_lit.tres" id="2_q6vko"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_yot1e"]
+material = ExtResource("2_q6vko")
+
+[sub_resource type="Curve" id="Curve_12sww"]
+_data = [Vector2(0, 0.45), 0.0, 3.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_rsn5n"]
+offsets = PackedFloat32Array(0, 0.1, 1)
+colors = PackedColorArray(1, 1, 1, 0.65, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_5wejd"]
+colors = PackedColorArray(0.8, 0.8, 0.8, 1, 1.1, 1.1, 1.1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_px30s"]
+material = ExtResource("2_q6vko")
+
+[sub_resource type="Curve" id="Curve_h6t3r"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.9), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_mld46"]
+offsets = PackedFloat32Array(0, 0.75, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_ii5qh"]
+colors = PackedColorArray(0.8, 0.8, 0.8, 1, 1.1, 1.1, 1.1, 1)
+
+[node name="HitDirt" type="Node3D" unique_id=286575841]
+script = ExtResource("1_toxu6")
+metadata/lifetime = 2.4
+metadata/id = "hit_dirt"
+
+[node name="Dust" type="CPUParticles3D" parent="." unique_id=702318832]
+cast_shadow = 0
+emitting = false
+amount = 9
+lifetime = 1.7
+one_shot = true
+explosiveness = 0.97
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+mesh = SubResource("QuadMesh_yot1e")
+emission_shape = 1
+emission_sphere_radius = 0.02
+direction = Vector3(0, 1, 0)
+spread = 20.0
+gravity = Vector3(0, 0.5, 0)
+initial_velocity_min = 0.8
+initial_velocity_max = 3.6
+angular_velocity_min = -24.0
+angular_velocity_max = 24.0
+damping_min = 2.08
+damping_max = 3.38
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.324
+scale_amount_max = 0.8748
+scale_amount_curve = SubResource("Curve_12sww")
+color = Color(0.5, 0.41, 0.31, 0.38)
+color_ramp = SubResource("Gradient_rsn5n")
+color_initial_ramp = SubResource("Gradient_5wejd")
+anim_offset_min = 0.1253125
+anim_offset_max = 0.2496875
+
+[node name="Clods" type="CPUParticles3D" parent="." unique_id=1299090803]
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.95
+one_shot = true
+explosiveness = 0.97
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+mesh = SubResource("QuadMesh_px30s")
+emission_shape = 1
+emission_sphere_radius = 0.02
+direction = Vector3(0, 1, 0)
+spread = 30.0
+initial_velocity_min = 1.8
+initial_velocity_max = 5.6
+angular_velocity_min = -260.0
+angular_velocity_max = 260.0
+damping_min = 0.16
+damping_max = 0.26
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.04
+scale_amount_max = 0.1
+scale_amount_curve = SubResource("Curve_h6t3r")
+color = Color(0.85, 0.8, 0.74, 1)
+color_ramp = SubResource("Gradient_mld46")
+color_initial_ramp = SubResource("Gradient_ii5qh")
+anim_offset_min = 0.3753125
+anim_offset_max = 0.4996875

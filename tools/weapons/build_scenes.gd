@@ -26,6 +26,7 @@ func _build(id: String) -> void:
 	root.set("hip_position", _vec(view["hip_pos"]))
 	root.set("hip_rotation", _vec(view["hip_rot"]))
 	root.set("view_fov", float(view.get("fov", 52.0)))
+	root.set("aim_view_fov", float(view.get("aim_fov", 38.0)))
 	var hidden: Array[StringName] = []
 	for p: String in d["parts"]:
 		if d["parts"][p]["hidden"]:

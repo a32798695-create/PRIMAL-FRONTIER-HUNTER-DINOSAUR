@@ -6,6 +6,7 @@ from .paint import SPECIAL
 TEX = {
     "albedo": {"compress/mode": 2, "compress/high_quality": "true", "compress/normal_map": 2, "roughness/mode": 1},
     "normal": {"compress/mode": 2, "compress/high_quality": "false", "compress/normal_map": 1, "roughness/mode": 1},
+    "sprite": {"compress/mode": 2, "compress/high_quality": "true", "compress/normal_map": 2, "roughness/mode": 1, "process/fix_alpha_border": "true"},
     "orm": {"compress/mode": 2, "compress/high_quality": "false", "compress/normal_map": 2, "roughness/mode": 1},
 }
 

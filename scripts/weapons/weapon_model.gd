@@ -20,6 +20,8 @@ const BLEND := 0.07
 @export var hip_rotation := Vector3.ZERO
 ## Field of view the weapon is drawn with in first person.
 @export var view_fov: float = 52.0
+## The same with the sights at the eye: smaller = the sights look bigger.
+@export var aim_view_fov: float = 38.0
 
 @onready var model: Node3D = $Model
 @onready var muzzle: Marker3D = $Muzzle
@@ -32,6 +34,10 @@ const BLEND := 0.07
 @onready var _player: AnimationPlayer = $AnimationPlayer
 
 var current_action: StringName = &"idle"
+## Field of view in use right now.
+var current_fov: float = 52.0
+
+var _materials: Array[BaseMaterial3D] = []
 
 
 func _ready() -> void:
@@ -75,8 +81,17 @@ func pose_at(action: StringName, time: float) -> void:
 
 func enter_view() -> void:
 	_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	current_fov = view_fov
 	for n: Node in find_children("*", "MeshInstance3D", true, false):
-		apply_view_material(n as MeshInstance3D, view_fov)
+		_materials.append_array(apply_view_material(n as MeshInstance3D, view_fov))
+
+
+func set_view_fov(fov: float) -> void:
+	if absf(fov - current_fov) < 0.05:
+		return
+	current_fov = fov
+	for m in _materials:
+		m.fov_override = fov
 
 
 func advance(delta: float) -> void:
@@ -84,12 +99,13 @@ func advance(delta: float) -> void:
 
 
 ## Draws a mesh with its own field of view and squeezed depth, so that it never pokes through walls. fov 0 = leave the material alone.
-static func apply_view_material(mi: MeshInstance3D, fov: float) -> void:
+static func apply_view_material(mi: MeshInstance3D, fov: float) -> Array[BaseMaterial3D]:
+	var out: Array[BaseMaterial3D] = []
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.extra_cull_margin = 2.0
 	mi.lod_bias = 100.0
 	if fov <= 0.0:
-		return
+		return out
 	for i in mi.get_surface_override_material_count():
 		var m := mi.get_active_material(i) as BaseMaterial3D
 		if m == null:
@@ -100,6 +116,8 @@ static func apply_view_material(mi: MeshInstance3D, fov: float) -> void:
 		m.use_z_clip_scale = true
 		m.z_clip_scale = Z_CLIP_SCALE
 		mi.set_surface_override_material(i, m)
+		out.append(m)
+	return out
 
 
 func _cue(id: StringName) -> void:
