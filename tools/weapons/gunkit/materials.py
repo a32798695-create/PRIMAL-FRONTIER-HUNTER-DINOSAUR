@@ -87,6 +87,24 @@ def walnut(s, light="#a87646", mid="#754a29", dark="#2c180e", pith=(0.11, -0.24)
     return o
 
 
+def laminate(s, layers=("#767c80", "#2f3337", "#767c80", "#b06f30"), thickness=0.0017, rough=0.34, wear=0.3, grime=0.45, seed=160):
+    """Glued veneers standing upright: curved surfaces show them as contour lines."""
+    warp = fbm(s.p, (9, 3, 9), 2, seed=seed) * 0.0007
+    u = (s.p[:, 0] + warp) / thickness + 0.5
+    i = np.floor(u)
+    f = u - i
+    pal = np.stack([lin(c) for c in layers])
+    c = pal[np.mod(i, len(layers)).astype(int)]
+    grain = fbm(s.p + np.stack([i * 0.013, i * 0.17, i * 0.05], 1).astype(np.float32), (900, 18, 900), 3, seed=seed + 1)
+    broad = fbm(s.p, (40, 5, 40), 3, seed=seed + 2)
+    c = c * (1 + 0.20 * grain + 0.10 * broad)[:, None]
+    glue = smooth(0.07, 0.02, np.minimum(f, 1 - f))
+    o = Out(len(s.p), c, rough + 0.05 * grain, 0.0, grain * 1.2e-5)
+    o.blend(glue * 0.45, lin("#14120f"), 0.5)
+    o.blend(np.maximum(s.fine * 0.35, s.deep * 0.6) * wear * 1.6, c * 1.5, rough + 0.16, None, -5e-5)
+    return o.blend(np.clip(smooth(0.7, 0.3, s.ao) * 0.9 + s.cav * 0.6, 0, 1) * grime, lin("#15120e"), 0.62)
+
+
 # ------------------------------------------------------------------------------------------------ metals
 def steel(s, color="#3c4048", worn="#a8a399", rough=0.34, worn_rough=0.34, wear=0.5, rust=0.0, turned=0.0, brushed=0.3, blotch=0.35,
           scratches=0.5, grime=0.5, tint=None, seed=20, grain=(260, 9, 260), patina="#4b3527"):
@@ -287,6 +305,7 @@ REGISTRY = {
     "bore": lambda s, **k: flat(s, **{"color": "#08080a", "rough": 0.7, "metal": 0.5, **k}),
     "brass": brass, "gold": gold, "case_hard": case_hardened,
     "copper": lambda s, **k: brass(s, **{"color": "#c07a4c", "dark": "#5a2f1a", "tarnish": 0.35, **k}),
+    "laminate": laminate,
     "polymer": polymer, "rubber": rubber, "leather": leather, "canvas": canvas, "carbon": carbon, "camo": camo, "paint": paint, "bone": bone,
     "tuft": tuft,
     "fluid": lambda s, **k: flat(s, **{"color": "#3f8f6a", "rough": 0.12, "var": 0.15, **k}),

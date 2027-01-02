@@ -202,8 +202,8 @@ def build():
     g.hold("forend", "L", center=(0, 0.262, -0.014), axis=(-0.42, 0.90, 0.0), palm=(0.22, 0.0, 0.97), radius=0.0225, pose="pose_forend")
     g.hold("knob", "R", part="Bolt", center=(0.0478, -0.0305, -0.0465), axis=(0.25, 0.25, 0.93), palm=(-0.55, 0.80, 0.10), radius=0.010, pose="pose_pinch")
     g.hold("clip", "R", part="Clip", center=(0.004, -0.004, 0.034), axis=(0.1, -0.2, 0.97), palm=(-0.80, 0.58, 0.0), radius=0.012, pose="pose_pinch")
-    g.hold("push", "R", center=(0.012, 0.022, 0.050), axis=(0.25, 0.75, 0.60), palm=(-0.35, 0.10, -0.93), radius=0.012, pose="pose_pinch")
-    g.hold("push_low", "R", center=(0.010, 0.030, 0.018), axis=(0.25, 0.75, 0.60), palm=(-0.35, 0.10, -0.93), radius=0.012, pose="pose_pinch")
+    g.hold("push", "R", center=(0.012, 0.022, 0.050), axis=(-0.89, -0.37, 0.25), palm=(0.0, -0.55, -0.83), radius=0.012, pose="pose_pinch")
+    g.hold("push_low", "R", center=(0.010, 0.030, 0.018), axis=(-0.89, -0.37, 0.25), palm=(0.0, -0.55, -0.83), radius=0.012, pose="pose_pinch")
     g.points.update(bolt_travel=0.088, bolt_lift=-78.0, clip_seat=(0, 0.0295, 0.0135))
 
     # --- surface
