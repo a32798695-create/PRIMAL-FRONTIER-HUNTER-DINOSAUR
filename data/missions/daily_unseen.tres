@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"daily_unseen"
+mode = &"hunter"
+kind = 2
+type = &"hunt"
+title = "Not a Sound"
+description = "Take one animal that has not noticed you."
+target = &""
+count = 1
+territory = &""
+required_level = 4
+difficulty = 2
+reward_coins = 70
+reward_xp = 55
+conditions = {
+"unseen": true
+}
+story_index = -1

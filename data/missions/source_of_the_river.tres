@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"source_of_the_river"
+mode = &"hunter"
+kind = 3
+type = &"expedition"
+title = "Source of the River"
+description = "Follow the water upstream and write down who drinks from it."
+target = &""
+count = 1
+territory = &""
+required_level = 2
+difficulty = 2
+reward_coins = 190
+reward_xp = 150
+conditions = {
+"stages": [{
+"type": "track",
+"text": "Read tracks along the river",
+"target": "",
+"count": 2,
+"territory": "river_valley"
+}, {
+"type": "spot",
+"text": "Identify plant-eaters at the water",
+"target": "herbivore",
+"count": 3,
+"territory": "river_valley"
+}, {
+"type": "hunt",
+"text": "Hunt a Parasaurolophus",
+"target": "parasaurolophus",
+"count": 1,
+"territory": ""
+}, {
+"type": "visit",
+"text": "Climb to a viewpoint",
+"target": "viewpoint",
+"count": 1,
+"territory": ""
+}]
+}
+story_index = -1

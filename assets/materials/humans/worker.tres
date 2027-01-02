@@ -1,0 +1,12 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/humans/worker_albedo.webp" id="1_mvsu0"]
+[ext_resource type="Texture2D" path="res://assets/textures/humans/worker_normal.webp" id="2_ggafq"]
+[ext_resource type="Texture2D" path="res://assets/textures/humans/worker_orm.webp" id="3_e8578"]
+
+[resource]
+albedo_texture = ExtResource("1_mvsu0")
+orm_texture = ExtResource("3_e8578")
+normal_enabled = true
+normal_texture = ExtResource("2_ggafq")
+ao_light_affect = 0.35

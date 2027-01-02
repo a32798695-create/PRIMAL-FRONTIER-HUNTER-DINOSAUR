@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"daily_carnivore"
+mode = &"hunter"
+kind = 2
+type = &"hunt"
+title = "Sharp Teeth"
+description = "Hunt two meat-eaters."
+target = &"carnivore"
+count = 2
+territory = &""
+required_level = 4
+difficulty = 2
+reward_coins = 115
+reward_xp = 90
+conditions = {}
+story_index = -1

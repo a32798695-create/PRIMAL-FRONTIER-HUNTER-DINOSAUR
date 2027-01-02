@@ -1,0 +1,99 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/fx_burst.gd" id="1_6i3lf"]
+[ext_resource type="Material" path="res://assets/materials/weapons/fx_lit.tres" id="2_v7mwu"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_s7d1c"]
+material = ExtResource("2_v7mwu")
+
+[sub_resource type="Curve" id="Curve_gt4lb"]
+_data = [Vector2(0, 0.45), 0.0, 3.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_aopdp"]
+offsets = PackedFloat32Array(0, 0.1, 1)
+colors = PackedColorArray(1, 1, 1, 0.65, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_pxwvh"]
+colors = PackedColorArray(0.8, 0.8, 0.8, 1, 1.1, 1.1, 1.1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_6lyqd"]
+material = ExtResource("2_v7mwu")
+
+[sub_resource type="Curve" id="Curve_ehjq1"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_5776s"]
+offsets = PackedFloat32Array(0, 0.75, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_flfjc"]
+colors = PackedColorArray(0.8, 0.8, 0.8, 1, 1.1, 1.1, 1.1, 1)
+
+[node name="HitHide" type="Node3D" unique_id=1800424740]
+script = ExtResource("1_6i3lf")
+metadata/lifetime = 1.6
+metadata/id = "hit_hide"
+
+[node name="Dust" type="CPUParticles3D" parent="." unique_id=1797406267]
+cast_shadow = 0
+emitting = false
+amount = 6
+lifetime = 0.95
+one_shot = true
+explosiveness = 0.97
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+mesh = SubResource("QuadMesh_s7d1c")
+emission_shape = 1
+emission_sphere_radius = 0.02
+direction = Vector3(0, 1, 0)
+spread = 34.0
+gravity = Vector3(0, 0.5, 0)
+initial_velocity_min = 0.5
+initial_velocity_max = 2.2
+angular_velocity_min = -24.0
+angular_velocity_max = 24.0
+damping_min = 2.24
+damping_max = 3.64
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.19999999
+scale_amount_max = 0.49999997
+scale_amount_curve = SubResource("Curve_gt4lb")
+color = Color(0.5, 0.4, 0.31, 0.36)
+color_ramp = SubResource("Gradient_aopdp")
+color_initial_ramp = SubResource("Gradient_pxwvh")
+anim_offset_min = 0.1253125
+anim_offset_max = 0.2496875
+
+[node name="Hair" type="CPUParticles3D" parent="." unique_id=1472019686]
+cast_shadow = 0
+emitting = false
+amount = 9
+lifetime = 0.85
+one_shot = true
+explosiveness = 0.97
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+mesh = SubResource("QuadMesh_6lyqd")
+emission_shape = 1
+emission_sphere_radius = 0.02
+direction = Vector3(0, 1, 0)
+spread = 50.0
+gravity = Vector3(0, -3.6, 0)
+initial_velocity_min = 0.9
+initial_velocity_max = 3.2
+angular_velocity_min = -260.0
+angular_velocity_max = 260.0
+damping_min = 1.12
+damping_max = 1.82
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.06
+scale_amount_max = 0.13
+scale_amount_curve = SubResource("Curve_ehjq1")
+color = Color(1, 0.95, 0.9, 0.95)
+color_ramp = SubResource("Gradient_5776s")
+color_initial_ramp = SubResource("Gradient_flfjc")
+anim_offset_min = 0.9534375
+anim_offset_max = 0.9996875

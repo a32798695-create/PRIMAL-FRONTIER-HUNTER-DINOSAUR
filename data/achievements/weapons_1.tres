@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"weapons_1"
+order = 51
+title = "An Upgrade"
+description = "Buy a weapon."
+stat = &"weapons_bought"
+goal = 1
+reward_coins = 20
+reward_xp = 40
+icon = &"store"

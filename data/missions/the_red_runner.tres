@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"the_red_runner"
+mode = &"hunter"
+kind = 0
+type = &"hunt"
+title = "The Red Runner"
+description = "Nothing on this land runs faster than a Carnotaurus. Choose your ground first. You will not have time for it later."
+target = &"carnotaurus"
+count = 1
+territory = &""
+required_level = 10
+difficulty = 3
+reward_coins = 250
+reward_xp = 200
+conditions = {}
+story_index = 12

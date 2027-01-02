@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"who_lives_here"
+mode = &"hunter"
+kind = 1
+type = &"spot"
+title = "Who Lives Here"
+description = "Identify three meat-eaters in the ruins before we send the archaeologists in."
+target = &"carnivore"
+count = 3
+territory = &"ancient_ruins"
+required_level = 11
+difficulty = 3
+reward_coins = 75
+reward_xp = 60
+conditions = {}
+story_index = -1

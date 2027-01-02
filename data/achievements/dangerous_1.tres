@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dangerous_1"
+order = 22
+title = "It Was Looking at Me"
+description = "Claim your first dangerous dinosaur."
+stat = &"trophies_tier.2"
+goal = 1
+reward_coins = 60
+reward_xp = 80
+icon = &"hunter"

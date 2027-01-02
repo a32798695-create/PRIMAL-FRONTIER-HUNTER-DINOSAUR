@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"daily_one_shot"
+mode = &"hunter"
+kind = 2
+type = &"hunt"
+title = "Save Powder"
+description = "One animal, one shot."
+target = &""
+count = 1
+territory = &""
+required_level = 5
+difficulty = 2
+reward_coins = 80
+reward_xp = 65
+conditions = {
+"one_shot": true
+}
+story_index = -1

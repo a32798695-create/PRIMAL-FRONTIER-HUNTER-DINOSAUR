@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"lord_of_the_ruins"
+mode = &"hunter"
+kind = 0
+type = &"hunt"
+title = "Lord of the Ruins"
+description = "An Allosaurus sleeps where the kings used to sit. It hunts by ambush. So do you."
+target = &"allosaurus"
+count = 1
+territory = &"ancient_ruins"
+required_level = 12
+difficulty = 4
+reward_coins = 290
+reward_xp = 230
+conditions = {}
+story_index = 14

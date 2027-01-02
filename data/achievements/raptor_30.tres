@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"raptor_30"
+order = 26
+title = "Pack Breaker"
+description = "Hunt 30 Velociraptors."
+stat = &"hunted.velociraptor"
+goal = 30
+reward_coins = 120
+reward_xp = 140
+icon = &"dinosaur"

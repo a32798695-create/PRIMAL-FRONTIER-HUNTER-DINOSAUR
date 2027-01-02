@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"red_runner_contract"
+mode = &"hunter"
+kind = 1
+type = &"hunt"
+title = "Fastest in the Grass"
+description = "A Carnotaurus is emptying the plain. Nobody else wants this paper."
+target = &"carnotaurus"
+count = 1
+territory = &""
+required_level = 10
+difficulty = 3
+reward_coins = 200
+reward_xp = 160
+conditions = {}
+story_index = -1

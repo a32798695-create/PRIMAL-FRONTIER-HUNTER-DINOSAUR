@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"daily_camps"
+mode = &"hunter"
+kind = 2
+type = &"visit"
+title = "The Post"
+description = "Carry the letters to two camps."
+target = &"camp"
+count = 2
+territory = &""
+required_level = 1
+difficulty = 1
+reward_coins = 40
+reward_xp = 30
+conditions = {}
+story_index = -1

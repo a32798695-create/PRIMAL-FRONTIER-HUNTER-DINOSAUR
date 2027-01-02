@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"lost_city"
+mode = &"hunter"
+kind = 3
+type = &"expedition"
+title = "The Lost City"
+description = "The archaeologists go in on Monday. Make sure that they come out again."
+target = &""
+count = 1
+territory = &""
+required_level = 12
+difficulty = 4
+reward_coins = 530
+reward_xp = 420
+conditions = {
+"stages": [{
+"type": "visit",
+"text": "Reach the ancient ruins",
+"target": "ancient_ruins",
+"count": 1,
+"territory": ""
+}, {
+"type": "spot",
+"text": "Identify meat-eaters",
+"target": "carnivore",
+"count": 3,
+"territory": "ancient_ruins"
+}, {
+"type": "hunt",
+"text": "Clear out Velociraptors",
+"target": "velociraptor",
+"count": 2,
+"territory": ""
+}, {
+"type": "hunt",
+"text": "Hunt the Allosaurus",
+"target": "allosaurus",
+"count": 1,
+"territory": ""
+}]
+}
+story_index = -1

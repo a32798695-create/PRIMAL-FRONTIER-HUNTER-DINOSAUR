@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"night_shift"
+mode = &"hunter"
+kind = 1
+type = &"hunt"
+title = "Night Shift"
+description = "Two medium animals between dusk and dawn. They see better than you do."
+target = &"medium"
+count = 2
+territory = &""
+required_level = 8
+difficulty = 3
+reward_coins = 195
+reward_xp = 155
+conditions = {
+"period": "night"
+}
+story_index = -1

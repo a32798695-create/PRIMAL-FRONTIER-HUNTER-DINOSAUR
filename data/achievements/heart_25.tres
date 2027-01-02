@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"heart_25"
+order = 6
+title = "Know Your Anatomy"
+description = "Finish 25 hunts with a heart shot."
+stat = &"heart_trophies"
+goal = 25
+reward_coins = 150
+reward_xp = 180
+icon = &"crosshair"

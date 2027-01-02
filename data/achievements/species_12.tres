@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"species_12"
+order = 30
+title = "The Complete Book"
+description = "Identify all 12 species."
+stat = &"species_found"
+goal = 12
+reward_coins = 300
+reward_xp = 350
+icon = &"binoculars"

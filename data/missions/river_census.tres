@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"river_census"
+mode = &"hunter"
+kind = 1
+type = &"spot"
+title = "River Census"
+description = "The ranger wants numbers, not stories. Identify four animals in the river valley."
+target = &""
+count = 4
+territory = &"river_valley"
+required_level = 1
+difficulty = 1
+reward_coins = 40
+reward_xp = 30
+conditions = {}
+story_index = -1

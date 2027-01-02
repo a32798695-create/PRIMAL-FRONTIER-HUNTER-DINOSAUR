@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"heart_100"
+order = 7
+title = "Textbook"
+description = "Finish 100 hunts with a heart shot."
+stat = &"heart_trophies"
+goal = 100
+reward_coins = 400
+reward_xp = 450
+icon = &"crosshair"

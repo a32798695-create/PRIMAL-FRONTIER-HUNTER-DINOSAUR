@@ -15,8 +15,11 @@ signal interacted(by: Node3D)
 ## &"any", &"hunter" or &"dinosaur"
 @export var mode: StringName = &"any"
 @export var enabled: bool = true
-## Free-form payload for systems (species id, poi id...).
+## Free-form payload for systems (species id, poi id...). `payload.action` is answered by InteractionRouter.
 @export var payload: Dictionary = {}
+
+## Extra condition of the running mode, e.g. plants are only offered to plant-eaters: func(it: Interactable, by: Node3D) -> bool.
+static var extra_rule: Callable
 
 
 func _ready() -> void:
@@ -31,11 +34,22 @@ func can_interact(by: Node3D) -> bool:
 		return false
 	if mode != &"any" and mode != Game.mode:
 		return false
-	return by.global_position.distance_to(global_position) <= max_distance
+	if extra_rule.is_valid() and not extra_rule.call(self, by):
+		return false
+	return by.global_position.distance_to(global_position) <= reach(by)
+
+
+## Large animals reach further from the middle of their body.
+func reach(by: Node3D) -> float:
+	var r := max_distance
+	if Game.mode == Game.MODE_DINOSAUR and by.has_method(&"get_body_radius"):
+		r += float(by.call(&"get_body_radius")) * 2.6
+	return r
 
 
 func try_interact(by: Node3D) -> bool:
 	if not can_interact(by):
 		return false
 	interacted.emit(by)
+	Events.interaction_done.emit(self, by)
 	return true
