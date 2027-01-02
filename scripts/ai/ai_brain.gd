@@ -19,6 +19,8 @@ var target: Node3D
 
 var _rest: float = 0.0
 var _time: float = 0.0
+## Time since the last decision.
+var _since: float = 0.0
 var _goal: Vector3 = Vector3.INF
 var _wait: float = 0.0
 var _flee_from: Vector3 = Vector3.ZERO
@@ -29,8 +31,6 @@ var _spoken: bool = false
 var _roared: bool = false
 var _fight_start: Vector3 = Vector3.ZERO
 var _strike_wait: float = 0.0
-## Pause between two cries.
-var _voice_rest: float = 0.0
 var _side: float = 1.0
 var _stuck: float = 0.0
 var _last_pos: Vector3 = Vector3.ZERO
@@ -69,15 +69,15 @@ func alert_level() -> int:
 func think(delta: float) -> void:
 	_rest -= delta
 	_time += delta
+	_since += delta
 	if _rest > 0.0:
 		return
-	var step: float = [0.1, 0.22, 0.45][body.detail]
-	if state == State.ATTACKING or state == State.ESCAPING:
-		step *= 0.7
-	_rest = step
+	_rest = [0.1, 0.22, 0.45][body.detail] * (0.7 if state == State.ATTACKING or state == State.ESCAPING else 1.0)
+	# The pauses below count real time, whatever the frame rate is.
+	var step := minf(_since, 1.0)
+	_since = 0.0
 	_wait -= step
 	_strike_wait -= step
-	_voice_rest -= step
 	_panic_left -= step
 	_nerves = maxf(_nerves - step * 0.02, 0.0)
 	_perceive(step)
@@ -623,46 +623,84 @@ func _fight(_step: float) -> void:
 		return
 	w.look_at = target.global_position + Vector3.UP * (1.2 if not target is Dinosaur else (target as Dinosaur).rig.hip_height)
 	w.target = target
+	var to := target.global_position - body.global_position
+	to.y = 0.0
+	var reach := body.reach()
+	var leaving := maxf(_drift(target).dot(to.normalized()), 0.0)
 	if body.busy():
 		if body.current_action() != &"" and not body.abilities.is_charging():
-			w.face = target.global_position - body.global_position
+			w.face = to
+			if body.current_action() == &"attack":
+				_keep_up(to, gap, reach, leaving)
 		return
 	# Big animals warn first: the player gets a chance to back away.
 	if not _roared:
 		_roared = true
 		_stand()
-		w.face = target.global_position - body.global_position
+		w.face = to
 		w.action = &"roar"
-		_voice_rest = 11.0
+		herd.voice_rest = 11.0
 		_strike_wait = 1.5
 		return
-	var reach := body.reach()
-	var to := target.global_position - body.global_position
-	to.y = 0.0
+	# Where the other one will be when the jaws close.
+	var then := gap + leaving * 0.45
 	var off := absf(rad_to_deg(body.forward().angle_to(to)))
+	var ready := _strike_wait <= 0.0 and body.can_strike()
 	if _strike_wait <= 0.0:
-		var ability := body.abilities.choose(gap)
+		var ability := body.abilities.choose(then)
 		if ability in DinoAbilities.VOICES:
-			ability = ability if _voice_rest <= 0.0 else &""
+			ability = ability if herd.voice_rest <= 0.0 else &""
+		elif ability in DinoAbilities.BITES and then > reach:
+			ability = &""
 		if ability != &"" and (off < 30.0 or body.rig.attack_kind == &"tail") and randf() < 0.5:
 			_use(ability, target)
+			if ability in DinoAbilities.VOICES:
+				herd.voice_rest = 11.0
 			_strike_wait = randf_range(1.0, 2.4)
 			return
 	var tail := body.rig.attack_kind == &"tail"
-	if gap < (body.rig.back * body.body_scale * 0.8 if tail else reach) and _strike_wait <= 0.0:
+	if (gap if tail else gap + leaving * 0.2) < (body.rig.back * body.body_scale * 0.8 if tail else reach) and ready:
 		if tail and off < 110.0:
 			# Tail fighters turn their back on the enemy before they strike.
 			_stand()
 			w.face = -to
 			return
-		if tail or off < 42.0:
+		if not tail and off >= (62.0 if body.data.mass_kg < 500.0 else 42.0):
+			# Close enough, but the mouth points elsewhere: turn on the spot instead of running circles.
 			_stand()
+			w.face = to
+			return
+		if tail or off < 62.0:
+			if tail:
+				_stand()
+			else:
+				_keep_up(to, gap, reach, leaving)
 			w.action = &"attack"
 			_strike_wait = body.data.attack_cooldown * randf_range(0.9, 1.6)
 			_wait = maxf(_wait, 14.0)
 			_side = -_side
 			return
 	_approach(to, gap, reach)
+
+
+## Stays at biting distance during a strike, also when the other one walks on.
+func _keep_up(to: Vector3, gap: float, reach: float, leaving: float) -> void:
+	var speed := minf(leaving * 1.1 + maxf(gap - reach * 0.45, 0.0) * 2.5, body.data.run_speed * 0.85)
+	if speed > 0.3:
+		body.intent.go(to.normalized(), speed)
+	else:
+		_stand()
+
+
+## Velocity of somebody over the ground.
+func _drift(who: Node3D) -> Vector3:
+	var v := Vector3.ZERO
+	if who is Dinosaur:
+		v = (who as Dinosaur).forward() * (who as Dinosaur).move_speed
+	elif who is CharacterBody3D:
+		v = (who as CharacterBody3D).velocity
+	v.y = 0.0
+	return v
 
 
 func _approach(to: Vector3, gap: float, reach: float) -> void:
@@ -676,27 +714,28 @@ func _approach(to: Vector3, gap: float, reach: float) -> void:
 			var b := m.brain as AiBrain
 			if b != null and b.state == State.ATTACKING and b.target == target:
 				crowd += 1
+	var v := _drift(target)
 	var circle := small and (_strike_wait > 0.35 or crowd >= ATTACKERS) and gap < 11.0
 	if circle:
 		# Packs dance around the prey and dart in one after the other.
 		var ring := 5.5 + crowd * 1.2
 		var around := dir.cross(Vector3.UP) * _side
-		dir = (around + dir * clampf((gap - ring) / 3.0, -1.0, 1.0)).normalized()
-		speed *= 0.5
+		var wish := v + (around + dir * clampf((gap - ring) / 3.0, -1.0, 1.0)).normalized() * speed * 0.5
+		speed = minf(wish.length(), speed)
+		dir = wish.normalized()
 	elif gap < reach * 0.8 and _strike_wait > 0.0:
 		_stand()
 		w.face = to
 		return
 	else:
 		# Aim at where the target will be.
-		var v := Vector3.ZERO
-		if target is Dinosaur:
-			v = (target as Dinosaur).forward() * (target as Dinosaur).move_speed
-		elif target is CharacterBody3D:
-			v = (target as CharacterBody3D).velocity
 		dir = (to + v * clampf(gap / maxf(speed, 1.0), 0.0, 1.2) * 0.7).normalized()
-		if gap < reach * 1.6:
-			speed *= 0.72
+		# Nobody can bite what lies inside the own turning circle, and a heavy body needs room to brake.
+		var off := body.forward().angle_to(dir)
+		var turn := deg_to_rad(body.data.turn_rate_deg) * 0.65
+		var fits := turn * to.length() / (2.0 * maxf(sin(minf(off, PI * 0.5)), 0.05))
+		var brake := sqrt(2.6 * body.data.acceleration * maxf(gap - reach * 0.45, 0.0)) + maxf(v.dot(dir), 0.0) * 1.15
+		speed = minf(speed, minf(fits, brake))
 	dir += DinoSteering.spacing(body, herd.members) * 0.8
 	w.go(DinoSteering.steer(body, dir, speed), speed)
 

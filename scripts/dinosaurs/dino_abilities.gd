@@ -31,6 +31,8 @@ const TABLE: Dictionary = {
 	&"canopy_feast": {"cooldown": 30.0, "range": Vector2(0.0, 40.0), "clip": &"eat", "radius": 24.0, "heal": 0.25, "seconds": 3.5},
 }
 
+## Abilities that strike on the spot: the other one has to be within reach.
+const BITES: Array[StringName] = [&"crushing_bite", &"hatchet_bite", &"claw_combo"]
 ## Abilities that are a cry; nobody cries twice in a row.
 const VOICES: Array[StringName] = [&"pack_call", &"frill_display", &"resonant_call", &"hunting_fury", &"terror_roar"]
 const CHARGES: Array[StringName] = [&"headbutt", &"horn_charge", &"ram", &"river_surge"]
@@ -84,6 +86,12 @@ func choose(distance: float) -> StringName:
 func _pointless(id: StringName) -> bool:
 	var hurt := _body.health / _body.max_health
 	match id:
+		&"pack_call":
+			# Calling makes sense while somebody of the pack is not in the fight yet.
+			for a: Dinosaur in _pack(70.0):
+				if a.brain.state_name() != &"attacking":
+					return false
+			return not _body.is_in_group(&"player")
 		&"fortify", &"shield_stance", &"plate_flush":
 			return hurt > 0.85
 		&"canopy_feast", &"resonant_call":
@@ -250,7 +258,7 @@ func _soothe(s: Dictionary) -> void:
 
 
 func _call_pack(s: Dictionary, target: Node3D) -> void:
-	for a: Dinosaur in _friends(70.0):
+	for a: Dinosaur in _pack(70.0):
 		if a.brain != null and target != null:
 			a.brain.on_afflicted(&"rally", target)
 	if _body.is_in_group(&"player") and is_instance_valid(Game.population) and Game.population.has_method(&"spawn_group"):
@@ -269,6 +277,17 @@ func _spit(s: Dictionary, target: Node3D) -> void:
 	b.get_parent().add_child(v)
 	v.launch(b, from, aim, b.attack_power() * float(s["damage"]), float(s["seconds"]))
 	Audio.play_3d(&"dino.common.venom", from)
+
+
+## Who answers a call: the own herd of a wild animal, the companions of the player. Strange packs stay out of it.
+func _pack(radius: float) -> Array[Dinosaur]:
+	var out: Array[Dinosaur] = []
+	var mine := (_body.brain as AiBrain).herd if _body.brain is AiBrain else null
+	for a: Dinosaur in _friends(radius):
+		var other := (a.brain as AiBrain).herd if a.brain is AiBrain else null
+		if other != null and (other == mine or other.ally_of == _body):
+			out.append(a)
+	return out
 
 
 func _friends(radius: float) -> Array[Dinosaur]:

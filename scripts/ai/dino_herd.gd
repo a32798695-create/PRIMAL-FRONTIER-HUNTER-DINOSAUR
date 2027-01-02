@@ -27,6 +27,8 @@ var lifetime: float = INF
 ## Animal the group follows and protects (pack of the player).
 var ally_of: Dinosaur
 var quarry: Node3D
+## Pause until somebody of the herd may cry again: one voice at a time.
+var voice_rest: float = 0.0
 
 var _spin: float = 0.0
 var _thirst: float = 0.2
@@ -77,6 +79,7 @@ func tick(delta: float) -> void:
 	_thirst = minf(_thirst + delta / 600.0, 1.0)
 	lifetime -= delta
 	left -= delta
+	voice_rest -= delta
 	var l := leader()
 	if l != null:
 		anchor = l.global_position if activity != &"graze" and activity != &"rest" else anchor.lerp(l.global_position, 0.1)

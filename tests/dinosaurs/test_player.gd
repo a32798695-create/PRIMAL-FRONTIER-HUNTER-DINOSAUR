@@ -3,39 +3,12 @@
 ## Run: godot --headless --fixed-fps 30 --path . res://tests/dinosaurs/test_player.tscn [-- --species=velociraptor]
 extends Node3D
 
+const Victim := preload("res://tests/dinosaurs/victim.gd")
+
 var failures := 0
 var beast: PlayerDinosaur
 var heard: Dictionary = {}
 var _world: WorldBase
-
-
-class Victim:
-	extends CharacterBody3D
-	var health := 400.0
-	var hits := 0
-	var effects: Array[StringName] = []
-
-	func _init() -> void:
-		add_to_group(&"npcs")
-
-	func apply_damage(info: DamageInfo) -> void:
-		health -= info.amount
-		hits += 1
-
-	func apply_status(id: StringName, _seconds: float, _strength: float, _source: Node) -> void:
-		effects.append(id)
-
-	func is_alive() -> bool:
-		return health > 0.0
-
-	func get_faction() -> StringName:
-		return &"human"
-
-	func get_visibility_factor() -> float:
-		return 1.0
-
-	func get_body_radius() -> float:
-		return 0.35
 
 
 func _ready() -> void:

@@ -328,6 +328,11 @@ func busy() -> bool:
 	return _action != &"" or _posture_busy > 0.0
 
 
+## True when a requested attack would begin at once.
+func can_strike() -> bool:
+	return not busy() and _cooldown <= 0.0 and not LYING.has(_posture) and not status.has(&"stun")
+
+
 func current_action() -> StringName:
 	return _action
 
@@ -610,7 +615,8 @@ func _move(delta: float) -> void:
 	var limit := data.turn_rate_deg * agility * (1.0 - 0.42 * clampf(move_speed / data.run_speed, 0.0, 1.0)) * minf(condition() + 0.25, 1.1)
 	if move_speed < data.walk_speed * 0.5:
 		limit = minf(limit, 120.0 * agility)
-	var goal_turn := clampf(-err * 3.2, -limit, limit)
+	# Light bodies answer quickly, heavy ones swing round slowly.
+	var goal_turn := clampf(-err * clampf(6.2 - 0.9 * log(data.mass_kg / 30.0) / log(10.0) * 1.4, 2.8, 5.2), -limit, limit)
 	turn_speed = move_toward(turn_speed, goal_turn, limit * 4.0 * delta)
 	rotation.y = wrapf(rotation.y - deg_to_rad(turn_speed) * delta, -PI, PI)
 	if absf(err) > 80.0 and move_speed < data.walk_speed * 0.6:
