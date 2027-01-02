@@ -44,7 +44,9 @@ func strip(person: String, animation: String, count: int = 6, yaw: float = 90.0,
 		copies.append(p)
 		p.position = Vector3((i - (count - 1) * 0.5) * GAP, 0, 0)
 		p.rotation_degrees.y = yaw
-		if weapon != "":
+		if weapon.begins_with("tool:"):
+			HandProp.attach(p.get_node("Rig/Skeleton3D") as Skeleton3D).show_for(StringName(weapon.trim_prefix("tool:")))
+		elif weapon != "":
 			HandGun.give(p, load("res://scenes/weapons/%s.tscn" % weapon) as PackedScene)
 		var player := p.get_node("AnimationPlayer") as AnimationPlayer
 		player.play(animation)

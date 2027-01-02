@@ -18,6 +18,8 @@ func _init() -> void:
 			var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://.scratch/" + f))
 			if names.is_empty() or String(meta["name"]) in names:
 				_person(meta)
+	if names.is_empty() or "camp_tools" in names:
+		_material("camp_tools")
 	quit()
 
 
@@ -60,15 +62,8 @@ func _library() -> void:
 
 func _person(meta: Dictionary) -> void:
 	var id: String = meta["name"]
-	var mat := ORMMaterial3D.new()
-	var tex := "res://assets/textures/humans/%s_%%s.webp" % id
-	mat.albedo_texture = load(tex % "albedo")
-	mat.normal_enabled = true
-	mat.normal_texture = load(tex % "normal")
-	mat.orm_texture = load(tex % "orm")
-	mat.ao_light_affect = 0.35
+	_material(id)
 	var mat_path := "res://assets/materials/humans/%s.tres" % id
-	ResourceSaver.save(mat, mat_path)
 	var root := (load("res://assets/models/humans/%s.glb" % id) as PackedScene).instantiate() as Node3D
 	root.name = id.to_pascal_case()
 	var skeleton := root.get_node(SKELETON) as Skeleton3D
@@ -87,3 +82,14 @@ func _person(meta: Dictionary) -> void:
 	ResourceSaver.save(packed, "res://assets/models/humans/%s.tscn" % id)
 	print(id, ": bones ", skeleton.get_bone_count(), ", motion scale ", skeleton.motion_scale)
 	root.free()
+
+
+func _material(id: String) -> void:
+	var mat := ORMMaterial3D.new()
+	var tex := "res://assets/textures/humans/%s_%%s.webp" % id
+	mat.albedo_texture = load(tex % "albedo")
+	mat.normal_enabled = true
+	mat.normal_texture = load(tex % "normal")
+	mat.orm_texture = load(tex % "orm")
+	mat.ao_light_affect = 0.35
+	ResourceSaver.save(mat, "res://assets/materials/humans/%s.tres" % id)
