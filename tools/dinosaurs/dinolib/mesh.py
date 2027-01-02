@@ -33,6 +33,7 @@ def reduce(v, f, program, reg, triangles, detail):
         on_plane = np.abs(v[:, 2]) < 1e-9
         v = v - step
         v[on_plane, 2] = 0.0
+    assert (face_normals(v, f) * g[f[:, 0]]).sum(1).mean() > 0.5, "triangles look inwards"
     v2, f2 = simplify(v, f, triangles, detail(v))
     return largest_parts(v2, f2)
 

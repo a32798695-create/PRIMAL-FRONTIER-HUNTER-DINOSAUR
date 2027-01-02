@@ -47,4 +47,4 @@ def build(program, reg, bounds, knots, coarse=1.0):
 def extract(grid: Grid):
     """Triangles of the zero level; vertices on the symmetry plane have side exactly 0. Outward orientation."""
     v, f, _, _ = marching_cubes(grid.vol, 0.0, allow_degenerate=False)
-    return grid.world(v), f[:, ::-1].astype(np.int32)
+    return grid.world(v), f.astype(np.int32)

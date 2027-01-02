@@ -243,7 +243,8 @@ def weights(sc, program, rig, spec, v, f):
         al, _, _ = ch.coords(v)
         l0 = ch.at[1] - ch.at[0]
         g = g * smoothstep(top[0] * l0, top[1] * l0, al)
-        g = g * smoothstep(0.0, abs(points[1][2]) * 0.55, v[:, 2])
+        # Both legs meet at the middle line, so their influence ends there; free toes near the line are not concerned.
+        g = g * np.maximum(smoothstep(0.0, abs(points[1][2]) * 0.55, v[:, 2]), smoothstep(d, 3 * d, dist["trunk"]))
         g = np.where(dist[reg] > 3.0 * d, 0.0, g)
         gaps = np.diff(ch.at)
         wid = np.array([wide * min(gaps[max(j - 1, 0)], gaps[min(j, len(gaps) - 1)]) for j in range(len(bones))])

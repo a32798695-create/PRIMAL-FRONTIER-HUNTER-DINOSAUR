@@ -181,7 +181,7 @@ def eyeball(sc, density=5.0, sides=12, pupil="round", slit=0.0):
     fn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
     f = np.where(((fn * n[f[:, 0]]).sum(1) < 0)[:, None], f[:, ::-1], f)
     add(sc, "eye", (v, f, n, np.array(uv, float), np.array(st, float)), "head", c, "eye", density, pupil=pupil, slit=slit)
-    sc.joint("eyelid", c, None)
+    sc.joints["eyelid"] = (c, None)        # already in animal space
     sc.marks["lid_axis"] = s
 
 

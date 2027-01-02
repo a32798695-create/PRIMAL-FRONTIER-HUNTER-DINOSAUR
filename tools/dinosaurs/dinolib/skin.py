@@ -1,9 +1,10 @@
 """What the painters of all species work with: a context with body coordinates per point, and the common region maps."""
 import numpy as np
 
+from . import sdf
 from .curves import normalize, smoothstep
 from .noise import fbm, perlin, ridged
-from .rig import Chain, axial_chain
+from .rig import Chain, axial_chain, nearest_on
 
 GROUPS = {
     "head": ("head", "eyelid"), "jaw": ("jaw",), "neck": ("neck_", "throat"), "trunk": ("spine_", "pelvis", "breath"), "tail": ("tail_",),
@@ -54,8 +55,12 @@ class Ctx:
         # 0 on the spine, 1 on the belly; on the limbs 0 outside and 1 inside.
         a = np.abs(self.ang) / np.pi
         under = smoothstep(.15, -.75, n[:, 1])
-        self.belly = ax * np.clip(.72 * a + .28 * under, 0, 1) + self.leg * np.clip(.42 - .42 * n[:, 2] + .1 * under, 0, 1) \
-            + self.arm * np.clip(.42 - .42 * n[:, 2] + .1 * under, 0, 1)
+        inner = np.clip(.42 - .42 * n[:, 2] + .1 * under, 0, 1)
+        # Hip and shoulder still belong to the flank; only further down do the limbs get their own light inside.
+        low_leg = self.leg * np.clip(g["shin"] + g["meta"] + g["foot"] + .25 * g["thigh"], 0, 1)
+        low_arm = self.arm * np.clip(g["forearm"] + g["hand"] + .3 * g["upperarm"], 0, 1)
+        flank = np.clip(1 - low_leg - low_arm, 0, 1)
+        self.belly = flank * np.clip(.72 * a + .28 * under, 0, 1) + (low_leg + low_arm) * inner
         fr = self.sc.marks.get("head_frame")
         self.hp = fr.inverse_points(p) if fr is not None else p
         self.head = np.clip(g["head"] + g["jaw"], 0, 1)
@@ -137,3 +142,38 @@ def wrinkles(c, amp, fine=26.0, seed=11):
     k = 1.0 / c.size
     r = c.ring_noise(fine * k * 1.0, fine * k * .22, 2, seed) * .6 + c.ring_noise(fine * k * 2.3, fine * k * .55, 2, seed + 7) * .4
     return -amp * joint * np.clip(r, 0, 1) ** 2
+
+
+def lip_distance(c):
+    """Distance to the rim of the mouth cavity in metres (large everywhere else)."""
+    return np.abs(sdf.eval_points(c.sc.program, c.p, c.sc.regs["mouth"])) if "mouth" in c.sc.regs else np.full(len(c.p), 9.0)
+
+
+def finish(c, col, dust=(.47, .39, .29), dust_amount=.5, vary=.16, hue=.035):
+    """What every hide shares: each scale has its own tone, ridges are worn lighter, hollows darker, feet and belly dusty."""
+    r = c.rnd
+    k = 1 + vary * (r[:, 1] - .5) * 2 * (.35 + .65 * c.edge) + .05 * c.noise(90 / c.size * 3, 2, 51)
+    k *= 1 + .9 * np.clip(c.convex, -.18, .16)
+    col = col * k[:, None]
+    col = col * (1 + hue * (r[:, 2:3] - .5) * 2 * np.array([1.0, .1, -1.0], np.float32))
+    n = c.noise(7 / c.size * 3, 4, 52)
+    low = smoothstep(.34, .0, c.p[:, 1] / c.size + .10 * n) * np.clip(c.leg + c.arm + .4, 0, 1)
+    amount = np.clip(dust_amount * low * (.75 + .5 * n) + .10 * dust_amount * smoothstep(.1, .7, n), 0, .9)
+    amount = amount * (1.0 - .35 * c.edge)
+    return np.clip(mix(col, np.broadcast_to(np.array(dust, np.float32), col.shape), amount), 0, 1)
+
+
+def scars(c, lines, width):
+    """Mask of healed cuts: 3D polylines close to the surface. Only the alpha variant shows them."""
+    out = np.zeros(len(c.p), np.float32)
+    wob = c.p + .9 * width * np.stack([c.noise(22 / c.size * 3, 2, 61 + k) for k in range(3)], 1)
+    for l in lines:
+        l = np.asarray(l, float)
+        s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(l, axis=0), axis=1))])
+        a, d = nearest_on(wob, l, s)
+        t = np.clip(a / s[-1], 0, 1)
+        on = (a > 0) & (a < s[-1])
+        w = width * np.sqrt(np.clip(np.sin(np.pi * np.clip(t, .02, .98)), 0, 1)) * 1.1
+        side = np.abs(d)
+        out = np.maximum(out, on * smoothstep(w * 2.4, w * .9, side * 1.0))
+    return out
