@@ -1,0 +1,68 @@
+// Literals that look like text but are never shown: names of nodes, log messages, names of graphics chips, button names of gamepads.
+Acoustics
+Voices
+Ambience
+Mixer
+Model
+Skeleton3D
+Poser
+Shape
+Air
+Insects
+Flyers
+Sapling
+PRIMAL-FRONTIER-SAVE
+save profile
+cannot open %s (%s)
+the file could not be written completely (%s)
+cannot replace %s (%s)
+adreno (tm) {300-619}
+adreno (tm) {620-649}
+adreno (tm) {650-699}
+adreno (tm) {700-719}
+adreno (tm) {720-739}
+adreno (tm) {740-799}
+adreno (tm) {800-819}
+adreno (tm) {820-999}
+xclipse {500-599}
+xclipse {900-939}
+xclipse {940-999}
+powervr rogue
+powervr b
+powervr d
+apple a{7-12}
+apple a{13-13}
+radeon rx
+radeon pro
+uhd graphics
+hd graphics
+English
+LB
+RB
+LS
+RS
+START
+BACK
+D-PAD
+FXAA
+MSAA 2x
+MSAA 4x
+night
+day
+morning
+evening
+Ring
+Front
+Hitbox
+Solids
+Rock
+plant_small plant_small
+plant_close plant_middle
+Environment
+far trees
+Sky
+Terrain
+Ground
+Places
+Caves
+Grass

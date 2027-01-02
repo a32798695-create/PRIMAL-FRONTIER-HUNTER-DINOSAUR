@@ -71,7 +71,7 @@ func show_figure(path: String, on_ready: Callable) -> void:
 		return
 	_path = path
 	_ready_call = on_ready
-	_loading = ResourceLoader.load_threaded_request(path) == OK
+	_loading = UiLoader.request(path)
 
 
 func turn(radians: float, velocity: float) -> void:

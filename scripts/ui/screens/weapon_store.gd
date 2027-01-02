@@ -118,10 +118,10 @@ func _build_exhibit() -> Control:
 	stack.add_child(Ui.full_rect(preview))
 	_burst = UiBurst.new()
 	stack.add_child(Ui.full_rect(_burst))
-	var tools := Ui.vbox(12)
-	tools.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	var tools := Ui.hbox(12)
+	tools.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	tools.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	tools.grow_vertical = Control.GROW_DIRECTION_BOTH
+	tools.offset_top = 112.0
 	_in_hands = UiIconButton.make(&"hunter", 84.0, _toggle_hands)
 	_in_hands.tooltip_text = "Show in the hands of the hunter"
 	tools.add_child(_in_hands)
@@ -138,6 +138,13 @@ func _build_exhibit() -> Control:
 	top.add_child(_class_label)
 	top.add_child(_name)
 	stack.add_child(top)
+	# The words stay readable when something bright stands behind them.
+	var shade := TextureRect.new()
+	shade.texture = MainMenu.gradient(PackedColorArray([Color(Ui.INK, 0.0), Color(Ui.INK, 0.82), Color(Ui.INK, 0.90)]), PackedFloat32Array([0.0, 0.45, 1.0]), Vector2(0, 1))
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	shade.offset_top = -330.0
+	stack.add_child(shade)
 	var low := Ui.vbox(18)
 	low.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	low.grow_vertical = Control.GROW_DIRECTION_BEGIN

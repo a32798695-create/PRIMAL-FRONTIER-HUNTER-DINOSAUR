@@ -48,15 +48,15 @@ func _ready() -> void:
 ## Dark wash under the text so that any background stays readable.
 func _build_scrims() -> void:
 	var side := TextureRect.new()
-	side.texture = _gradient(PackedColorArray([Color(Ui.INK, 0.86), Color(Ui.INK, 0.62), Color(Ui.INK, 0.0)]), PackedFloat32Array([0.0, 0.5, 1.0]), Vector2(1, 0))
+	side.texture = gradient(PackedColorArray([Color(Ui.INK, 0.86), Color(Ui.INK, 0.62), Color(Ui.INK, 0.0)]), PackedFloat32Array([0.0, 0.5, 1.0]), Vector2(1, 0))
 	side.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
 	side.custom_minimum_size.x = 960.0
 	var foot := TextureRect.new()
-	foot.texture = _gradient(PackedColorArray([Color(Ui.INK, 0.0), Color(Ui.INK, 0.72)]), PackedFloat32Array([0.0, 1.0]), Vector2(0, 1))
+	foot.texture = gradient(PackedColorArray([Color(Ui.INK, 0.0), Color(Ui.INK, 0.72)]), PackedFloat32Array([0.0, 1.0]), Vector2(0, 1))
 	foot.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	foot.offset_top = -340.0
 	var top := TextureRect.new()
-	top.texture = _gradient(PackedColorArray([Color(Ui.INK, 0.55), Color(Ui.INK, 0.0)]), PackedFloat32Array([0.0, 1.0]), Vector2(0, 1))
+	top.texture = gradient(PackedColorArray([Color(Ui.INK, 0.55), Color(Ui.INK, 0.0)]), PackedFloat32Array([0.0, 1.0]), Vector2(0, 1))
 	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	top.offset_bottom = 190.0
 	for t: TextureRect in [side, foot, top]:
@@ -66,7 +66,7 @@ func _build_scrims() -> void:
 		add_child(t)
 
 
-func _gradient(colors: PackedColorArray, offsets: PackedFloat32Array, to: Vector2) -> GradientTexture2D:
+static func gradient(colors: PackedColorArray, offsets: PackedFloat32Array, to: Vector2) -> GradientTexture2D:
 	var g := Gradient.new()
 	g.colors = colors
 	g.offsets = offsets

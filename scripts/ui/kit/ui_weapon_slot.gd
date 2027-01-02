@@ -18,7 +18,7 @@ static func make(p_slot: int, p_weapon: StringName) -> UiWeaponSlot:
 
 
 func _get_minimum_size() -> Vector2:
-	return Vector2(168, tile_height)
+	return Vector2(138, tile_height)
 
 
 func _draw() -> void:

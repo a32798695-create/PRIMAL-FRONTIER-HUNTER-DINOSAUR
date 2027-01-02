@@ -20,6 +20,8 @@ func _ready() -> void:
 	_studio.size = Vector2(1120, 840)
 	_studio.clip_contents = false
 	add_child(_studio)
+	# The capture tool keeps the renderer off while a scene loads, but pictures are what this scene is about.
+	RenderingServer.render_loop_enabled = true
 	_studio.rest()
 	await render_all(Array(OS.get_environment("PICTURES").split(" ", false)))
 	ready_to_play.emit()
@@ -40,7 +42,7 @@ func _take_weapon(w: WeaponData) -> void:
 	_studio.set_process(true)
 	_studio.show_weapon(w)
 	await _loaded()
-	var img := await _photo(-PI * 0.5 + 0.16, 0.10, 0.86, Vector3.INF)
+	var img := await _photo(-PI * 0.5 + 0.16, 0.10, 1.02, Vector3.INF, 2.3)
 	_save(img, Vector2i(512, 256), 8, WEAPONS + w.id + ".png")
 
 
@@ -62,20 +64,19 @@ func _take_animal(d: DinosaurData) -> void:
 		head = animal.get_parent_node_3d().to_local(animal.call(&"head_position") as Vector3)
 	# Head, neck and shoulders from the front quarter: the camera aims a little behind the skull.
 	var skull := clampf(tall * 0.34, 0.25, 1.6)
-	var aim := head + Vector3(0, -skull * 0.28, skull * 0.10)
-	var zoom := skull * 3.2 / _studio.frame_height()
-	var img := await _photo(PI + deg_to_rad(52.0), 0.03, zoom, aim)
+	var aim := head + Vector3(0, -skull * 0.22, -skull * 0.12)
+	var zoom := skull * 2.3 / _studio.frame_height()
+	var img := await _photo(PI + deg_to_rad(52.0), 0.03, zoom, aim, 1.5)
 	_save(img, Vector2i(512, 512), 0, ANIMALS + d.id + ".png")
 
 
-## The capture tool keeps the renderer off to save time; it is only needed for the exposure.
-func _photo(yaw: float, tilt: float, zoom: float, aim: Vector3) -> Image:
-	RenderingServer.render_loop_enabled = true
-	if made.is_empty():
-		# The first exposure only builds the materials.
-		await _studio.photograph(yaw, tilt, zoom, aim)
-	var img := await _studio.photograph(yaw, tilt, zoom, aim)
-	RenderingServer.render_loop_enabled = false
+func _photo(yaw: float, tilt: float, zoom: float, aim: Vector3, exposure: float) -> Image:
+	var img: Image
+	for i: int in 12:
+		# Materials are compiled while the first frames are drawn; an empty picture means: not yet.
+		img = await _studio.photograph(yaw, tilt, zoom, aim, exposure)
+		if img.get_used_rect().size.x > 40 and i > 0:
+			break
 	return img
 
 

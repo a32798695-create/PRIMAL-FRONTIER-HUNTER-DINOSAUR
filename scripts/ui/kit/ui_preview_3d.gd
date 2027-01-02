@@ -21,12 +21,14 @@ var stage: Stage = Stage.WEAPON
 var _view: SubViewport
 var _pivot: Node3D
 var _camera: Camera3D
+var _environment: Environment
 var _floor: MeshInstance3D
 var _floor_material: ShaderMaterial
 var _sun: DirectionalLight3D
 var _rim: DirectionalLight3D
 var _model: Node3D
 var _icon: TextureRect
+var _note: Label
 var _pool: Control
 var _path: String = ""
 var _loading: bool = false
@@ -73,6 +75,10 @@ func _ready() -> void:
 	_icon.visible = false
 	# A container would stretch the picture over the viewport, so it lives beside it.
 	add_child(_icon, false, Node.INTERNAL_MODE_BACK)
+	_note = Ui.label("The 3D model is still being made", &"Small", Ui.PARCHMENT_DIM)
+	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_note.visible = false
+	add_child(_note, false, Node.INTERNAL_MODE_BACK)
 	# Pool of light behind the exhibit, so that dark steel stands out from a dark page.
 	_pool = Control.new()
 	_pool.show_behind_parent = true
@@ -94,7 +100,9 @@ func _draw_pool() -> void:
 func _layout_icon() -> void:
 	var s := minf(size.x, size.y) * 0.5
 	_icon.set_deferred(&"size", Vector2(s, s))
-	_icon.set_deferred(&"position", (size - Vector2(s, s)) * 0.5)
+	_icon.set_deferred(&"position", (size - Vector2(s, s)) * 0.5 - Vector2(0, 24))
+	_note.set_deferred(&"size", Vector2(size.x, 40))
+	_note.set_deferred(&"position", Vector2(0, (size.y + s) * 0.5 - 12))
 	_frame()
 
 
@@ -112,6 +120,7 @@ func _build_studio() -> void:
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.tonemap_exposure = 1.15
+	_environment = env
 	var we := WorldEnvironment.new()
 	we.environment = env
 	_view.add_child(we)
@@ -222,10 +231,17 @@ func _show(path: String, silhouette: bool) -> void:
 	_floor.visible = stage == Stage.ANIMAL
 	var exists := path != "" and ResourceLoader.exists(path)
 	_icon.texture = Ui.icon(placeholder_icon)
-	_icon.visible = not exists
+	_say_missing(not exists)
 	_loading = exists
 	if exists:
-		ResourceLoader.load_threaded_request(path)
+		UiLoader.request(path)
+
+
+## A place without a model says so instead of standing empty.
+func _say_missing(missing: bool) -> void:
+	_icon.visible = missing
+	_note.visible = missing
+	_pool.visible = not missing
 
 
 func _remove_model() -> void:
@@ -241,11 +257,11 @@ func _poll() -> void:
 	_loading = false
 	var packed := ResourceLoader.load_threaded_get(_path) as PackedScene
 	if packed == null:
-		_icon.visible = true
+		_say_missing(true)
 		return
 	_model = packed.instantiate() as Node3D
 	if _model == null:
-		_icon.visible = true
+		_say_missing(true)
 		return
 	if _model.has_method(&"set_preview"):
 		_model.call(&"set_preview", true)
@@ -296,6 +312,9 @@ func _frame() -> void:
 	if _model.has_method(&"get_aabb_size"):
 		var s: Vector3 = _model.call(&"get_aabb_size")
 		if s.length() > 0.1:
+			# Animals stand with the hips on the origin; the tail needs more room than the head, so the middle moves to the axis.
+			var middle := (box.get_center().z - _model.position.z) if box.size.z > s.z * 0.5 else 0.0
+			_model.position.z = -middle
 			box = AABB(Vector3(-s.x * 0.5, 0.0, -s.z * 0.5), s)
 	var tan_v := tan(deg_to_rad(_camera.fov * 0.5))
 	var aspect := size.x / size.y
@@ -324,18 +343,22 @@ func _frame() -> void:
 
 
 ## Still picture from a fixed side; used by tools/ui/pictures.gd. Angles in radians, zoom 1 = the whole exhibit.
-func photograph(yaw: float, tilt: float, zoom: float, aim: Vector3 = Vector3.INF) -> Image:
+func photograph(yaw: float, tilt: float, zoom: float, aim: Vector3 = Vector3.INF, exposure: float = 1.15) -> Image:
 	set_process(false)
+	_environment.tonemap_exposure = exposure
 	_pool.hide()
 	_floor.hide()
 	_pivot.transform = Transform3D(Basis(Vector3.UP, yaw), Vector3.ZERO)
 	var target := _target if aim == Vector3.INF else _pivot.transform * aim
 	_camera.position = target + Vector3(0, sin(tilt), cos(tilt)) * _distance * zoom
 	_camera.look_at(target)
-	_view.render_target_update_mode = SubViewport.UPDATE_ONCE
-	for i: int in 2:
+	# The first frames after loading may still lack materials that are being compiled.
+	_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	for i: int in 6:
 		await RenderingServer.frame_post_draw
-	return _view.get_texture().get_image()
+	var img := _view.get_texture().get_image()
+	rest()
+	return img
 
 
 ## Saves the drawing of frames that nobody looks at.
