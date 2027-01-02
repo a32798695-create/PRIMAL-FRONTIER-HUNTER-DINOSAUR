@@ -1,6 +1,6 @@
 // Shared by all passes of PostStack. Everything in view space: metres, camera looks along -Z.
 layout(set = 0, binding = 0, std140) uniform Params {
-	vec4 lens;        // tan of half the opening angle x and y, near, far
+	vec4 lens;        // tan of half the opening angle x and y, then two values that turn depth into metres
 	vec4 size;        // render size in pixels and its inverse
 	vec4 sun;         // direction to the sun or moon in view space, w = 1 when it is up
 	vec4 shaft_color; // light of the shafts, w = divisor of the colour buffer
@@ -9,7 +9,7 @@ layout(set = 0, binding = 0, std140) uniform Params {
 	vec4 occlusion;   // radius, strength, taps, strength of contact shadows
 	vec4 shafts;      // strength, steps, reach, ground height at the camera
 	vec4 misc;        // vignette, seconds, blur scale, world size
-	vec4 beam_u;      // world axes across the sun direction, divided by the size of the beam pattern
+	vec4 beam_u;      // world axes across the sun direction, divided by the size of the beam pattern; w = test view
 	vec4 beam_v;
 } P;
 
@@ -20,7 +20,7 @@ vec3 place(vec2 at, float z) {
 }
 
 float metres(float d) {
-	return P.lens.z * P.lens.w / (P.lens.z + d * (P.lens.w - P.lens.z));
+	return P.lens.z / (d + P.lens.w);
 }
 
 vec2 pack_depth(float z) {

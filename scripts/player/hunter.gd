@@ -18,6 +18,7 @@ const DEATH_FEE := 0.05
 @onready var weapons: WeaponController = $Weapons
 @onready var projectiles: Projectiles = $Projectiles
 @onready var shells: ShellEjector = $Shells
+@onready var binoculars: Binoculars = $Binoculars
 
 var status := HunterStatus.new()
 
@@ -37,6 +38,7 @@ func _ready() -> void:
 	interaction.setup(self, head.camera)
 	view_model.setup(head, motor, vitals)
 	weapons.setup(self, view_model, projectiles)
+	binoculars.setup(self, head, motor, vitals)
 	motor.landed.connect(vitals.fall)
 	motor.jumped.connect(vitals.jump_effort)
 	motor.stance_toggled.connect(_on_stance_toggled)
@@ -50,6 +52,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not can_act():
 		return
 	if event.is_action_pressed(&"jump"):
+		binoculars.set_active(false)
 		status.struggle()
 		motor.request_jump()
 	elif event.is_action_pressed(&"crouch"):
@@ -57,7 +60,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		Audio.play_2d(&"player.crouch", -6.0)
 	elif event.is_action_pressed(&"flashlight"):
 		flashlight.toggle()
-	else:
+	elif event.is_action_pressed(&"binoculars"):
+		binoculars.toggle()
+	elif not binoculars.handle_input(event):
 		weapons.handle_input(event)
 
 
@@ -86,8 +91,10 @@ func _process(delta: float) -> void:
 	head.update(delta)
 	flashlight.update(delta, head.look_delta)
 	_blind.set_amount(status.blindness() if vitals.alive else 0.0)
+	weapons.suspended = binoculars.active or binoculars.raised > 0.4
 	weapons.update(delta, can_act())
-	interaction.update(delta, can_act())
+	binoculars.update(delta, can_act())
+	interaction.update(delta, can_act() and not binoculars.active)
 
 
 func can_act() -> bool:
@@ -98,6 +105,8 @@ func can_act() -> bool:
 
 func apply_damage(info: DamageInfo) -> void:
 	vitals.apply(info)
+	if info.amount > 4.0:
+		binoculars.set_active(false)
 	if info.impulse > 0.0 and vitals.alive:
 		var push := info.direction * info.impulse
 		velocity += Vector3(push.x, clampf(push.y, 0.0, 4.0) + minf(info.impulse * 0.25, 2.5), push.z)

@@ -36,8 +36,8 @@ def pack(gun, size=2048, padding=5):
         atlas.generate(co, po)
         return atlas
 
-    lo, hi, best = 800.0, 12000.0, None
-    for _ in range(9):
+    lo, hi, best = 120.0, 12000.0, None
+    for _ in range(12):
         mid = math.sqrt(lo * hi)
         a = attempt(mid)
         if a.atlas_count == 1:

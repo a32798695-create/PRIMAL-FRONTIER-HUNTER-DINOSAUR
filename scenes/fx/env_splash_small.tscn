@@ -1,0 +1,107 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/fx_burst.gd" id="1_1ywos"]
+[ext_resource type="Material" path="res://assets/materials/weapons/fx_lit.tres" id="2_q52kr"]
+[ext_resource type="Material" path="res://assets/materials/weapons/fx_ring.tres" id="3_yjlop"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_y33ad"]
+material = ExtResource("2_q52kr")
+
+[sub_resource type="Curve" id="Curve_a21y8"]
+_data = [Vector2(0, 0.45), 0.0, 3.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_s6ijj"]
+offsets = PackedFloat32Array(0, 0.1, 1)
+colors = PackedColorArray(1, 1, 1, 0.65, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_hviyx"]
+colors = PackedColorArray(0.8, 0.8, 0.8, 1, 1.1, 1.1, 1.1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_ttece"]
+material = ExtResource("2_q52kr")
+
+[sub_resource type="Curve" id="Curve_vi7s7"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.9), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_jvjwv"]
+offsets = PackedFloat32Array(0, 0.75, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_35e6d"]
+colors = PackedColorArray(0.8, 0.8, 0.8, 1, 1.1, 1.1, 1.1, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_1vl57"]
+material = ExtResource("3_yjlop")
+size = Vector2(1, 1)
+
+[node name="EnvSplashSmall" type="Node3D" unique_id=1783225223]
+script = ExtResource("1_1ywos")
+ring_size = 1.1
+metadata/lifetime = 1.4
+metadata/id = "env_splash_small"
+
+[node name="Sheet" type="CPUParticles3D" parent="." unique_id=965302898]
+cast_shadow = 0
+emitting = false
+amount = 3
+lifetime = 0.42
+one_shot = true
+explosiveness = 0.97
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+mesh = SubResource("QuadMesh_y33ad")
+emission_shape = 1
+emission_sphere_radius = 0.02
+direction = Vector3(0, 1, 0)
+spread = 16.0
+gravity = Vector3(0, -7, 0)
+initial_velocity_min = 0.8
+initial_velocity_max = 1.7
+damping_min = 0.4
+damping_max = 0.65
+scale_amount_min = 0.144
+scale_amount_max = 0.306
+scale_amount_curve = SubResource("Curve_a21y8")
+color = Color(0.9, 0.95, 0.97, 0.34)
+color_ramp = SubResource("Gradient_s6ijj")
+color_initial_ramp = SubResource("Gradient_hviyx")
+anim_offset_min = 0.8128125
+anim_offset_max = 0.8746875
+
+[node name="Drops" type="CPUParticles3D" parent="." unique_id=1793324477]
+cast_shadow = 0
+emitting = false
+amount = 9
+lifetime = 0.7
+one_shot = true
+explosiveness = 0.97
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+mesh = SubResource("QuadMesh_ttece")
+emission_shape = 1
+emission_sphere_radius = 0.02
+direction = Vector3(0, 1, 0)
+spread = 38.0
+initial_velocity_min = 1.0
+initial_velocity_max = 2.8
+angular_velocity_min = -24.0
+angular_velocity_max = 24.0
+damping_min = 0.08
+damping_max = 0.13
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.06
+scale_amount_max = 0.13
+scale_amount_curve = SubResource("Curve_vi7s7")
+color = Color(0.92, 0.97, 1, 0.8)
+color_ramp = SubResource("Gradient_jvjwv")
+color_initial_ramp = SubResource("Gradient_35e6d")
+anim_offset_min = 0.7503125
+anim_offset_max = 0.8121875
+
+[node name="Ring" type="MeshInstance3D" parent="." unique_id=1046563012]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+visible = false
+cast_shadow = 0
+instance_shader_parameters/frame = 59.0
+mesh = SubResource("PlaneMesh_1vl57")
