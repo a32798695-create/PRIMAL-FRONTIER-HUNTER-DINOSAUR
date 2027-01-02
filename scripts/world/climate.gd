@@ -20,6 +20,10 @@ const PROFILE: Dictionary = {
 	&"storm": {"clouds": 1.0, "rain": 1.0, "fog": 0.35, "wind": 1.0, "storm": 1.0},
 }
 
+## Late summer: the sun stands above the horizon between these hours.
+const SUNRISE := 5.5
+const SUNSET := 19.5
+
 ## Hours 0..24.
 var time_of_day: float = 8.5
 var day: int = 1
@@ -117,8 +121,18 @@ func night_factor() -> float:
 
 ## Unit vector from the ground towards the sun (may point below the horizon at night).
 func sun_direction() -> Vector3:
-	var a := (time_of_day - 6.0) / 12.0 * PI
+	var a: float
+	if time_of_day >= SUNRISE and time_of_day <= SUNSET:
+		a = (time_of_day - SUNRISE) / (SUNSET - SUNRISE) * PI
+	else:
+		a = PI + fposmod(time_of_day - SUNSET, 24.0) / (24.0 - SUNSET + SUNRISE) * PI
 	return Vector3(cos(a), sin(a) * 0.92, 0.38).normalized()
+
+
+## Unit vector from the ground towards the moon. It rises at dusk, sets at dawn and crosses the northern sky.
+func moon_direction() -> Vector3:
+	var a := clampf(fposmod(time_of_day - SUNSET + 1.0, 24.0) / (24.0 - SUNSET + SUNRISE + 2.0), 0.0, 1.0) * PI
+	return Vector3(cos(a), sin(a) * 0.85, -0.42).normalized()
 
 
 func save_state() -> Dictionary:
