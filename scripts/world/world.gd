@@ -7,6 +7,8 @@ var data: WorldData
 var sky: SkyDirector
 var terrain: TerrainRenderer
 var ground: TerrainCollision
+var vegetation: Vegetation
+var grass: GrassField
 
 var _focus: Node3D
 var _focus_point := Vector3.ZERO
@@ -29,13 +31,26 @@ func build(focus: Vector3) -> void:
 	terrain = TerrainRenderer.new()
 	terrain.name = "Terrain"
 	add_child(terrain)
-	terrain.setup(data, ImageTexture.create_from_image(data.height_image()), ImageTexture.create_from_image(data.water_image()))
+	var heights := ImageTexture.create_from_image(data.height_image())
+	terrain.setup(data, heights, ImageTexture.create_from_image(data.water_image()))
 	ground = TerrainCollision.new()
 	ground.name = "Ground"
 	add_child(ground)
 	ground.setup(data)
 	ground.build_near(focus, 200.0)
 	terrain.update(focus)
+	await _step(0.4, "Growing the forest")
+	vegetation = Vegetation.new()
+	vegetation.name = "Vegetation"
+	add_child(vegetation)
+	vegetation.setup(data, load("res://data/world/plant_field.res"))
+	await _step(0.7, "Planting ferns")
+	vegetation.update(focus, focus, true)
+	grass = GrassField.new()
+	grass.name = "Grass"
+	add_child(grass)
+	grass.setup(data, heights)
+	grass.update(focus)
 	Settings.graphics_changed.connect(_on_graphics_changed)
 	await _step(1.0, "")
 	is_world_ready = true
@@ -52,7 +67,10 @@ func _process(_delta: float) -> void:
 	if is_instance_valid(_focus) and _focus.is_inside_tree():
 		_focus_point = _focus.global_position
 	var cam := get_viewport().get_camera_3d()
-	terrain.update(cam.global_position if cam != null else _focus_point)
+	var eye := cam.global_position if cam != null else _focus_point
+	terrain.update(eye)
+	vegetation.update(eye, _focus_point)
+	grass.update(eye)
 	if not _ground_done:
 		_ground_done = not ground.build_next()
 
@@ -85,6 +103,12 @@ func cover(x: float, z: float) -> float:
 	return data.cover(x, z)
 
 
+func obstacles_near(x: float, z: float, radius: float) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	vegetation.trunks_near(x, z, radius, out)
+	return out
+
+
 func pois(kind: StringName = &"") -> Array[Dictionary]:
 	if kind == &"":
 		return _all_pois
@@ -110,3 +134,5 @@ func _step(ratio: float, label: String) -> void:
 func _on_graphics_changed() -> void:
 	sky.apply_graphics()
 	terrain.apply_graphics()
+	vegetation.apply_graphics()
+	grass.apply_graphics()

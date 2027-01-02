@@ -41,8 +41,8 @@ var _info: Array = []
 
 func setup() -> void:
 	_info = (load(INFO) as JSON).data
-	var albedo: Texture2DArray = load(TEX + "plants_albedo.webp")
-	var shape: Texture2DArray = load(TEX + "plants_shape.webp")
+	var albedo: TextureLayered = load(TEX + "plants_albedo.webp")
+	var shape: TextureLayered = load(TEX + "plants_shape.webp")
 	var shared: Dictionary[StringName, Array] = {}
 	for e: Dictionary in _info:
 		var k := Kind.new()
@@ -56,8 +56,8 @@ func setup() -> void:
 			k.meshes.append(load(MESHES % [k.id, lod]))
 		if not shared.has(k.species):
 			var mats: Array[ShaderMaterial] = []
-			var names: Array[String] = ["plant_small", "plant_small"] if k.role == Role.UNDER else ["plant_close", "plant_middle"]
-			for n: String in names:
+			var names := "plant_small plant_small" if k.role == Role.UNDER else "plant_close plant_middle"
+			for n: String in names.split(" "):
 				var m := ShaderMaterial.new()
 				m.shader = load(SHADERS % n)
 				m.set_shader_parameter(&"plants_albedo", albedo)
