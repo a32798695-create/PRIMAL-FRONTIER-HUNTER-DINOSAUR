@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"neighbours"
+mode = &"hunter"
+kind = 0
+type = &"visit"
+title = "Neighbours"
+description = "Another camp burns its fires not far from here. Introduce yourself. Every camp you know is a place to wake up in."
+target = &"camp"
+count = 1
+territory = &""
+required_level = 1
+difficulty = 1
+reward_coins = 40
+reward_xp = 30
+conditions = {}
+story_index = 3

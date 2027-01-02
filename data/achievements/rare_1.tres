@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rare_1"
+order = 18
+title = "One in Twenty-Five"
+description = "Claim an alpha or an albino."
+stat = &"rare_trophies"
+goal = 1
+reward_coins = 80
+reward_xp = 100
+icon = &"star"

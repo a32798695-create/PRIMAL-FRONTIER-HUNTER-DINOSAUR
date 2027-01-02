@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dino_drive_them_out"
+mode = &"dinosaur"
+kind = 0
+type = &"repel_hunters"
+title = "Drive Them Out"
+description = "Their camps creep forward every night. Tonight they go back."
+target = &""
+count = 6
+territory = &""
+required_level = 1
+difficulty = 4
+reward_coins = 170
+reward_xp = 135
+conditions = {}
+story_index = 10

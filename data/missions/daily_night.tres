@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"daily_night"
+mode = &"hunter"
+kind = 2
+type = &"hunt"
+title = "Night Walk"
+description = "Claim a trophy between dusk and dawn."
+target = &""
+count = 1
+territory = &""
+required_level = 2
+difficulty = 2
+reward_coins = 55
+reward_xp = 45
+conditions = {
+"period": "night"
+}
+story_index = -1

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"do_not_disturb"
+mode = &"hunter"
+kind = 0
+type = &"inspect_nest"
+title = "Do Not Disturb"
+description = "The research station needs to know whether the nests are in use. Look, count, leave. The parents are never far."
+target = &""
+count = 1
+territory = &""
+required_level = 3
+difficulty = 2
+reward_coins = 60
+reward_xp = 50
+conditions = {}
+story_index = 6

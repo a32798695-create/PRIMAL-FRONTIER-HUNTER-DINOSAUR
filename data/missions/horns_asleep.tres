@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"horns_asleep"
+mode = &"hunter"
+kind = 1
+type = &"tranquilize"
+title = "Horns Asleep"
+description = "The station wants a cast of a living frill. It has to be lying down for that."
+target = &"triceratops"
+count = 1
+territory = &""
+required_level = 10
+difficulty = 3
+reward_coins = 225
+reward_xp = 180
+conditions = {}
+story_index = -1

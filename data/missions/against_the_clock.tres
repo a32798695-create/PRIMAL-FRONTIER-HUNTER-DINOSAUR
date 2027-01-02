@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"against_the_clock"
+mode = &"hunter"
+kind = 1
+type = &"hunt"
+title = "Against the Clock"
+description = "The caravan leaves in twenty-five minutes, and two big animals stand on its road."
+target = &"dangerous"
+count = 2
+territory = &""
+required_level = 14
+difficulty = 4
+reward_coins = 450
+reward_xp = 360
+time_limit_s = 1500.0
+conditions = {}
+story_index = -1

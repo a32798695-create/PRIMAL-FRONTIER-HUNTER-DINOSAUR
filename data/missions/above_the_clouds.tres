@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"above_the_clouds"
+mode = &"hunter"
+kind = 0
+type = &"visit"
+title = "Above the Clouds"
+description = "From the cliffs you can see every place you have hunted in, and a lake that is on no map."
+target = &"viewpoint"
+count = 1
+territory = &"rocky_cliffs"
+required_level = 13
+difficulty = 3
+reward_coins = 100
+reward_xp = 80
+conditions = {}
+story_index = 15

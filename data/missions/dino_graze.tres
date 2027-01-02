@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dino_graze"
+mode = &"dinosaur"
+kind = 1
+type = &"eat"
+title = "Green Season"
+description = "Eat four times while the leaves are young."
+target = &""
+count = 4
+territory = &""
+required_level = 1
+difficulty = 1
+reward_coins = 40
+reward_xp = 30
+conditions = {
+"diet": "herbivore"
+}
+story_index = -1

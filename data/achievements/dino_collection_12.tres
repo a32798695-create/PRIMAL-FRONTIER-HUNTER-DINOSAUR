@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dino_collection_12"
+order = 61
+title = "Ark"
+description = "Own every dinosaur."
+stat = &"dinosaurs_bought"
+goal = 11
+reward_coins = 1500
+reward_xp = 1600
+icon = &"collection"

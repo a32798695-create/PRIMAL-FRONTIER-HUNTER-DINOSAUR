@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dino_night_raid"
+mode = &"dinosaur"
+kind = 1
+type = &"repel_hunters"
+title = "Night Raid"
+description = "Lanterns make them blind. Come out of the dark."
+target = &""
+count = 3
+territory = &""
+required_level = 1
+difficulty = 3
+reward_coins = 85
+reward_xp = 70
+conditions = {
+"period": "night"
+}
+story_index = -1

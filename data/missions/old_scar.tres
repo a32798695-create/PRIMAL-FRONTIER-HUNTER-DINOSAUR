@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"old_scar"
+mode = &"hunter"
+kind = 0
+type = &"hunt"
+title = "Old Scar"
+description = "There is one they never name at the fire: an alpha that has outlived every hunter sent after it. Finish the story."
+target = &"tyrannosaurus_rex"
+count = 1
+territory = &""
+required_level = 24
+difficulty = 5
+reward_coins = 1150
+reward_xp = 920
+conditions = {
+"variant": "alpha"
+}
+story_index = 19

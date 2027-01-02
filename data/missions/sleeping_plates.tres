@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"sleeping_plates"
+mode = &"hunter"
+kind = 1
+type = &"tranquilize"
+title = "Counting Plates"
+description = "No two Stegosaurus carry the same plates. Put one to sleep so that they can be drawn."
+target = &"stegosaurus"
+count = 1
+territory = &""
+required_level = 7
+difficulty = 3
+reward_coins = 130
+reward_xp = 105
+conditions = {}
+story_index = -1

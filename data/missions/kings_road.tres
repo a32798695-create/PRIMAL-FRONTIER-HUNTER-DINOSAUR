@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"kings_road"
+mode = &"hunter"
+kind = 1
+type = &"hunt"
+title = "The King's Road"
+description = "A Tyrannosaurus has claimed the pass. All traffic has been remarkably polite since."
+target = &"tyrannosaurus_rex"
+count = 1
+territory = &""
+required_level = 18
+difficulty = 5
+reward_coins = 460
+reward_xp = 370
+conditions = {}
+story_index = -1

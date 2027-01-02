@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"falls_patrol"
+mode = &"hunter"
+kind = 1
+type = &"hunt"
+title = "Under the Spray"
+description = "The herds are eating the young trees below the waterfall. Two animals less would help the slope."
+target = &"herbivore"
+count = 2
+territory = &"waterfall"
+required_level = 6
+difficulty = 2
+reward_coins = 165
+reward_xp = 130
+conditions = {}
+story_index = -1

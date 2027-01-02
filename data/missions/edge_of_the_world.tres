@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"edge_of_the_world"
+mode = &"hunter"
+kind = 3
+type = &"expedition"
+title = "Edge of the World"
+description = "Where the land breaks off, two hunters share one territory. You are the third."
+target = &""
+count = 1
+territory = &""
+required_level = 15
+difficulty = 4
+reward_coins = 540
+reward_xp = 430
+conditions = {
+"stages": [{
+"type": "visit",
+"text": "Reach the rocky cliffs",
+"target": "rocky_cliffs",
+"count": 1,
+"territory": ""
+}, {
+"type": "hunt",
+"text": "Hunt a Carnotaurus",
+"target": "carnotaurus",
+"count": 1,
+"territory": ""
+}, {
+"type": "track",
+"text": "Find the tracks of the king",
+"target": "tyrannosaurus_rex",
+"count": 3,
+"territory": ""
+}, {
+"type": "visit",
+"text": "Look over the edge",
+"target": "viewpoint",
+"count": 1,
+"territory": "rocky_cliffs"
+}]
+}
+story_index = -1

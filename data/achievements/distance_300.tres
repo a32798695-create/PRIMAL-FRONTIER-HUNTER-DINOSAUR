@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"distance_300"
+order = 13
+title = "Different Postcode"
+description = "Claim a trophy from 300 metres."
+stat = &"longest_shot"
+goal = 300
+reward_coins = 300
+reward_xp = 350
+icon = &"aim"

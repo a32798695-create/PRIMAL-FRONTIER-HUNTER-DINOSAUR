@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dino_giants"
+mode = &"dinosaur"
+kind = 1
+type = &"prey"
+title = "War of Giants"
+description = "The ground shakes when you meet. It should shake for somebody else."
+target = &"apex"
+count = 1
+territory = &""
+required_level = 1
+difficulty = 5
+reward_coins = 320
+reward_xp = 255
+conditions = {
+"min_tier": 3
+}
+story_index = -1
