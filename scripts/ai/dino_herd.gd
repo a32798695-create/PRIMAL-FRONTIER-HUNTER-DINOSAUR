@@ -10,7 +10,7 @@ var home_radius: float = 90.0
 ## Where the herd is now and where it is going.
 var anchor: Vector3 = Vector3.ZERO
 var goal: Vector3 = Vector3.ZERO
-## graze, roam, drink, rest, hunt, feed
+## graze, roam, drink, rest, hunt, march
 var activity: StringName = &"graze"
 var left: float = 0.0
 ## {variant, size, health, sedated}
@@ -79,7 +79,7 @@ func tick(delta: float) -> void:
 	left -= delta
 	var l := leader()
 	if l != null:
-		anchor = l.global_position if activity == &"roam" or activity == &"drink" or activity == &"hunt" else anchor.lerp(l.global_position, 0.1)
+		anchor = l.global_position if activity != &"graze" and activity != &"rest" else anchor.lerp(l.global_position, 0.1)
 	elif activity != &"rest":
 		_drift(delta)
 	if is_instance_valid(ally_of):
@@ -133,6 +133,11 @@ func _set_activity(what: StringName, seconds: float, where: Vector3) -> void:
 	activity = what
 	left = seconds
 	goal = where if where.is_finite() else home
+
+
+## Sends the group to a place at a trot; it lives there afterwards.
+func march(to: Vector3) -> void:
+	_set_activity(&"march", 30.0 + anchor.distance_to(to) / maxf(data.walk_speed, 0.5), to)
 
 
 func _spot(radius: float) -> Vector3:

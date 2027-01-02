@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="DinoRig" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/dinosaurs/dino_rig.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/dinosaurs/velociraptor.glb" id="2"]
+[ext_resource type="Material" path="res://assets/materials/dinosaurs/velociraptor.tres" id="3"]
+[ext_resource type="Material" path="res://assets/materials/dinosaurs/velociraptor_1.tres" id="4"]
+
+[resource]
+script = ExtResource("1")
+model = ExtResource("2")
+materials = Array[Material]([ExtResource("3"), ExtResource("4")])
+id = &"velociraptor"
+hip_height = 0.965
+quadruped = false
+length = 3.2161
+height = 1.4946
+width = 0.4562
+front = 1.2251
+back = 1.991
+clips = {&"walk": {&"length": 0.9667, &"loop": true, &"speed": 1.9241, &"stride": 1.86, &"turn": 0.0, &"steps": {&"HR": 0.0, &"HL": 0.4833}}, &"run": {&"length": 0.3, &"loop": true, &"speed": 12.5, &"stride": 3.75, &"turn": 0.0, &"steps": {&"HR": 0.0, &"HL": 0.15}}, &"turn_right": {&"length": 0.9333, &"loop": true, &"speed": 0.0, &"stride": 0.0001, &"turn": 80.3571, &"steps": {&"HR": 0.0, &"HL": 0.4667}}, &"turn_left": {&"length": 0.9333, &"loop": true, &"speed": 0.0, &"stride": 0.0001, &"turn": -80.3571, &"steps": {&"HR": 0.0, &"HL": 0.4667}}, &"idle": {&"length": 3.3667, &"loop": true}, &"idle_look": {&"length": 3.7, &"loop": false}, &"eat": {&"length": 2.4, &"loop": true}, &"drink": {&"length": 3.3667, &"loop": true}, &"rest_down": {&"length": 1.7, &"loop": false}, &"rest": {&"length": 4.0, &"loop": true}, &"rest_up": {&"length": 1.7, &"loop": false}, &"sleep": {&"length": 4.8, &"loop": true}, &"alert": {&"length": 2.4, &"loop": true}, &"roar": {&"length": 1.6, &"loop": false, &"hit": 0.5255}, &"attack": {&"length": 0.7667, &"loop": false, &"hit": 0.3048}, &"hurt": {&"length": 0.6667, &"loop": false}, &"death": {&"length": 1.7667, &"loop": false, &"fall": 1.1069}, &"ability_1": {&"length": 1.0, &"loop": false, &"hit": 0.2887}, &"ability_2": {&"length": 1.5333, &"loop": false, &"hit": 0.3048}, &"attack_2": {&"length": 0.8333, &"loop": false, &"hit": 0.369}}
+zones = [{&"zone": &"head", &"bone": &"head", &"centre": Vector3(0.0, 0.1578, -0.0299), &"box": Vector3(0.1154, 0.3794, 0.2061)}, {&"zone": &"body", &"bone": &"neck_03", &"centre": Vector3(0.0, -0.0095, 0.0314), &"radius": 0.1065, &"height": 0.6078}, {&"zone": &"body", &"bone": &"spine_02", &"centre": Vector3(0.0, 0.1222, -0.0447), &"radius": 0.1603, &"height": 0.4418}, {&"zone": &"body", &"bone": &"pelvis", &"centre": Vector3(0.0, -0.0993, -0.0293), &"radius": 0.1512, &"height": 0.3722}, {&"zone": &"limb", &"bone": &"tail_03", &"centre": Vector3(0.0, 0.1734, 0.0288), &"radius": 0.0775, &"height": 0.7697}, {&"zone": &"limb", &"bone": &"tail_06", &"centre": Vector3(0.0, 0.1267, 0.0119), &"radius": 0.0312, &"height": 0.8833}, {&"zone": &"limb", &"bone": &"thigh.R", &"centre": Vector3(0.0159, 0.2034, 0.0127), &"radius": 0.1062, &"height": 0.3565}, {&"zone": &"limb", &"bone": &"thigh.L", &"centre": Vector3(-0.0159, 0.2034, 0.0127), &"radius": 0.1062, &"height": 0.3565}, {&"zone": &"limb", &"bone": &"shin.R", &"centre": Vector3(0.0052, 0.2314, -0.0161), &"radius": 0.0604, &"height": 0.4863}, {&"zone": &"limb", &"bone": &"shin.L", &"centre": Vector3(-0.0052, 0.2314, -0.0161), &"radius": 0.0604, &"height": 0.4863}, {&"zone": &"limb", &"bone": &"metatarsal.R", &"centre": Vector3(0.0088, 0.1867, 0.0031), &"radius": 0.0704, &"height": 0.3683}, {&"zone": &"limb", &"bone": &"metatarsal.L", &"centre": Vector3(-0.0088, 0.1867, 0.0031), &"radius": 0.0704, &"height": 0.3683}, {&"zone": &"heart", &"bone": &"spine_02", &"centre": Vector3(0.0, 0.1603, -0.0805), &"box": Vector3(0.3656, 0.2016, 0.184)}]
+mouth = Vector3(0.0, 0.3545, -0.067)
+eye = Vector3(0.038, 0.0947, 0.0323)
+foot_bones = {&"HR": &"foot.R", &"HL": &"foot.L"}
+stance = {&"HR": Vector3(0.114, 0.062, -0.068), &"HL": Vector3(-0.114, 0.062, -0.068)}
+attack_kind = &"bite"
+attack_radius = 0.3281
+tail_bone = &"tail_06"
+swim_depth = 0.7141
+look_limits = {&"yaw": 62.0, &"up": 34.0, &"down": 30.0}

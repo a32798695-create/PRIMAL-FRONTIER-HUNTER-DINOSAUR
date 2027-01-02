@@ -18,7 +18,7 @@ sys.path.insert(0, HERE)
 
 import numpy as np
 
-from dinolib import bake, export, gltf, grid, model, rig, skin
+from dinolib import bake, export, feathers, gltf, grid, model, rig, skin
 
 
 def geo(sp, name, cache, coarse=1.0):
@@ -86,6 +86,10 @@ def main():
         out = b.run()
         bake.write(out, f"{ROOT}/assets/textures/dinosaurs/{a.species}", a.species, a.size)
         material(sp, a.species, m)
+        if hasattr(sp, "FEATHERS"):
+            feathers.sheet(f"{ROOT}/assets/textures/dinosaurs/{a.species}/{a.species}_feathers.webp", sp.FEATHERS)
+            with open(f"{ROOT}/assets/materials/dinosaurs/{a.species}_1.tres", "w") as f:
+                f.write(feathers.MATERIAL.format(id=a.species))
         print(f"tex: {n} scales, {time.time() - t:.0f} s")
     clips_file = f"{HERE}/out/{a.species}_clips.pkl"
     if "anim" in stages:
@@ -99,6 +103,10 @@ def main():
         done = pickle.load(open(clips_file, "rb")) if os.path.exists(clips_file) else None
         path = f"{ROOT}/assets/models/dinosaurs/{a.species}.glb"
         surfaces = [("skin", model.assemble(m, r))]
+        if hasattr(sp, "feathers"):
+            cards = feathers.Cards(sc, r)
+            sp.feathers(cards)
+            surfaces.append(("feathers", cards.mesh()))
         gltf.write(path, a.species, r, surfaces, done.clips if done else {})
         if done:
             export.write(ROOT, sp, sc, r, m, done.clips)

@@ -40,6 +40,8 @@ signal binoculars_changed(active: bool, zoom: float)
 signal interaction_focus_changed(target: Interactable)
 ## 0..1 while a hold-to-interact is in progress, 0 when it ends.
 signal interaction_progress(ratio: float)
+## Something was used; InteractionRouter answers payload.action.
+signal interaction_done(target: Interactable, by: Node3D)
 
 # --- Dinosaur mode --------------------------------------------------------------------------------
 ## All values 0..1.

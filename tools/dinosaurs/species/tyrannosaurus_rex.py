@@ -287,7 +287,8 @@ def feature_scales(sc):
 def paint(c):
     g = c.g
     n1, n2, n3 = c.noise(1.1, 4, 1), c.noise(4.5, 4, 2), c.noise(16, 3, 6)
-    col = ramp(np.clip(c.belly + .13 * n1 + .05 * n2, 0, 1), [(0, (.170, .122, .090)), (.22, (.235, .165, .115)), (.48, (.385, .280, .185)),
+    under = c.belly * (1 - .55 * c.leg)        # the inside of the legs is only a little paler
+    col = ramp(np.clip(under + .13 * n1 + .05 * n2, 0, 1), [(0, (.170, .122, .090)), (.22, (.235, .165, .115)), (.48, (.385, .280, .185)),
                                                                (.70, (.545, .430, .300)), (1, (.680, .590, .455))])
     # Dark bars that run down from the back, broken up by noise; they fade on the belly, the head and the lower legs.
     s = c.along + .30 * n1 + .10 * n2 + .16 * np.sin(c.ang * 2.1)
