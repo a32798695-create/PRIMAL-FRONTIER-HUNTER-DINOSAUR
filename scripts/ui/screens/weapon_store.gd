@@ -25,6 +25,8 @@ var _slots: Array[UiWeaponSlot] = []
 var _equip_box: VBoxContainer
 var _burst: UiBurst
 var _facts: Dictionary = {}
+var _in_hands: UiIconButton
+var _hands: bool = false
 
 
 func _init() -> void:
@@ -116,6 +118,18 @@ func _build_exhibit() -> Control:
 	stack.add_child(Ui.full_rect(preview))
 	_burst = UiBurst.new()
 	stack.add_child(Ui.full_rect(_burst))
+	var tools := Ui.vbox(12)
+	tools.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	tools.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	tools.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_in_hands = UiIconButton.make(&"hunter", 84.0, _toggle_hands)
+	_in_hands.tooltip_text = "Show in the hands of the hunter"
+	tools.add_child(_in_hands)
+	var listen := UiIconButton.make(&"ear", 84.0, func() -> void: Audio.play_2d(StringName(_current.sound_prefix + ".shot"), -5.0))
+	listen.click_sound = &""
+	listen.tooltip_text = "Listen to a shot"
+	tools.add_child(listen)
+	stack.add_child(tools)
 	var top := Ui.vbox(-4)
 	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	_class_label = Ui.label("", &"CaptionStrong", Ui.AMBER)
@@ -187,8 +201,24 @@ func show_weapon(data: WeaponData) -> void:
 	(_facts[&"noise"] as UiFact).set_value(Ui.distance(data.noise_radius))
 	UiAnim.enter(_name, Vector2(-26, 0), 0.0, 0.25)
 	UiAnim.enter(_text, Vector2(0, 10), 0.04, 0.25)
-	preview.show_weapon(data)
+	_show_model()
 	_refresh()
+
+
+func _toggle_hands() -> void:
+	_hands = not _hands
+	_show_model()
+
+
+## Alone on the turntable, or carried by the hunter. Without a model there is nothing to carry.
+func _show_model() -> void:
+	var real := ResourceLoader.exists(_current.scene_path)
+	_in_hands.visible = real
+	_in_hands.selected = _hands and real
+	if _hands and real:
+		preview.show_hunter(_current)
+	else:
+		preview.show_weapon(_current)
 
 
 func _refresh() -> void:

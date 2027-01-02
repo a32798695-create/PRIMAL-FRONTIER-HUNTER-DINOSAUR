@@ -20,7 +20,9 @@ MOAN = ((0, 0), (0.25, 1), (0.7, 0.7), (1, 0))
 
 
 def outside(rng, x, wet=0.16, seconds=1.6):
-    """A little air between the animal and the microphone. The reverb of the territory comes from the game."""
+    """A little air between the animal and the microphone. The reverb of the territory comes from the game.
+    The range around 1-3 kHz is lifted: a phone plays nothing below 250 Hz, the size has to be heard in the overtones."""
+    x = peak(shelf(x, 650, 4.5), 1700, 2.5, 0.7)
     return in_room(x, forest_room(rng, seconds, 1.2, 18, 0.35), wet, 0.9)
 
 
@@ -488,7 +490,7 @@ for name, animal in SPECIES.items():
     for call, (takes, level, volume, priority) in CALLS.items():
         far = {"idle": 0.35, "roar": 1.6}.get(call, 1.0)
         add(f"dino.{name}.{call}", lambda rng, take, m=getattr(animal, call): m(rng, take), takes=takes, level=level, volume=volume, pitch=0.05, bus="Voices",
-            size=round(reach * far, 1), range=round(reach * far * 11), voices=2 if call == "idle" else 3, priority=priority, quality=3)
+            size=round(reach * far * 0.4, 1), range=round(reach * far * 11), voices=2 if call == "idle" else 3, priority=priority, quality=3)
     w = np.log10(animal.mass / 85.0)
     add(f"dino.{name}.step", lambda rng, take, a=animal: footfall(rng, a.mass, a.claws), takes=3, level=round(-24 + 3.2 * w, 1), volume=round(-8 + 3 * w, 1), pitch=0.07,
         size=round(5 + 9 * w, 1), range=round(45 + 80 * w), voices=5, priority=2 + int(w), quality=2)

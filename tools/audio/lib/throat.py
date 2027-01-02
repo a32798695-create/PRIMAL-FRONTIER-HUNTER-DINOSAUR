@@ -85,8 +85,8 @@ def footfall(rng, mass, claws=0.3):
     x = 1.3 * np.sin(2 * np.pi * np.cumsum(glide) / SR) * decay(n, 0.09 + 0.16 * w) * attack(n, 0.003 + 0.004 * w)
     x += 0.5 * modes(n, [f * 2.3, f * 3.4, f * 5.1], [0.07 + 0.05 * w, 0.05 + 0.03 * w, 0.03 + 0.02 * w], [1, 0.7, 0.5], rng, 0.05)
     x += 0.35 * butter(white(rng, n), [f * 3, f * 16], "band", 1) * decay(n, 0.06 + 0.06 * w)
-    litter = [tick(rng, 0.008, 700, 6000, 0.005 + 0.003 * w) for _ in range(6)]
-    x += (0.8 + 0.5 * w) * scatter(rng, n, curve([(0, 1500 + 500 * w), (0.25, 500 + 250 * w), (1, 20)], n), litter, 2.6) * curve([(0, 0.4), (0.06, 1), (1, 0.1)], n)
+    litter = [tick(rng, 0.008, 620 / (1 + 0.5 * w), 5200 / (1 + 0.9 * w), 0.005 + 0.003 * w) for _ in range(6)]
+    x += (0.55 + 0.25 * w) * scatter(rng, n, curve([(0, 1500 + 500 * w), (0.25, 500 + 250 * w), (1, 20)], n), litter, 2.6) * curve([(0, 0.4), (0.06, 1), (1, 0.1)], n)
     if claws:
         m = samples(0.03)
         x[:m] += claws * modes(m, [1900, 3100, 4600], [0.010, 0.008, 0.006], [1, 0.7, 0.5], rng, 0.08)

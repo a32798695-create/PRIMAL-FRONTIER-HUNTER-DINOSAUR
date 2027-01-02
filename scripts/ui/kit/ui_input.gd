@@ -44,7 +44,9 @@ static func hint(action: StringName) -> String:
 			return PAD_NAMES.get((e as InputEventJoypadButton).button_index, "")
 		if device != Device.PAD and e is InputEventKey:
 			var k := e as InputEventKey
-			var code := k.keycode if k.keycode != KEY_NONE else DisplayServer.keyboard_get_keycode_from_physical(k.physical_keycode)
+			var code := k.keycode
+			if code == KEY_NONE and DisplayServer.get_name() != "headless":
+				code = DisplayServer.keyboard_get_keycode_from_physical(k.physical_keycode)
 			return OS.get_keycode_string(code if code != KEY_NONE else k.physical_keycode).to_upper()
 		if device != Device.PAD and e is InputEventMouseButton:
 			return MOUSE_NAMES.get((e as InputEventMouseButton).button_index, "")

@@ -6,7 +6,7 @@ extends SubViewportContainer
 
 signal content_ready()
 
-enum Stage { WEAPON, ANIMAL }
+enum Stage { WEAPON, ANIMAL, PERSON }
 
 const SILHOUETTE := preload("res://assets/shaders/ui/silhouette.gdshader")
 const TURNTABLE := preload("res://assets/shaders/ui/turntable.gdshader")
@@ -181,6 +181,16 @@ func show_dinosaur(data: DinosaurData, silhouette: bool = false) -> void:
 	_show(data.scene_path, silhouette)
 
 
+## The hunter with this weapon in his hands.
+func show_hunter(data: WeaponData) -> void:
+	stage = Stage.PERSON
+	placeholder_icon = &"hunter"
+	_show(MenuStage.HUNTER, false)
+	with_model(func(m: Node3D) -> void:
+		if m is HunterPreview and (m as HunterPreview).weapon_id != data.id:
+			(m as HunterPreview).set_weapon(data.id))
+
+
 func show_scene(path: String, as_stage: Stage, icon: StringName) -> void:
 	stage = as_stage
 	placeholder_icon = icon
@@ -298,6 +308,11 @@ func _frame() -> void:
 		_distance = maxf(wide * 0.56 / (tan_v * aspect), box.size.y * 0.9 / tan_v) + minf(box.size.x, box.size.z)
 		_yaw = PI * 0.5 if box.size.z > box.size.x else 0.0
 		_yaw += deg_to_rad(-14.0)
+	elif stage == Stage.PERSON:
+		_target = Vector3(0, 1.20, 0)
+		_base_tilt = deg_to_rad(2.0)
+		_distance = 0.82 / tan_v
+		_yaw = PI - deg_to_rad(24.0)
 	else:
 		_target = Vector3(0, box.size.y * 0.47, 0)
 		_base_tilt = deg_to_rad(7.0)
@@ -306,6 +321,35 @@ func _frame() -> void:
 		var reach := wide * 0.95
 		_floor.scale = Vector3(reach, 1.0, reach)
 		_sun.directional_shadow_max_distance = _distance + wide * 2.0
+
+
+## Still picture from a fixed side; used by tools/ui/pictures.gd. Angles in radians, zoom 1 = the whole exhibit.
+func photograph(yaw: float, tilt: float, zoom: float, aim: Vector3 = Vector3.INF) -> Image:
+	set_process(false)
+	_pool.hide()
+	_floor.hide()
+	_pivot.transform = Transform3D(Basis(Vector3.UP, yaw), Vector3.ZERO)
+	var target := _target if aim == Vector3.INF else _pivot.transform * aim
+	_camera.position = target + Vector3(0, sin(tilt), cos(tilt)) * _distance * zoom
+	_camera.look_at(target)
+	_view.render_target_update_mode = SubViewport.UPDATE_ONCE
+	for i: int in 2:
+		await RenderingServer.frame_post_draw
+	return _view.get_texture().get_image()
+
+
+## Saves the drawing of frames that nobody looks at.
+func rest() -> void:
+	_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+
+
+func subject() -> Node3D:
+	return _model
+
+
+## Metres that fit into the height of the picture at zoom 1.
+func frame_height() -> float:
+	return 2.0 * _distance * tan(deg_to_rad(_camera.fov * 0.5))
 
 
 # --- Motion ---------------------------------------------------------------------------------------

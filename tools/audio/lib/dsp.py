@@ -272,7 +272,8 @@ def resample(x, ratio):
 # --- Space ----------------------------------------------------------------------------------------
 
 def forest_room(rng, seconds=1.5, t60=1.1, trunks=26, bright=0.5):
-    """Impulse response of old forest: echoes from single trunks, then a soft tail that loses its treble first."""
+    """Impulse response of old forest: echoes from single trunks, then a soft tail that loses its treble first.
+    Its energy is 1, so the wet share of in_room() is the level of the echo against a steady sound."""
     n = samples(seconds)
     t = np.arange(n) / SR
     out = np.zeros(n)
@@ -286,8 +287,7 @@ def forest_room(rng, seconds=1.5, t60=1.1, trunks=26, bright=0.5):
         k = tick(rng, 0.006, 500, 5000, 0.004)
         if i + k.size < n:
             out[i: i + k.size] += k * rng.uniform(1.0, 5.0) * (0.03 / (0.03 + at))
-    out *= 0.035
-    return fades(out, 0.0001, 0.2)
+    return fades(out / np.sqrt(np.sum(out ** 2)), 0.0001, 0.2)
 
 
 def canyon_room(rng, seconds=2.6):
@@ -299,7 +299,7 @@ def canyon_room(rng, seconds=2.6):
         i = samples(at * rng.uniform(0.95, 1.05))
         m = min(m, n - i)
         out[i:i + m] += g * burst[:m]
-    return out * 0.05 + 0.5 * forest_room(rng, seconds, 1.9, 8, 0.3)
+    return 0.8 * out / np.sqrt(np.sum(out ** 2)) + 0.6 * forest_room(rng, seconds, 1.9, 8, 0.3)
 
 
 def in_room(x, room, wet=0.3, tail=None):

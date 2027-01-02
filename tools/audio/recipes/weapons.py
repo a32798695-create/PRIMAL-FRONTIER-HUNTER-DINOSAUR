@@ -20,25 +20,25 @@ class Gun:
     size: float = 1.0        # weight of the moving parts
     wood: float = 0.6        # wooden stock instead of polymer
     action: str = "bolt"
-    level: float = -9.0
+    level: float = -11.5
 
 
 GUNS = {
     "basic_hunting_rifle": Gun(0.80, 70, 0.9, 0.55, 0.60, 0.32, 1.0, 0.9, "bolt"),
     "classic_rifle": Gun(0.95, 64, 1.1, 0.35, 0.48, 0.34, 1.0, 1.0, "lever"),
-    "heavy_hunting_rifle": Gun(1.50, 48, 1.5, 0.45, 0.45, 0.42, 1.35, 1.0, "bolt", -8.0),
+    "heavy_hunting_rifle": Gun(1.50, 48, 1.5, 0.45, 0.45, 0.42, 1.35, 1.0, "bolt", -10.0),
     "semi_automatic_rifle": Gun(0.75, 72, 0.9, 0.65, 0.66, 0.30, 0.9, 0.4, "semi"),
     "precision_rifle": Gun(0.90, 60, 0.9, 0.90, 0.72, 0.38, 1.0, 0.7, "bolt"),
     "advanced_hunting_rifle": Gun(0.85, 62, 1.0, 0.80, 0.70, 0.34, 0.85, 0.1, "straight"),
-    "powerful_rifle": Gun(2.00, 40, 1.9, 0.35, 0.40, 0.46, 1.5, 1.0, "break", -7.0),
+    "powerful_rifle": Gun(2.00, 40, 1.9, 0.35, 0.40, 0.46, 1.5, 1.0, "break", -9.5),
     "compact_shotgun": Gun(1.60, 54, 1.7, 0.10, 0.42, 0.30, 1.1, 0.5, "pump"),
-    "heavy_shotgun": Gun(2.10, 46, 2.0, 0.10, 0.38, 0.36, 1.3, 0.3, "semi", -8.0),
-    "tactical_rifle": Gun(0.55, 84, 0.7, 0.75, 0.80, 0.24, 0.7, 0.0, "semi", -10.0),
-    "long_range_rifle": Gun(2.20, 38, 1.7, 1.00, 0.62, 0.55, 1.4, 0.2, "bolt", -7.0),
+    "heavy_shotgun": Gun(2.10, 46, 2.0, 0.10, 0.38, 0.36, 1.3, 0.3, "semi", -10.0),
+    "tactical_rifle": Gun(0.55, 84, 0.7, 0.75, 0.80, 0.24, 0.7, 0.0, "semi", -12.5),
+    "long_range_rifle": Gun(2.20, 38, 1.7, 1.00, 0.62, 0.55, 1.4, 0.2, "bolt", -9.5),
     "tranquilizer_rifle": Gun(0.0, 120, 0.6, 0.0, 0.5, 0.10, 0.8, 0.8, "bolt", -18.0),
     "advanced_tranquilizer": Gun(0.0, 150, 0.5, 0.0, 0.7, 0.08, 0.7, 0.0, "semi", -19.0),
-    "experimental_rifle": Gun(0.6, 52, 0.8, 1.0, 0.9, 0.40, 0.9, 0.0, "coil", -9.0),
-    "legendary_hunter_rifle": Gun(1.15, 54, 1.2, 0.85, 0.66, 0.46, 1.05, 1.0, "bolt", -8.0),
+    "experimental_rifle": Gun(0.6, 52, 0.8, 1.0, 0.9, 0.40, 0.9, 0.0, "coil", -11.5),
+    "legendary_hunter_rifle": Gun(1.15, 54, 1.2, 0.85, 0.66, 0.46, 1.05, 1.0, "bolt", -10.5),
 }
 
 
@@ -146,22 +146,24 @@ def firearm(rng, take, g):
         place(dry, wave, at, 3.2 * gain)
     dry += 1.15 * gas(rng, 0.75, g)
     glide = pitch([(0, g.thump * 2.6), (0.10, g.thump * 1.15), (1, g.thump * 0.8)], n)
-    dry += 2.3 * np.sin(2 * np.pi * np.cumsum(glide) / SR) * decay(n, 0.16 + 0.07 * g.blast) * attack(n, 0.002)
+    dry += 1.7 * np.sin(2 * np.pi * np.cumsum(glide) / SR) * decay(n, 0.16 + 0.07 * g.blast) * attack(n, 0.002)
     if g.crack > 0:
         m = samples(0.02)
         shock = butter(white(rng, m), [2500, 15000], "band", 1) * decay(m, 0.006)
         place(dry, shock, 0.0, 3.0 * g.crack)
     dry = drive(dry, 2.6)
+    # The pressure falls fast: most of the blow is over after a twentieth of a second.
+    dry *= 0.30 + 0.70 * decay(n, 0.14 + 0.05 * g.blast)
     parts = [(dry, 0, 1.0)]
     if g.action == "semi":
-        parts.append((mix((clack(rng, 900, g.size, 0.2), 0, 1.0), (clack(rng, 1100, g.size, 0.3), 0.055, 0.9)), 0.045, 0.16 * np.std(dry) / 0.1))
+        parts.append((mix((clack(rng, 900, g.size, 0.2), 0, 1.0), (clack(rng, 1100, g.size, 0.3), 0.055, 0.9)), 0.045, 0.14 * np.max(np.abs(dry))))
     x = mix(*parts)
-    room = forest_room(rng, 2.2, 1.25 + 0.25 * g.blast, 30, 0.35)
-    wet = in_room(x, room, g.tail * 1.6, 1.9)
+    room = forest_room(rng, 2.2, 1.35 + 0.3 * g.blast, 34, 0.35)
+    wet = in_room(x, room, g.tail * 1.25, 1.9)
     # The far edge of the forest answers once more.
-    far = butter(wet[: samples(0.9)], 900, "low", 2) * 0.16
-    wet = mix((wet, 0, 1.0), (far, rng.uniform(0.34, 0.55), g.tail), (butter(far, 500, "low"), rng.uniform(0.8, 1.1), g.tail * 0.6))
-    return fades(peak(wet, 180, 2.0, 0.8), 0.0, 0.5)
+    far = butter(in_room(x, forest_room(rng, 0.8, 0.7, 6, 0.1), 1.0, 0.5), 1100, "low", 2)
+    wet = mix((wet, 0, 1.0), (far, rng.uniform(0.30, 0.46), g.tail * 0.30), (butter(far, 600, "low"), rng.uniform(0.75, 1.0), g.tail * 0.20))
+    return fades(peak(shelf(wet, 500, 5.0), 2600, 3.0 * g.bright, 0.6), 0.0, 0.5)
 
 
 def dart(rng, take, g):
@@ -227,7 +229,7 @@ for id, gun in GUNS.items():
     p = "weapon." + id
     quiet = gun.level < -15
     add(p + ".shot", lambda rng, take, g=gun: shot(rng, take, g), takes=4, level=gun.level, volume=-6 if quiet else 0, pitch=0.02, size=14 if quiet else 60,
-        range=90 if quiet else 900, voices=4, priority=9, quality=4)
+        range=90 if quiet else 900, voices=4, priority=9, quality=4, bus="World")
     add(p + ".action", lambda rng, take, g=gun: action(rng, g), takes=2, level=-18, **HAND)
     add(p + ".insert", lambda rng, take, g=gun: round_in(rng, g.size, g.wood), takes=3, level=-20, **HAND)
     add(p + ".raise", lambda rng, take, g=gun: raising(rng, g), takes=2, level=-23, **HAND)
@@ -236,7 +238,7 @@ for id, gun in GUNS.items():
         add(p + ".reload", lambda rng, take, g=gun, s=TIMES[id]: reload(rng, g, s), takes=1, level=-18, **HAND)
 
 # Rifles of other hunters, heard from a distance and from the wrong side.
-add("npc.shot", lambda rng, take: shelf(butter(firearm(rng, take, Gun(1.0, 58, 1.2, 0.4, 0.35, 0.7)), 3800, "low", 1), 1200, -3), takes=3, level=-11, volume=0, pitch=0.05, size=45, range=900, voices=4, priority=7)
+add("npc.shot", lambda rng, take: shelf(butter(firearm(rng, take, Gun(1.0, 58, 1.2, 0.4, 0.35, 0.7)), 3800, "low", 1), 1200, -3), takes=3, level=-13, volume=0, pitch=0.05, size=45, range=900, voices=4, priority=7, bus="World")
 
 
 # --- What the bullet does -------------------------------------------------------------------------
@@ -265,5 +267,5 @@ def impact(rng, take, kind):
 
 
 for kind in ["dirt", "rock", "wood", "water", "hide", "leaves"]:
-    add("weapon.impact." + kind, lambda rng, take, k=kind: impact(rng, take, k), takes=4, level=-19, volume=-4, pitch=0.07, size=12, range=130, voices=4, priority=4, quality=2)
+    add("weapon.impact." + kind, lambda rng, take, k=kind: impact(rng, take, k), takes=4, level=-19, volume=-4, pitch=0.07, size=12, range=130, voices=4, priority=4, quality=2, bus="World")
 add("weapon.dart_hit", lambda rng, take: mix((impact(rng, take, "hide")[: samples(0.2)], 0, 0.7), (clack(rng, 2600, 0.5, 0.1, 0.4, 0.1), 0, 0.3)), takes=3, level=-22, volume=-3, pitch=0.05, size=12, range=90, voices=2, priority=5, quality=2)
