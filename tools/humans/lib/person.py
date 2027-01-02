@@ -193,7 +193,7 @@ def curvature(v, f, n, smooth=1):
 
 
 def uv_borders(low, size):
-    """Border edges of the UV islands as densely sampled points: (px, py), arc length px, kind 0 open edge / 1 seam."""
+    """Border edges of the UV islands as densely sampled points: (px, py), arc length px, kind 0 open edge / 1 seam / 2 plain cut."""
     f, uv = low.f, low.uv
     owner = {}
     for i in range(len(f)):
@@ -211,7 +211,9 @@ def uv_borders(low, size):
             p = {key(uv[i, k]), key(uv[i, (k + 1) % 4])}
             q = {key(uv[j, l]), key(uv[j, (l + 1) % 4])}
             if p != q:
-                border = [((i, k), 1), ((j, l), 1)]
+                a, b = sorted((int(f[i, k]), int(f[i, (k + 1) % 4])))
+                kind = 2 if (a, b) in low.plain else 1
+                border = [((i, k), kind), ((j, l), kind)]
         for (i, k), kind in border:
             a, b = uv[i, k], uv[i, (k + 1) % 4]
             nxt.setdefault(key(a), []).append((key(b), a, b, kind))

@@ -45,6 +45,32 @@ class Surface:
         return out
 
 
+def clear(v, f, surface, gap, mask=None, rounds=3, reach=0.07):
+    """Keeps vertices at least `gap` outside of a surface (negative: at least that deep inside); the correction is spread smoothly."""
+    from . import quads
+
+    v = v.copy()
+    on = np.ones(len(v), dtype=bool) if mask is None else mask
+    for k in range(rounds):
+        d = np.zeros_like(v)
+        for i in np.nonzero(on)[0]:
+            h = surface.tree.find_nearest(Vector(v[i]), reach)
+            if h[0] is None:
+                continue
+            n = np.array(h[1])
+            s = (v[i] - np.array(h[0])) @ n
+            if (gap > 0 and s < gap) or (gap < 0 and s > gap):
+                d[i] = n * (gap - s)
+        if k < rounds - 1:
+            soft = quads.laplacian(d, f, 3, 0.5)
+            big = (soft * d).sum(1) < (d * d).sum(1)
+            d = np.where(big[:, None], d, soft)
+            soft = quads.laplacian(d, f, 2, 0.5)
+            d = np.where(np.linalg.norm(d, axis=1, keepdims=True) > 1e-7, d, soft)
+        v += d
+    return v
+
+
 class Shell:
     """Vertices, quads and corner UVs in metres."""
 
@@ -399,6 +425,117 @@ def hat_outback(centre, a, b, crown=0.108, brim=0.078, curl=0.024, droop=0.012, 
     nrm /= np.linalg.norm(nrm, axis=1, keepdims=True)
     band = ribbon(band_pts, nrm, 0.021, 0.0016, True, side=np.repeat(np.array([[0, 1.0, 0]]), seg, 0))
     return Shell.join([walls, lid]), Shell.join(sheets), band
+
+
+def _crown(rings, seg):
+    """Side walls and lid of a hat from rings (top last); the lid gets planar UVs."""
+    top = np.array(rings)
+    k = len(top) // 2
+    walls = grid(top[: k + 1], closed_v=True)
+    q = walls.v[walls.f[seg]].mean(0) - top.reshape(-1, 3).mean(0)
+    q[1] = 0
+    walls.face(seg, q)
+    lid = grid(top[k:], closed_v=True)
+    lid = fan(lid, [(len(top) - k - 1) * seg + i for i in range(seg)], top[-1].mean(0) + np.array([0, 0.0015, 0]))
+    for i in range(len(lid.f)):
+        lid.uv[i] = lid.v[lid.f[i]][:, [0, 2]]
+        cell = lid.v[lid.f[i]]
+        if np.cross(cell[2] - cell[0], cell[3] - cell[1])[1] < 0:
+            lid.f[i], lid.uv[i] = lid.f[i][::-1].copy(), lid.uv[i][::-1].copy()
+    return Shell.join([walls, lid])
+
+
+def cap(centre, a, b, height=0.092, peak=0.078, seg=28):
+    """Field cap with a curved peak. Returns crown, peak, button."""
+    th = np.arange(seg) / seg * 2 * np.pi
+    dx, dz = np.sin(th), np.cos(th)
+    c = np.asarray(centre)
+    rings = []
+    for h, s in ((-0.012, 1.0), (0.008, 1.012), (0.034, 1.01), (0.058, 0.95), (0.076, 0.82), (0.087, 0.60), (0.092, 0.32)):
+        y = h / 0.092 * height
+        r = np.stack([c[0] + dx * b * s, np.full(seg, c[1] + y), c[2] + dz * a * s - 0.006 * (1 - s)], 1)
+        r[:, 1] += 0.010 * np.clip(dz, 0, 1) * np.clip(h / 0.05, 0, 1) * (s > 0.5)
+        rings.append(r)
+    crown = _crown(rings, seg)
+    n = 13
+    t = np.linspace(-0.98, 0.98, n)
+    rows = []
+    for k, u in enumerate((0.0, 0.25, 0.5, 0.75, 0.94, 1.0)):
+        x = np.sin(t) * (b + 0.002) * (1 + 0.02 * u)
+        z0 = np.cos(t) * (a + 0.002)
+        reach = peak * u * np.sqrt(np.clip(1 - (np.abs(t) / 1.02) ** 2.6, 0, 1))
+        y = -0.006 - 0.10 * reach - 1.9 * x**2 * (0.25 + 0.75 * u) * 1.6 + 0.0 * k
+        rows.append(np.stack([c[0] + x, c[1] + y, c[2] + z0 + reach], 1))
+    up = np.array(rows)
+    low = up[::-1] - np.array([0, 0.0042, 0])
+    low[0] = up[-1] - np.array([0, 0.0042, 0.0015])
+    up_s, low_s = grid(up), grid(low)
+    mid = (n - 1) * 2 + n // 2
+    sheets = [up_s.face(mid, (0, 1, 0)), low_s.face(mid, (0, -1, 0)), grid(np.stack([up[-1], low[0]]))]
+    sheets[2].face(n // 2, (0, 0, 1))
+    btn = rounded_box((0.012, 0.005, 0.012), 0.0024, 1)
+    btn.v += c + np.array([0, height + 0.003, -0.004])
+    return crown, Shell.join(sheets), btn
+
+
+def hat_boonie(centre, a, b, height=0.088, brim=0.064, seg=32):
+    """Soft jungle hat with a wavy brim. Returns crown, brim, band."""
+    th = np.arange(seg) / seg * 2 * np.pi
+    dx, dz = np.sin(th), np.cos(th)
+    c = np.asarray(centre)
+    ring = lambda sx, sz, y: np.stack([c[0] + dx * sx, c[1] + np.broadcast_to(y, (seg,)), c[2] + dz * sz], 1)
+    rings = []
+    for h, s in ((0.0, 1.0), (0.028, 1.0), (0.056, 0.985), (0.076, 0.95), (0.084, 0.90), (0.088, 0.70), (0.088, 0.38)):
+        y = h / 0.088 * height + 0.0025 * np.sin(th * 5 + h * 60) * (h > 0.05)
+        rings.append(ring(b * s, a * s, y))
+    crown = _crown(rings, seg)
+    wave = 0.010 * np.sin(th * 3 + 0.8) + 0.006 * np.sin(th * 5 + 2.0)
+
+    def br(t, d):
+        return ring(b + brim * t, a + brim * t, -(0.34 * brim * t + 0.20 * brim * t**2) + wave * t**1.5 + d)
+
+    up = [br(t, 0.0012) for t in (0.0, 0.2, 0.45, 0.7, 0.92, 1.0)]
+    low = [br(1.008, -0.0006)] + [br(t, -0.0016) for t in (0.92, 0.7, 0.45, 0.2, 0.0)] + [ring(b * 0.98, a * 0.98, 0.012), ring(b * 0.95, a * 0.95, 0.035)]
+    sheets = []
+    for rr, side in ((up + low[:1], 1), (low, -1)):
+        sh = grid(np.array(rr), closed_v=True).face(seg * 2, (0, side, 0))
+        keep = len(sh.f) if side > 0 else seg * 5
+        sh.uv[:keep] = sh.v[sh.f][:, :, [0, 2]][:keep]
+        if side < 0:
+            sh.uv[keep:, :, 0] += b + brim + 0.05 + c[0]
+        sheets.append(sh)
+    nrm = np.stack([dx / b, np.zeros(seg), dz / a], 1)
+    nrm /= np.linalg.norm(nrm, axis=1, keepdims=True)
+    band = ribbon(ring(b + 0.0008, a + 0.0008, 0.017), nrm, 0.022, 0.0022, True, side=np.repeat(np.array([[0, 1.0, 0]]), seg, 0))
+    return crown, Shell.join(sheets), band
+
+
+def hard_hat(centre, a, b, height=0.112, seg=32):
+    """Site helmet with ridges. Returns shell, brim, head band."""
+    th = np.arange(seg) / seg * 2 * np.pi
+    dx, dz = np.sin(th), np.cos(th)
+    c = np.asarray(centre)
+    a, b = a + 0.016, b + 0.016
+    ring = lambda sx, sz, y: np.stack([c[0] + dx * sx, c[1] + np.broadcast_to(y, (seg,)), c[2] + dz * sz], 1)
+    rings = []
+    for u in (0.0, 0.16, 0.36, 0.56, 0.74, 0.88, 0.96):
+        s, h = np.cos(u * np.pi / 2) ** 0.72, np.sin(u * np.pi / 2)
+        r = ring(b * s, a * s, h * height)
+        x = np.abs(r[:, 0] - c[0])
+        r[:, 1] += 0.007 * np.exp(-((x / 0.011) ** 2)) * np.clip(h * 1.5, 0, 1) + 0.0045 * np.exp(-(((x - 0.036) / 0.008) ** 2)) * np.clip(h * 1.5 - 0.3, 0, 1)
+        rings.append(r)
+    crown = _crown(rings, seg)
+    w = 0.012 + 0.034 * np.clip(dz, 0, 1) ** 1.5
+    up = [ring(b + w * t, a + w * t, -0.010 * t - 0.012 * np.clip(dz, 0, 1) * t) for t in (0.0, 0.5, 1.0)]
+    low = [q - np.array([0, 0.0035, 0]) for q in up[::-1]] + [ring(b * 0.96, a * 0.96, 0.004)]
+    sheets = []
+    for rr, side in ((up + low[:1], 1), (low, -1)):
+        sh = grid(np.array(rr), closed_v=True).face(seg, (0, side, 0))
+        sh.uv = sh.v[sh.f][:, :, [0, 2]].copy()
+        sheets.append(sh)
+    nrm = np.stack([dx, np.zeros(seg), dz], 1)
+    band = ribbon(ring(b * 0.90, a * 0.90, -0.006), nrm, 0.024, 0.002, True, side=np.repeat(np.array([[0, 1.0, 0]]), seg, 0))
+    return crown, Shell.join(sheets), band
 
 
 def sole(boot_v, ground, height=0.024, grow=0.005, seg=28, heel=0.010):

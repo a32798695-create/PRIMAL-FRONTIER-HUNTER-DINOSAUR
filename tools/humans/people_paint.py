@@ -55,6 +55,20 @@ class Painter:
             for a in ("c", "h", "r", "m", "ao"):
                 v, w = getattr(l, a), getattr(t, a)
                 v[torso] = w[torso]
+        # arm holes: one clean seam per side, drawn in the plane of the cut
+        for o, nn in info.get("armhole", []):
+            sx = np.sign(o[0])
+            d = (q.p - o) @ nn * np.sign(nn[0] * sx)
+            on = (body & (q.p[:, 0] * sx > 0.06) & (q.p[:, 1] > o[1] - 0.03) & (np.abs(d) < 0.03)).astype(np.float32)
+            r = q.p - o - np.array([0, 0.09, 0])
+            arc = np.arctan2(r[:, 2], r[:, 1]) * 0.10
+            g = np.exp(-((d / 0.0012) ** 2)) * on
+            l.h -= 0.0007 * g
+            l.ao *= 1 - 0.4 * g
+            l.scale(1 - 0.35 * g)
+            l.h += 0.0008 * smoothstep(-0.0005, 0.0005, d) * smoothstep(0.0095, 0.008, d) * on
+            seam(l, np.abs(d - 0.0065), arc, mask=on, width=0.0011, depth=0.0002, pitch=0.0042, length=0.0029, double=False, thread=k["stitch"], thick=0.00062)
+            l.h += 0.00025 * np.sin(arc / 0.0095 * 2 * np.pi) * np.exp(-((d / 0.008) ** 2)) * on
         # yoke seam over chest and back
         y = self.p.up("upperarm.L") - 0.055 - 0.018 * np.cos(np.clip(np.abs(q.p[:, 0]) / 0.16, 0, 1) * np.pi)
         seam(l, np.abs(q.p[:, 1] - y), q.p[:, 0], mask=torso.astype(np.float32) * 1.0, width=0.0013, depth=0.0005, offset=0.0055, pitch=0.0042, length=0.0029, thread=k["stitch"], thick=0.0006)
@@ -154,6 +168,28 @@ class Painter:
             l.c = mix(l.c, lt.c, low).astype(np.float32)
             l.h += low * (0.0012 + lt.h)
             l.r += (lt.r - l.r) * low
+        return l
+
+    def on_vest(self, q, m):
+        k = self.k["vest"]
+        l = skins.cloth(q, hem=k.get("hem", 0.011), **{a: b for a, b in k.items() if a != "hem"})
+        y = self.p.up("upperarm.L") - 0.04
+        name = np.array([p.name for p in self.parts])[self.c.part[m]]
+        seam(l, np.abs(q.p[:, 1] - y), q.p[:, 0], mask=(name == "vest").astype(np.float32), width=0.0013, depth=0.0005, offset=0.0055, pitch=0.0042, length=0.0029, thread=k["stitch"], thick=0.0006)
+        return l
+
+    def on_hair(self, q, m):
+        """Pony tail: strands along the tube."""
+        col = np.asarray(self.spec["look"]["hair"])
+        l = Layers(len(q.p), col, 0.48)
+        st = skins.strands(q.p, q.uv[:, 1] * 1.0, q.uv[:, 0], 0.0021, 0.06, 77)
+        l.c = np.clip(col * np.clip(0.8 + 0.85 * st[:, None], 0.15, 2.2), 0, 1).astype(np.float32)
+        l.h += 0.0018 * st
+        l.ao *= 1 - 0.4 * smoothstep(0.1, -0.5, st)
+        return l
+
+    def on_frame(self, q, m):
+        l = Layers(len(q.p), self.k.get("glasses", (0.055, 0.045, 0.040)), 0.25)
         return l
 
     def on_packstrap(self, q, m):
@@ -361,7 +397,7 @@ class Painter:
             g = np.exp(-(((dd + 0.0012) / 0.0018) ** 2))
             l.ao *= 1 - 0.5 * g
             l.scale(1 - 0.30 * g)
-            seam(l, np.abs(dd - 0.011), q.p[:, 0], mask=on, width=0.0010, depth=0.0002, double=False, pitch=0.0036, length=0.0024, thread=tuple(np.asarray(sh) * 1.5), thick=0.0005)
+            seam(l, np.abs(dd - 0.011), q.p[:, 0], mask=on, width=0.0010, depth=0.0002, double=False, pitch=0.0036, length=0.0024, thread=tuple(np.clip(np.asarray(sh) * 1.3, 0, 1)), thick=0.0005)
         return l
 
     def on_eye(self, q, m):

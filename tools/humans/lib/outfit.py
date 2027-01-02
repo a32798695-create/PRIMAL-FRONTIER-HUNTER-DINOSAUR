@@ -68,6 +68,35 @@ def label_seams(m, label):
     return np.unique(u[lo != hi])
 
 
+def panels(m, side):
+    """Face labels from the cut lines: 0 torso, 1 left sleeve, 2 right sleeve (side: rough -1/0/1 per face)."""
+    u, fe, _c = quads.edges(m.f)
+    seam = np.array([(int(a), int(b)) in m.seams for a, b in u])
+    by = {}
+    for i, row in enumerate(fe):
+        for e in row:
+            if not seam[e]:
+                by.setdefault(int(e), []).append(i)
+    parent = np.arange(len(m.f))
+
+    def find(a):
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    for pair in by.values():
+        if len(pair) == 2:
+            parent[find(pair[0])] = find(pair[1])
+    root = np.array([find(i) for i in range(len(m.f))])
+    out = np.zeros(len(m.f), dtype=int)
+    for r in np.unique(root):
+        k = root == r
+        v = side[k].mean()
+        out[k] = 1 if v > 0.5 else 2 if v < -0.5 else 0
+    return out
+
+
 def cut(m, a, b, plane=None, weight=40.0):
     """Cuts along the cheapest edge path from a to b, kept close to a plane (point, normal)."""
     bias = None
@@ -133,8 +162,39 @@ def jacket(p, hem=0.045, tail=0.075, ease=0.013, sleeve_ease=0.015, waist_ease=0
         info["hem"] = rings[-1]
     sleeve = m0.w[:, [i for n, i in p.ix.items() if n.split(".")[0] in ("upperarm", "forearm", "forearm_twist", "hand")]].sum(1)
     fa = (sleeve[m0.f].mean(1) > 0.5) * np.sign(m0.v[m0.f][:, :, 0].mean(1))
-    m0.zone = (fa % 3).astype(int)
-    holes = label_seams(m0, m0.zone)
+    rough = quads.edges(m0.f)
+    lo, hi_ = np.full(len(rough[0]), 99.0), np.full(len(rough[0]), -99.0)
+    for k in range(4):
+        np.minimum.at(lo, rough[1][:, k], fa)
+        np.maximum.at(hi_, rough[1][:, k], fa)
+    holes = []
+    for s in (1, -1):
+        e = rough[0][(lo != hi_)]
+        ring = np.unique(e[m0.v[e].mean(1)[:, 0] * s > 0])
+        pit, top = ring[np.argmin(m0.v[ring, 1])], ring[np.argmax(m0.v[ring, 1])]
+        # the seam lies in one plane through arm pit and shoulder point, front and back half are cut separately
+        c = m0.v[ring].mean(0)
+        nrm = np.cross(m0.v[top] - m0.v[pit], (0, 0, 1.0))
+        nrm /= np.linalg.norm(nrm)
+        loop = []
+        for side in (1, -1):
+            bias = lambda q, side=side: 70 * np.abs((q - m0.v[pit]) @ nrm) + 8 * np.clip(-(q[:, 2] - c[2]) * side - 0.0, 0, 1) * 10
+            ids = quads.path(m0, int(pit), int(top), bias)
+            quads.add_seam(m0, ids)
+            m0.plain |= {(min(a, b), max(a, b)) for a, b in zip(ids[:-1], ids[1:])}
+            loop.append(ids)
+        info.setdefault("armhole", []).append((m0.v[pit].copy(), nrm))
+        closed = loop[0] + loop[1][::-1][1:-1]
+        x = m0.v[closed]
+        for _ in range(3):
+            x = x * 0.5 + 0.25 * (np.roll(x, 1, 0) + np.roll(x, -1, 0))
+        keep_ = [0, len(loop[0]) - 1]
+        y_ = m0.v[closed].copy()
+        y_[[i for i in range(len(closed)) if i not in keep_]] = x[[i for i in range(len(closed)) if i not in keep_]]
+        m0.v[closed] = y_
+        holes.append(np.array(closed))
+    m0.zone = panels(m0, fa)
+    holes = np.concatenate(holes)
     for s, side in ((1, "L"), (-1, "R")):
         ring = holes[m0.v[holes, 0] * s > 0]
         pit, top = ring[np.argmin(m0.v[ring, 1])], ring[np.argmax(m0.v[ring, 1])]
@@ -273,6 +333,7 @@ def QuadKeep(m, mask):
     out = quads.QuadMesh(m.v[ids], inv.reshape(-1, 4), m.w[ids], m.uv[mask], m.zone[mask])
     pos = {int(i): k for k, i in enumerate(ids)}
     out.seams = {(pos[a], pos[b]) for a, b in m.seams if a in pos and b in pos}
+    out.plain = {(pos[a], pos[b]) for a, b in m.plain if a in pos and b in pos}
     out.src = m.src[ids] if len(m.src) == len(m.v) else ids
     return out
 
@@ -280,6 +341,49 @@ def QuadKeep(m, mask):
 def rim_ids(m, top):
     b = quads.boundary_vertices(m.f)
     return [i for i in b if abs(m.v[i, 1] - top) < 0.012]
+
+
+def vest(p, low, hi, hem=0.07, gap=0.030, vneck=0.20, lift=0.010, smooth=10):
+    """Sleeveless vest that lies on the settled jacket, open in front."""
+    b = low.copy()
+    c = b.v[b.f].mean(1)
+    neck = p.up("neck")
+    zc = np.median(b.v[:, 2])
+    front = c[:, 2] > zc
+    width = gap + 0.055 * np.clip((c[:, 1] - (neck - vneck)) / vneck, 0, 1) ** 1.3
+    keep = (b.zone == 0) & (c[:, 1] > hem) & ~(front & (np.abs(c[:, 0]) < width)) & (c[:, 1] < neck + 0.015)
+    m = QuadKeep(b, keep)
+    bd = quads.boundary_vertices(m.f)
+    m.v = quads.laplacian(m.v, m.f, smooth, 0.5, keep=bd)
+    u, _i, cnt = quads.edges(m.f)
+    e = u[cnt == 1]
+    for _ in range(4):
+        s, d = np.zeros_like(m.v), np.zeros(len(m.v))
+        for x, y in ((0, 1), (1, 0)):
+            np.add.at(s, e[:, x], m.v[e[:, y]])
+            np.add.at(d, e[:, x], 1)
+        on = d > 0
+        m.v[on] = 0.5 * m.v[on] + 0.5 * s[on] / d[on][:, None]
+    n = quads.normals(m.v, m.f)
+    for _ in range(4):
+        n = quads.laplacian(n, m.f, 1, 0.5)
+        n /= np.linalg.norm(n, axis=1, keepdims=True)
+    m.v = m.v + n * lift
+    m.seams, m.plain = set(), set()
+    # side seams
+    bd = quads.boundary_vertices(m.f)
+    for s in (1, -1):
+        low_b = bd[m.v[bd, 1] < hem + 0.04]
+        arm_b = bd[(m.v[bd, 0] * s > 0.10) & (m.v[bd, 1] > hem + 0.15)]
+        a = arm_b[np.argmin(m.v[arm_b, 1])]
+        z = m.v[a, 2]
+        b_ = low_b[np.argmax(m.v[low_b, 0] * s - np.abs(m.v[low_b, 2] - z))]
+        cut(m, a, b_, (m.v[a], (0, 0, 1)))
+        top = bd[(m.v[bd, 1] > p.up("upperarm.L")) & (m.v[bd, 0] * s > 0)]
+        o = top[np.argmax(m.v[top, 0] * s)]
+        i = top[np.argmin(m.v[top, 0] * s + 0.5 * np.abs(m.v[top, 2] - m.v[o, 2]))]
+        cut(m, o, i, (m.v[o], (0, 0, 1)))
+    return m
 
 
 def skin_part(p, face_mask):

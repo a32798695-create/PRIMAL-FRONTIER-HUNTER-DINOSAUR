@@ -15,11 +15,13 @@ class QuadMesh:
         self.uv = np.zeros((len(self.f), 4, 2)) if uv is None else np.asarray(uv, dtype=float)
         self.zone = np.zeros(len(self.f), dtype=int) if zone is None else np.asarray(zone, dtype=int)
         self.seams = set()
+        self.plain = set()  # cuts that are not seams of the garment
         self.src = np.arange(len(self.v))
 
     def copy(self):
         m = QuadMesh(self.v.copy(), self.f.copy(), self.w.copy(), self.uv.copy(), self.zone.copy())
         m.seams = set(self.seams)
+        m.plain = set(self.plain)
         m.src = self.src.copy()
         return m
 

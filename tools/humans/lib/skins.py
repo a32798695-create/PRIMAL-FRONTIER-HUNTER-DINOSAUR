@@ -148,7 +148,7 @@ def metal(q, color=(0.56, 0.46, 0.29), rough=0.36, seed=5, tarnish=0.5):
     return l
 
 
-def rubber(q, color=(0.055, 0.050, 0.046), seed=7, ground=0.0, soil=(0.25, 0.20, 0.14)):
+def rubber(q, color=(0.085, 0.074, 0.064), seed=7, ground=0.0, soil=(0.25, 0.20, 0.14)):
     l = Layers(len(q.p), color, 0.82)
     side = smoothstep(0.5, 0.2, np.abs(q.n[:, 1]))
     groove = np.exp(-((np.mod(q.arc / 0.012, 1.0) - 0.5) / 0.16) ** 2) * side
