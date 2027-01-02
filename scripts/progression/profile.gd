@@ -2,10 +2,14 @@
 ## The only place where coins change. Autoload name: Profile.
 extends Node
 
+## A lifetime counter changed. Achievements listen to this.
+signal stat_changed(key: StringName)
+
 const UNLOCK_COINS := 5000
 const WEAPON_SLOTS := 3
 const STARTER_WEAPON := &"basic_hunting_rifle"
 const STARTER_DINOSAUR := &"velociraptor"
+const MAX_GROWTH := 5
 
 var coins: int = 0
 var level: int = 1
@@ -20,8 +24,12 @@ var selected_dinosaur: StringName = &""
 var discovered_species: Array[StringName] = []
 var discovered_territories: Array[StringName] = []
 var discovered_pois: Array[StringName] = []
-## Lifetime counters, e.g. "hunts", "hunts.velociraptor", "coins_earned", "distance_m". Achievements read these.
+## Lifetime counters, e.g. "hunts", "hunted.velociraptor", "coins_earned", "distance_m". Achievements read these.
 var stats: Dictionary = {}
+## How much the same prey in a row still pays; see docs/DESIGN.md 3.
+var freshness := Freshness.new()
+## Growth stages 0..MAX_GROWTH bought for each dinosaur: +6 % health, damage and stamina per stage.
+var dinosaur_growth: Dictionary = {}
 
 
 func _ready() -> void:
@@ -163,10 +171,80 @@ func select_dinosaur(id: StringName) -> bool:
 	return true
 
 
+## Bought growth stages of a dinosaur, 0..MAX_GROWTH.
+func growth_stage(id: StringName) -> int:
+	return int(dinosaur_growth.get(id, 0))
+
+
+func growth_factor(id: StringName) -> float:
+	return 1.0 + 0.06 * growth_stage(id)
+
+
+## Price of the next stage: a tenth of the animal's price at first, then more each time.
+func growth_price(id: StringName) -> int:
+	var d := Db.dinosaur(id)
+	if d == null:
+		return 0
+	return snappedi(roundi(maxi(d.market_price, 1200) * (0.10 + 0.07 * growth_stage(id))), 10)
+
+
+## &"ok", &"max", &"coins", &"earn" (the animal has to earn the price itself first), &"locked"
+func growth_state(id: StringName) -> StringName:
+	if not owns_dinosaur(id):
+		return &"locked"
+	if growth_stage(id) >= MAX_GROWTH:
+		return &"max"
+	if get_stat(StringName("dino_coins." + str(id))) < growth_price(id):
+		return &"earn"
+	return &"ok" if coins >= growth_price(id) else &"coins"
+
+
+func buy_growth(id: StringName) -> bool:
+	var price := growth_price(id)
+	if growth_state(id) != &"ok" or not spend_coins(price, &"growth"):
+		return false
+	add_stat(StringName("dino_coins." + str(id)), -price)
+	dinosaur_growth[id] = growth_stage(id) + 1
+	Events.dinosaur_purchased.emit(id)
+	Save.request_save()
+	return true
+
+
 # --- Statistics and discoveries -------------------------------------------------------------------
+
+## Keeps the highest value seen. True when it is a new record.
+func note_best(key: StringName, value: float) -> bool:
+	if value <= get_stat(key):
+		return false
+	stats[str(key)] = value
+	stat_changed.emit(key)
+	return true
+
+
+func discover_species(id: StringName) -> bool:
+	return _discover(discovered_species, id, &"species_found")
+
+
+func discover_territory(id: StringName) -> bool:
+	return _discover(discovered_territories, id, &"territories_found")
+
+
+func discover_poi(id: StringName) -> bool:
+	return _discover(discovered_pois, id, &"places_found")
+
+
+func _discover(list: Array[StringName], id: StringName, counter: StringName) -> bool:
+	if id == &"" or id in list:
+		return false
+	list.append(id)
+	add_stat(counter)
+	Save.request_save()
+	return true
+
 
 func add_stat(key: StringName, amount: float = 1.0) -> void:
 	stats[str(key)] = float(stats.get(str(key), 0.0)) + amount
+	stat_changed.emit(key)
 
 
 func get_stat(key: StringName) -> float:
@@ -186,7 +264,10 @@ func save_state() -> Dictionary:
 		"discovered_species": discovered_species.map(func(s: StringName) -> String: return str(s)),
 		"discovered_territories": discovered_territories.map(func(s: StringName) -> String: return str(s)),
 		"discovered_pois": discovered_pois.map(func(s: StringName) -> String: return str(s)),
-		"stats": stats,
+		"stats": stats, "freshness": freshness.save_state(),
+		"dinosaur_growth": dinosaur_growth.keys().reduce(func(out: Dictionary, k: StringName) -> Dictionary:
+			out[str(k)] = dinosaur_growth[k]
+			return out, {}),
 	}
 
 
@@ -206,6 +287,10 @@ func load_state(data: Dictionary) -> void:
 	discovered_territories = _names(data.get("discovered_territories", []))
 	discovered_pois = _names(data.get("discovered_pois", []))
 	stats = (data.get("stats", {}) as Dictionary).duplicate()
+	freshness.load_state(data.get("freshness", {}))
+	dinosaur_growth.clear()
+	for k: Variant in data.get("dinosaur_growth", {}):
+		dinosaur_growth[StringName(str(k))] = clampi(int(data["dinosaur_growth"][k]), 0, MAX_GROWTH)
 	Events.profile_loaded.emit()
 
 

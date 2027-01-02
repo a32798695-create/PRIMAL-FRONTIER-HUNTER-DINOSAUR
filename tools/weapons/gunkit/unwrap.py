@@ -217,8 +217,11 @@ def damage(tx, seed=1, fine=700, deep=90, dents=60):
             pts.append(pos[live])
             t = k * step / length[live]
             age.append(np.clip(np.minimum(t, 1 - t) * 6, 0, 1))
-            dist, j = tree.query(pos + d * step, workers=3)
-            pos, nor = p[j].copy(), n[j].copy()
+            # move freely and drop back onto the surface; snapping to texels would give right-angled zigzags
+            q = pos + d * step
+            j = tree.query(q, workers=3)[1]
+            nor = n[j].copy()
+            pos = q - nor * ((q - p[j]) * nor).sum(1)[:, None]
         return np.concatenate(pts), np.concatenate(age).astype(np.float32)
 
     def stamp(pts, weight, r):

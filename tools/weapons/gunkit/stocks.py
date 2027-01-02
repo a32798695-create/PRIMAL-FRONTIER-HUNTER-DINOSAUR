@@ -36,7 +36,7 @@ class StockForm:
     """
 
     def __init__(self, top, bottom, width, mid=0.55, n_top=2.3, n_bot=2.2, cast=0.0):
-        self.top, self.bottom, self.width = Track1D(top), Track1D(bottom), Track1D(width)
+        self.top, self.bottom, self.width = (self._t(v) for v in (top, bottom, width))
         self.mid, self.n_top, self.n_bot, self.cast = (self._t(v) for v in (mid, n_top, n_bot, cast))
 
     @staticmethod
