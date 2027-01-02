@@ -43,6 +43,11 @@ func _library() -> void:
 		for k in n:
 			var p: Array = d["hips"][k]
 			a.position_track_insert_key(h, k / fps, Vector3(p[0], p[1], p[2]))
+		var w := a.add_track(Animation.TYPE_POSITION_3D)
+		a.track_set_path(w, NodePath(SKELETON + ":weapon"))
+		var spots: Array = d["weapon"]
+		for k in spots.size():
+			a.position_track_insert_key(w, k / fps, Vector3(spots[k][0], spots[k][1], spots[k][2]))
 		a.optimize(0.006, 0.006, 4)
 		a.set_meta(&"speed", float(d["speed"]))
 		for e: String in d.get("events", {}):

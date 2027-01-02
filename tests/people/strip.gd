@@ -34,7 +34,7 @@ func _ready() -> void:
 	add_child(ground)
 
 
-func strip(person: String, animation: String, count: int = 6, yaw: float = 90.0, from: float = 0.0, to: float = -1.0) -> void:
+func strip(person: String, animation: String, count: int = 6, yaw: float = 90.0, weapon: String = "", from: float = 0.0, to: float = -1.0) -> void:
 	for c in copies:
 		c.queue_free()
 	copies.clear()
@@ -44,6 +44,8 @@ func strip(person: String, animation: String, count: int = 6, yaw: float = 90.0,
 		copies.append(p)
 		p.position = Vector3((i - (count - 1) * 0.5) * GAP, 0, 0)
 		p.rotation_degrees.y = yaw
+		if weapon != "":
+			HandGun.give(p, load("res://scenes/weapons/%s.tscn" % weapon) as PackedScene)
 		var player := p.get_node("AnimationPlayer") as AnimationPlayer
 		player.play(animation)
 		var length: float = player.get_animation(animation).length if to < 0.0 else to

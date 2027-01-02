@@ -37,7 +37,7 @@ def stand(clip, a, b, fade=20, fingers=RELAXED, loop=True, heading="mean", **k):
     return f
 
 
-GRIP_IN_HAND = np.array([0.0, 0.088, -0.034])  # bar centre in hand bone space, same as in the first-person solver
+GRIP_IN_HAND = M.GRIP_IN_HAND
 C = np.diag([-1.0, 1.0, -1.0])  # Godot scene space <-> MakeHuman space
 
 
@@ -55,6 +55,12 @@ TRIGGER = dict(HOLD, index=(14, 40, 22, 4))
 def hand_frame(mk, side):
     x, y, z = mk[0].T
     return np.stack([-y, -z, x], 1) if side == "R" else np.stack([y, -z, -x], 1)
+
+
+def keep_weapon(m, origin, gun):
+    """The rifle stays where it is although the right hand lets go."""
+    m.weapon = (origin + gun @ GRIP_R[1], gun @ GRIP_R[0])
+    return m
 
 
 def look(d, up=(0, 1, 0)):
@@ -118,11 +124,13 @@ def hold(m, origin, gun, left=1.0, right=1.0, pole_r=None, pole_l=None):
     return M.set_fingers(m, HOLD, "L")
 
 
-def carried(m, place, direction, up=(0, 1, 0), follow=0.75, sway=0.0, **k):
+def carried(m, place, direction, up=(0, 1, 0), follow=0.75, sway=0.0, level=False, **k):
     """Rifle carried in front of the chest: place = position of the right palm from the middle of the shoulders."""
     r = m.rig
     chest = m.delta[:, r.ix["spine_03"]]
     mean = np.broadcast_to(M.from_quats(M.quats(chest).mean(0)), chest.shape)
+    if level:  # independent of how far the body leans forward
+        chest, mean = chest @ np.swapaxes(mean, 1, 2), np.broadcast_to(np.eye(3), chest.shape)
     q = M.rotvec_smooth(M.blend(mean, chest, follow), 1.2)
     if m.loop:
         q[-1] = q[0]
@@ -137,6 +145,7 @@ def carried(m, place, direction, up=(0, 1, 0), follow=0.75, sway=0.0, **k):
 PATROL = dict(place=(-0.155, -0.285, 0.175), direction=(0.74, -0.27, 0.60), up=(0.0, 1.0, 0.25))
 PORT = dict(place=(-0.165, -0.370, 0.190), direction=(0.60, 0.58, 0.50), up=(-0.2, 0.6, -0.5))
 READY = dict(place=(-0.110, -0.205, 0.235), direction=(0.10, -0.20, 1.0))
+CREEP = dict(place=(-0.105, -0.225, 0.250), direction=(0.16, -0.16, 1.0), level=True, follow=0.5)
 
 
 def armed(base, pose, **k):
@@ -249,7 +258,7 @@ def rifle_fire(r):
     M.set_fingers(m, TRIGGER, "R")
     M.set_fingers(m, HOLD, "L")
     m.events = {"shot": 0.0}
-    return m
+    return keep_weapon(m, o, gun)
 
 
 def rifle_reload(r):
@@ -290,7 +299,7 @@ def rifle_reload(r):
             i = r.ix[f"{fn}_0{k}.R"]
             m.delta[:, i] = M.blend(keep[:, i], m.delta[:, i], w)
     m.events = {"insert": [0.98, 1.72, 2.46]}
-    return m
+    return keep_weapon(m, o, gun)
 
 
 def carry_box(base):
@@ -372,7 +381,7 @@ CLIPS = {
     "rifle_idle": armed(CALM, PATROL),
     "rifle_look": armed(stand("137_28", 14.5, 23.5), PATROL),
     "rifle_walk": armed(WALK, PATROL),
-    "rifle_sneak": armed(SNEAK, READY),
+    "rifle_sneak": armed(SNEAK, CREEP),
     "rifle_run": armed(RUN, PORT),
     "rifle_aim": rifle_aim,
     "rifle_fire": rifle_fire,
@@ -383,6 +392,13 @@ CLIPS = {
 
 
 def track(m, r):
+    w, hand = r.ix[M.WEAPON], r.ix["hand.R"]
+    spot = [(GRIP_IN_HAND).tolist()]
+    if m.weapon is not None:
+        p = m.positions()[:, hand]
+        g = m.delta[:, hand] @ r.rest[hand]
+        m.delta[:, w] = m.weapon[1] @ r.rest[w].T
+        spot = np.round(np.einsum("tji,tj->ti", g, m.weapon[0] - p), 5).tolist()
     loc = M.quats(m.local())
     bones = {}
     for i, n in enumerate(r.names):
@@ -393,7 +409,7 @@ def track(m, r):
             q = q[:1]
         bones[n] = np.round(q, 5).tolist()
     h = m.hips * np.array([-1.0, 1, -1])
-    return dict(fps=m.fps, frames=len(m), loop=bool(m.loop), speed=round(m.speed, 3), bones=bones, hips=np.round(h, 5).tolist(), events=m.events)
+    return dict(fps=m.fps, frames=len(m), loop=bool(m.loop), speed=round(m.speed, 3), bones=bones, hips=np.round(h, 5).tolist(), weapon=spot, events=m.events)
 
 
 def main(names):

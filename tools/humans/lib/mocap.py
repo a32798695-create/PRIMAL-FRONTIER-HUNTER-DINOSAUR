@@ -22,6 +22,11 @@ for _s, _n in (("L", "Left"), ("R", "Right")):
                    f"thigh.{_s}": f"{_n}UpLeg", f"shin.{_s}": f"{_n}Leg", f"foot.{_s}": f"{_n}Foot", f"toes.{_s}": f"{_n}ToeBase"})
 
 
+WEAPON = "weapon"  # child of the right hand; its axes are those of a weapon's GripR marker
+GRIP_IN_HAND = np.array([0.0, 0.088, -0.034])  # bar centre in hand bone space, same as in the first-person solver
+GRIP_AXES = np.array([[0.0, -1, 0], [0, 0, -1], [1, 0, 0]])  # marker X = back of the hand, Y = thumb side, Z = towards the wrist
+
+
 class Bvh:
     def __init__(self, text):
         self.names, self.parents, off = [], [], []
@@ -92,17 +97,23 @@ class Rig:
 
     def __init__(self, verts, directions=None, sole=0.026):
         j = mh.joints(verts)
-        self.names = list(mh.RIG)
+        self.names = list(mh.RIG) + [WEAPON]
         self.ix = {n: i for i, n in enumerate(self.names)}
-        self.parent = np.array([-1 if mh.RIG[n][0] is None else self.ix[mh.RIG[n][0]] for n in self.names])
+        self.parent = np.array([-1 if mh.RIG[n][0] is None else self.ix[mh.RIG[n][0]] for n in mh.RIG] + [self.ix["hand.R"]])
         ground = verts[np.unique(mh.base()["faces"][mh.base()["groups"] == "body"])][:, 1].min() - sole
         shift = np.array([0, -ground, 0])
         self.shift = shift
-        head = {n: j[n][0] + shift for n in self.names}
+        head = {n: j[n][0] + shift for n in mh.RIG}
         head["root"] = np.zeros(3)
-        self.length = {n: float(np.linalg.norm(j[n][1] - j[n][0])) for n in self.names}
+        self.length = {n: float(np.linalg.norm(j[n][1] - j[n][0])) for n in mh.RIG}
+        self.length[WEAPON] = 0.1
+        if directions is None:
+            directions = self._directions(verts, j)
+            h = directions[self.ix["hand.R"]]
+            directions = np.concatenate([directions, (h @ GRIP_AXES)[None]])
+        self.rest = directions
+        head[WEAPON] = head["hand.R"] + self.rest[self.ix["hand.R"]] @ GRIP_IN_HAND
         self.head = np.array([head[n] for n in self.names])
-        self.rest = directions if directions is not None else self._directions(verts, j)
         self.eye = mh.joint(verts, "eye.L____head") + shift
         self.leg = float(np.linalg.norm(head["thigh.L"] - head["shin.L"]) + np.linalg.norm(head["shin.L"] - head["foot.L"]))
 
@@ -125,7 +136,7 @@ class Rig:
         zs = {"root": (0, 0, -1), "hips": (0, 0, -1), "spine": (0, 0, -1), "neck": (0, 0, -1), "head": (0, 0, -1), "clavicle": (0, 0, -1), "upperarm": bend, "forearm": bend, "hand": back,
               "thigh": (0, 0, 1), "shin": (0, 0, 1), "foot": (0, 1, 0), "toes": (0, 1, 0)}
         flip = np.array([-1.0, 1, 1])
-        for n in self.names:
+        for n in mh.RIG:
             stem, sd = (n[:-2], n[-1]) if n[-2:] in (".L", ".R") else (n, "")
             nl = stem + ".L" if sd else n
             d = j[nl][1] - j[nl][0]
@@ -144,7 +155,7 @@ class Rig:
             if sd == "R":
                 d, z = d * flip, z * flip
             out[n] = frame(d, z)
-        return np.array([out[n] for n in self.names])
+        return np.array([out[n] for n in mh.RIG])
 
     def dir(self, n):
         return self.rest[self.ix[n]][:, 1]
@@ -179,6 +190,7 @@ class Motion:
     def __init__(self, rig, delta, hips, fps=FPS):
         self.rig, self.delta, self.hips, self.fps = rig, delta, hips, fps
         self.speed, self.loop, self.events = 0.0, False, {}
+        self.weapon = None  # (positions, rotations) of the grip marker when the rifle leaves the right hand
 
     def __len__(self):
         return len(self.delta)
@@ -342,6 +354,7 @@ def finish_chain(m):
                 i = r.ix[f"{fn}_0{k}.{s}"]
                 m.delta[:, i] = m.delta[:, r.parent[i]]
     m.delta[:, r.ix["root"]] = np.eye(3)
+    m.delta[:, r.ix[WEAPON]] = m.delta[:, r.ix["hand.R"]]
     return m
 
 

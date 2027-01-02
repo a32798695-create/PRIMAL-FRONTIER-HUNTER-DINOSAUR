@@ -28,7 +28,7 @@ def export_person(name):
     for i, n in enumerate(r.names):
         h = r.head[i]
         ln = 0.2 if n == "root" else max(r.length[n], 0.01)
-        bones.append((n, mh.RIG[n][0], rig.to_blender(h), rig.to_blender(h + r.rest[i][:, 1] * ln), rig.to_blender(r.rest[i][:, 2])))
+        bones.append((n, None if r.parent[i] < 0 else r.names[r.parent[i]], rig.to_blender(h), rig.to_blender(h + r.rest[i][:, 1] * ln), rig.to_blender(r.rest[i][:, 2])))
     arm = rig.armature("Rig", bones)
     # the rest matrices must be exactly what the animations were computed with
     t = np.array([[-1.0, 0, 0], [0, 0, 1], [0, 1, 0]])
@@ -37,7 +37,7 @@ def export_person(name):
         raise RuntimeError(f"bone axes differ by {err}")
     mat = rig.material(name)
     v = rig.to_blender(mesh["v"] + r.shift)
-    ob = rig.skinned_mesh("Body", v, mesh["t"], mesh["uv"], mesh["w"], r.names, arm, [0] * len(mesh["t"]), [mat], sharp=1.0)
+    ob = rig.skinned_mesh("Body", v, mesh["t"], mesh["uv"], mesh["w"], list(mh.RIG), arm, [0] * len(mesh["t"]), [mat], sharp=1.0)
     os.makedirs(MODEL, exist_ok=True)
     path = f"{MODEL}/{name}.glb"
     rig.export(path, [arm, ob], animations=False)
