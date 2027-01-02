@@ -28,6 +28,8 @@ var frame_time: float = 1.0 / 60.0
 var world_size: float = 2048.0
 var beam_map: Texture2D
 var canopy_map: Texture2D
+## For tests: 1 shows the occlusion, 2 the contact shadows, 3 the light shafts, 4 the distance.
+var debug_view: int = 0
 
 var _rd: RenderingDevice
 var _ready_state: int = 0
@@ -244,7 +246,7 @@ func _write_params(projection: Projection, view: Transform3D, size: Vector2i, sc
 	var u := sun_way.cross(Vector3.UP if absf(sun_way.y) < 0.98 else Vector3.RIGHT)
 	u = u.normalized() if u.length_squared() > 0.0001 else Vector3.RIGHT
 	var v := u.cross(sun_way).normalized() if sun_way != Vector3.ZERO else Vector3.UP
-	_append(d, u / 21.0, 0.0)
+	_append(d, u / 21.0, float(debug_view))
 	_append(d, v / 21.0, 0.0)
 	var bytes := d.to_byte_array()
 	_rd.buffer_update(_params, 0, bytes.size(), bytes)

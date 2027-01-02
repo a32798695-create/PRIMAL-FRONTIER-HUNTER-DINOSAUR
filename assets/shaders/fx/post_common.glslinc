@@ -9,7 +9,7 @@ layout(set = 0, binding = 0, std140) uniform Params {
 	vec4 occlusion;   // radius, strength, taps, strength of contact shadows
 	vec4 shafts;      // strength, steps, reach, ground height at the camera
 	vec4 misc;        // vignette, seconds, blur scale, world size
-	vec4 beam_u;      // world axes across the sun direction, divided by the size of the beam pattern
+	vec4 beam_u;      // world axes across the sun direction, divided by the size of the beam pattern; w = test view
 	vec4 beam_v;
 } P;
 

@@ -56,6 +56,11 @@ func set_focus(distance: float, amount: float) -> void:
 	_focus_amount = clampf(amount, 0.0, 1.0)
 
 
+## For tests, see PostStack.debug_view.
+func debug(view: int) -> void:
+	post.debug_view = view
+
+
 func apply_graphics() -> void:
 	var level := int(Settings.graphics(&"post_level"))
 	post.occlusion_level = int(Settings.get_value(&"graphics/ambient_occlusion"))
