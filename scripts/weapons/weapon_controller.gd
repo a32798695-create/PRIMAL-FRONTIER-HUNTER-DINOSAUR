@@ -53,7 +53,7 @@ func setup(hunter: Hunter, view: ViewModel, projectiles: Projectiles) -> void:
 	_exclude = [hunter.get_rid()]
 	for h: Node in hunter.find_children("*", "Hitbox", true, false):
 		_exclude.append((h as Hitbox).get_rid())
-	projectiles.target_hit.connect(func(zone: StringName, downed: bool, _d: float) -> void: Events.hit_confirmed.emit(zone, downed))
+	projectiles.target_hit.connect(func(_actor: Node, zone: StringName, downed: bool) -> void: Events.hit_confirmed.emit(zone, downed))
 	Events.weapon_selected.connect(_on_loadout_changed)
 	_read_loadout()
 	_take(maxi(_first_filled(), 0))

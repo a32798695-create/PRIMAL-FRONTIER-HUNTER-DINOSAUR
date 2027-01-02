@@ -4,8 +4,8 @@
 class_name Projectiles
 extends Node3D
 
-## Anything the shots of this node do to a living target. downed = it fell or was put to sleep by this hit.
-signal target_hit(zone: StringName, downed: bool, distance: float)
+## Once per target and tick when shots reach a living target. downed = it fell or was put to sleep by this hit.
+signal target_hit(actor: Node, zone: StringName, downed: bool)
 
 const MASK := (1 << 0) | (1 << 3)
 const GRAVITY := 9.81
@@ -19,6 +19,7 @@ class Shot:
 	var data: WeaponData
 	var power: float = 1.0
 	var travelled: float = 0.0
+	var fired_at: int = 0
 	var source: Node3D
 	var exclude: Array[RID] = []
 	var tracer: Tracer
@@ -31,6 +32,7 @@ var _darts := StuckDarts.new()
 var _impacts: int = 0
 var _sound_done: bool = false
 var _downed: Node3D = null
+var _fired_at: int = 0
 
 
 func _ready() -> void:
@@ -50,6 +52,7 @@ func launch(data: WeaponData, from: Vector3, direction: Vector3, source: Node3D,
 	s.data = data
 	s.power = power
 	s.source = source
+	s.fired_at = Engine.get_physics_frames()
 	s.exclude = exclude
 	s.tracer = Tracer.take(self, data, muzzle, from, direction)
 	_shots.append(s)
@@ -124,6 +127,7 @@ func _analytic_hit(from: Vector3, to: Vector3) -> Dictionary:
 
 
 func _collect(s: Shot, box: Hitbox, hit: Dictionary, blows: Dictionary) -> void:
+	_fired_at = s.fired_at
 	var info: DamageInfo = blows.get(box)
 	var amount := s.data.damage_at(s.travelled) * s.power
 	if info != null:
@@ -141,31 +145,32 @@ func _collect(s: Shot, box: Hitbox, hit: Dictionary, blows: Dictionary) -> void:
 
 
 func _deliver(blows: Dictionary) -> void:
-	if blows.is_empty():
-		return
-	var best := &"limb"
-	var downed := false
-	var distance := 0.0
+	# actor -> [best zone, downed]
+	var results: Dictionary = {}
 	for box: Hitbox in blows:
-		var info: DamageInfo = blows[box]
 		if not is_instance_valid(box):
 			continue
-		_downed = null
-		var was_alive := _is_up(box.actor)
+		var info: DamageInfo = blows[box]
 		var dart := info.kind == DamageInfo.Kind.TRANQUILIZER
 		Fx.spawn(&"hit_dart" if dart else &"hit_hide", info.position, info.normal, clampf(0.6 + info.amount / 220.0, 0.7, 1.8))
 		Audio.play_3d(&"weapon.dart_hit" if dart else &"weapon.impact.hide", info.position)
 		if dart:
 			_darts.stick(box, info.position, info.direction)
+		var actor := box.actor
+		var was_up := _is_up(actor)
+		if was_up and actor not in results:
+			results[actor] = [&"limb", false]
+			Trophies.note_hit(actor, _fired_at)
+		_downed = null
 		box.receive(info)
-		if not was_alive:
-			continue
-		distance = info.distance
-		downed = downed or not _is_up(box.actor) or (_downed != null and _downed == box.actor)
-		if _rank(info.zone) > _rank(best):
-			best = info.zone
-	if distance > 0.0:
-		target_hit.emit(best, downed, distance)
+		if was_up:
+			var r: Array = results[actor]
+			r[1] = bool(r[1]) or _downed == actor or not _is_up(actor)
+			if _rank(info.zone) > _rank(r[0]):
+				r[0] = info.zone
+	for actor: Variant in results:
+		if is_instance_valid(actor):
+			target_hit.emit(actor, results[actor][0], results[actor][1])
 
 
 func _is_up(actor: Node) -> bool:

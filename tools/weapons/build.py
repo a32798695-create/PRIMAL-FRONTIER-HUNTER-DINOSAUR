@@ -34,7 +34,8 @@ def main():
         return
     gun.finalize()
     gun.report()
-    size = 1024 if a.draft else a.size
+    # small things declare their own texture size
+    size = getattr(gun, "texture_size", 1024 if a.draft else a.size)
     if a.no_paint:
         from gunkit import unwrap
         unwrap.pack(gun, size, padding=max(3, size // 400))
