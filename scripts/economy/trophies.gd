@@ -98,6 +98,9 @@ func claim(dinosaur: Node3D, hunt: HuntRewards.Hunt, weapon: WeaponData) -> Dict
 static func pay(hunt: HuntRewards.Hunt, weapon: WeaponData) -> Dictionary:
 	var s := HuntRewards.compute(hunt)
 	var id := str(hunt.species.id)
+	s["hits"] = hunt.hits
+	s["unseen"] = hunt.unseen
+	s["weapon"] = weapon.id if weapon != null else &""
 	s["record"] = float(s["mass_kg"]) > Profile.get_stat(StringName("best_mass." + id))
 	Profile.freshness.record(hunt.species.id)
 	Profile.note_best(StringName("best_mass." + id), s["mass_kg"])

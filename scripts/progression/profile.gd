@@ -70,6 +70,7 @@ func add_xp(amount: int) -> void:
 	while xp >= xp_needed():
 		xp -= xp_needed()
 		level += 1
+		note_best(&"level", level)
 		Events.level_up.emit(level)
 	Events.xp_changed.emit(level, xp, xp_needed())
 	Save.request_save()
@@ -99,6 +100,7 @@ func buy_weapon(id: StringName) -> bool:
 	if weapon_purchase_state(id) != &"ok" or not spend_coins(Db.weapon(id).price, &"weapon"):
 		return false
 	owned_weapons.append(id)
+	add_stat(&"weapons_bought")
 	Events.weapon_purchased.emit(id)
 	Save.request_save()
 	return true
@@ -157,6 +159,7 @@ func buy_dinosaur(id: StringName) -> bool:
 	if dinosaur_purchase_state(id) != &"ok" or not spend_coins(Db.dinosaur(id).market_price, &"dinosaur"):
 		return false
 	owned_dinosaurs.append(id)
+	add_stat(&"dinosaurs_bought")
 	Events.dinosaur_purchased.emit(id)
 	Save.request_save()
 	return true
@@ -205,6 +208,7 @@ func buy_growth(id: StringName) -> bool:
 		return false
 	add_stat(StringName("dino_coins." + str(id)), -price)
 	dinosaur_growth[id] = growth_stage(id) + 1
+	add_stat(&"growth_bought")
 	Events.dinosaur_purchased.emit(id)
 	Save.request_save()
 	return true
