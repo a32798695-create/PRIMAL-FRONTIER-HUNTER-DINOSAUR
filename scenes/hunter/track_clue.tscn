@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player/track_clue.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/weapons/clues.glb" id="2"]
+[ext_resource type="Script" path="res://scripts/core/interactable.gd" id="3"]
+
+[sub_resource type="SphereShape3D" id="1"]
+radius = 0.5
+
+[node name="TrackClue" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Models" parent="." instance=ExtResource("2")]
+
+[node name="Interactable" type="Area3D" parent="."]
+position = Vector3(0, 0.15, 0)
+script = ExtResource("3")
+hold_time = 0.45
+max_distance = 3.2
+mode = &"hunter"
+
+[node name="Shape" type="CollisionShape3D" parent="Interactable"]
+shape = SubResource("1")

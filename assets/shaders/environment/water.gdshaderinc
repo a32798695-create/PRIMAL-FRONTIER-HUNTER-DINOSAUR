@@ -102,6 +102,8 @@ void fragment() {
 
 	vec2 canopy = canopy_at(world.xz);
 	float open_sky = mix(0.55, 1.0, canopy.g) * (1.0 - 0.45 * canopy.r);
+	// the last centimetres at the bank melt into the wet ground
+	float melt = smoothstep(0.0, 0.05, depth);
 	ALBEDO = milk * (1.0 - clear) * 1.6 * (1.0 - mirror) * (1.0 - foam) + vec3(0.72, 0.76, 0.76) * foam;
 	float cover = 1.0 - (1.0 - mirror) * clear;
 #if LEVEL >= 2
@@ -112,15 +114,13 @@ void fragment() {
 		bent = SCREEN_UV;       // something stands in front of the water there
 	}
 	vec3 ground = textureLod(screen_map, bent, clamp(depth * 0.5, 0.0, 2.0)).rgb;
-	EMISSION = ground * through * (1.0 - mirror) * (1.0 - foam);
+	EMISSION = ground * through * (1.0 - mirror) * (1.0 - foam) * melt;
 	cover = 1.0;
 #endif
-	// the last centimetres at the bank melt into the wet ground
-	float melt = smoothstep(0.0, 0.05, depth);
 	ALPHA = mix(cover, 1.0, foam) * melt;
-	PREMUL_ALPHA_FACTOR = melt;
+	ALBEDO *= melt;
 	NORMAL = normalize((VIEW_MATRIX * vec4(mix(n, vec3(0.0, 1.0, 0.0), foam * 0.6), 0.0)).xyz);
 	ROUGHNESS = mix(0.06 + 0.10 * smoothstep(15.0, 260.0, away) + 0.06 * power * still, 0.9, foam);
-	SPECULAR = 0.26 * open_sky;
+	SPECULAR = 0.26 * open_sky * melt;
 	AO = mix(1.0, open_sky, 0.8);
 }

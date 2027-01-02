@@ -87,7 +87,8 @@ func _hunt() -> void:
 		return focus[0] != null and (focus[0] as Interactable).name == &"Trophy", 30.0)
 	hold(&"move_forward", false)
 	hold(&"sprint", false)
-	check(near, "the prompt appears beside the animal: %.1f m" % p.global_position.distance_to(beast.global_position))
+	check(near, "the prompt appears beside the animal: %.1f m, offered: %s" % [p.global_position.distance_to(beast.global_position),
+		(focus[0] as Interactable).prompt if is_instance_valid(focus[0]) else "nothing"])
 	await seconds(0.3)
 	await tap_action(&"interact", 2.5)
 	await until(func() -> bool: return Profile.coins > coins, 4.0)

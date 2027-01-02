@@ -293,3 +293,9 @@ REGISTRY = {
     "shell_red": lambda s, **k: flat(s, **{"color": "#8c1f18", "rough": 0.42, "var": 0.12, **k}),
     "lens": lambda s, **k: flat(s, **{"color": "#140d1f", "rough": 0.06, "var": 0.0, **k}),
 }
+
+
+from . import nature  # noqa: E402  (uses the helpers above)
+
+REGISTRY.update({"dung": nature.dung, "bark": nature.bark, "splinter": nature.splinter,
+                  "dung_meat": lambda s, **k: nature.dung(s, **{"color": "#33241a", "fibre": 0.15, "seed": 305, **k})})

@@ -27,12 +27,14 @@ func _start(ids: Array[StringName], distance: float = 20.0) -> void:
 	await seconds(1.0)
 
 
-## Turns the camera so that the crosshair lies on a point.
+## Turns the camera so that the crosshair lies on a point. Hands sway, so the real direction of the camera is corrected a few times.
 func _look_at(p: Vector3) -> void:
-	var d := p - hunter.head.camera.global_position
-	hunter.rotation.y = atan2(-d.x, -d.z)
-	hunter.head.pitch = rad_to_deg(asin(d.normalized().y))
-	await frames(2)
+	for i in 4:
+		var d := (p - hunter.head.camera.global_position).normalized()
+		var f := -hunter.head.camera.global_basis.z
+		hunter.rotation.y += wrapf(atan2(-d.x, -d.z) - atan2(-f.x, -f.z), -PI, PI)
+		hunter.head.pitch += rad_to_deg(asin(d.y) - asin(f.y))
+		await frames(1)
 
 
 func _shoot() -> void:

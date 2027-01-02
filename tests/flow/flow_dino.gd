@@ -104,10 +104,12 @@ func _eat_and_fight(p: Node3D) -> void:
 			await get_tree().process_frame
 		var far := p.global_position.distance_to(foe.global_position)
 		hold(&"move_forward", far > 2.4)
+		hold(&"sprint", far > 2.4)  # a beaten rival runs away
 		if far < 4.0:
-			await tap_action(&"attack", 0.15)
+			await tap_action(&"dino_attack", 0.15)
 		left -= 0.4
 	hold(&"move_forward", false)
+	hold(&"sprint", false)
 	check(not bool(foe.call(&"is_alive")), "the rival is beaten")
 	await seconds(1.0)
 	print("        coins %d -> %d" % [coins, Profile.coins])
