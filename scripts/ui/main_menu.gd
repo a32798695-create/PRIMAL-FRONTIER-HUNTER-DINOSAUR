@@ -35,6 +35,7 @@ func _ready() -> void:
 	Events.profile_loaded.connect(refresh)
 	Events.mission_list_changed.connect(refresh)
 	Events.dinosaur_selected.connect(func(_d: StringName) -> void: _show_character())
+	Events.weapon_selected.connect(func(_slot: int, _w: StringName) -> void: stage.refresh_weapon())
 	refresh()
 	_enter()
 	Audio.play_music(&"music.menu", 2.5)
@@ -146,7 +147,7 @@ func _on_zone_input(event: InputEvent) -> void:
 		if _drag:
 			_dragged = 0.0
 		elif _dragged < 12.0:
-			stage.play_subject(&"roar" if _shown_mode == &"dinosaur" else &"inspect")
+			stage.play_subject()
 	elif event is InputEventMouseMotion and _drag:
 		var x := (event as InputEventMouseMotion).relative.x
 		_dragged += absf(x)
@@ -231,7 +232,7 @@ func _enter() -> void:
 
 func _on_stack_changed(depth: int) -> void:
 	UiAnim.fade(_content, 1.0 if depth == 0 else 0.0, 0.22)
-	stage.set_process(depth == 0 or not stage.has_diorama())
+	stage.set_active(depth == 0)
 	if depth == 0:
 		refresh()
 		_card.refresh()

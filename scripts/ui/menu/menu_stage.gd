@@ -20,6 +20,7 @@ var look: Vector2 = Vector2.ZERO
 var diorama_path: String = DIORAMA
 
 var _backdrop: ForestBackdrop
+var _figure: MenuFigure
 var _diorama: Node3D
 var _camera: Camera3D
 var _attributes: CameraAttributesPractical
@@ -47,6 +48,8 @@ func _ready() -> void:
 	add_child(layer)
 	_backdrop = ForestBackdrop.new()
 	layer.add_child(_backdrop)
+	_figure = MenuFigure.new()
+	layer.add_child(_figure)
 	if ResourceLoader.exists(diorama_path):
 		_loading = diorama_path
 		ResourceLoader.load_threaded_request(diorama_path, "", true)
@@ -60,9 +63,21 @@ func backdrop() -> ForestBackdrop:
 	return _backdrop
 
 
+## Nothing moves while a full screen covers the stage.
+func set_active(on: bool) -> void:
+	set_process(on or not has_diorama())
+	if _diorama == null:
+		_figure.set_active(on)
+
+
 ## Shows the player's character in the foreground. Returns false while there is no model for it.
 func show_subject(kind: Focus, scene_path: String) -> bool:
 	_subject_focus = kind
+	if _diorama == null:
+		if not ResourceLoader.exists(scene_path):
+			return false
+		_figure.show_figure(scene_path, _arm)
+		return true
 	for f: Focus in _subjects:
 		(_subjects[f]["node"] as Node3D).visible = f == kind and _subjects[f]["path"] == scene_path
 	if _diorama == null or scene_path == "" or not ResourceLoader.exists(scene_path):
@@ -82,19 +97,47 @@ func show_subject(kind: Focus, scene_path: String) -> bool:
 	node.global_transform = spot
 	_subjects[kind] = {"node": node, "path": scene_path, "yaw": node.rotation.y}
 	_spin = 0.0
+	_arm(node)
 	return true
 
 
+## The hunter carries the first weapon of the loadout that has a model.
+func refresh_weapon() -> void:
+	if _subjects.has(Focus.HUNTER):
+		_arm(_subjects[Focus.HUNTER]["node"] as Node3D)
+	elif is_instance_valid(_figure.model):
+		_arm(_figure.model)
+
+
+func _arm(node: Node3D) -> void:
+	if not node is HunterPreview:
+		return
+	var hunter := node as HunterPreview
+	for id: StringName in Profile.equipped_weapons + Profile.owned_weapons:
+		var data := Db.weapon(id)
+		if data and ResourceLoader.exists(data.scene_path):
+			if hunter.weapon_id != id:
+				hunter.set_weapon(id)
+			return
+
+
 func turn_subject(radians: float, velocity: float) -> void:
+	if _diorama == null:
+		_figure.turn(radians, velocity)
 	_spin += radians
 	_spin_speed = velocity
 
 
-func play_subject(action: StringName) -> void:
-	if _subjects.has(_subject_focus):
-		var node: Node3D = _subjects[_subject_focus]["node"]
-		if node.has_method(&"play_action"):
-			node.call(&"play_action", action)
+func play_subject() -> void:
+	var node: Node3D = _subjects[_subject_focus]["node"] if _subjects.has(_subject_focus) else _figure.model
+	if not is_instance_valid(node):
+		return
+	if node is HunterPreview:
+		(node as HunterPreview).play([&"rifle_look", &"rifle_aim", &"wave"].pick_random() as StringName)
+		Audio.play_2d(&"player.crouch", 2.0)
+	elif node.has_method(&"play_action"):
+		node.call(&"play_action", &"roar")
+		Audio.play_2d(StringName("dino.%s.roar" % Profile.selected_dinosaur), -4.0)
 
 
 func _process(delta: float) -> void:
@@ -104,6 +147,8 @@ func _process(delta: float) -> void:
 	_look = _look.lerp(look, 1.0 - exp(-3.0 * delta))
 	if _diorama == null:
 		_backdrop.look = look
+		_figure.look = look
+		_figure.closeness = 0.0 if focus == Focus.WIDE else 1.0
 		return
 	_move_camera(delta)
 	_move_wanderer(delta)
@@ -146,6 +191,8 @@ func _enter(scene: Node3D) -> void:
 	# Two frames so that the first expensive one is hidden behind the painting.
 	await get_tree().process_frame
 	await get_tree().process_frame
+	_figure.hide()
+	_figure.set_active(false)
 	var tw := create_tween()
 	tw.tween_property(_backdrop, "modulate:a", 0.0, 1.6).set_trans(Tween.TRANS_SINE)
 	tw.tween_callback(func() -> void:

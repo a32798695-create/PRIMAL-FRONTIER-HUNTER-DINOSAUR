@@ -78,7 +78,8 @@ def bed(seconds, seam=3.0):
             x = both(lambda r: make(r, seconds + seam), rng)
             m = 0.22
             x = np.stack([x[0] + m * x[1], x[1] + m * x[0]])
-            return loop(x, seam)
+            # Rumble below the range of phones and most headphones only eats level.
+            return loop(butter(x, 85, "high", 1), seam)
         return run
     return wrap
 
