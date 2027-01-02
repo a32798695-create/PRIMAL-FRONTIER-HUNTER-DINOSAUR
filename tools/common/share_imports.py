@@ -28,7 +28,7 @@ taken = open_left = 0
 for folder, dirs, files in os.walk(ROOT):
     dirs[:] = [d for d in dirs if not d.startswith(".") and d != "builds"]
     for f in files:
-        if not f.endswith(".import"):
+        if not f.endswith(".import") or f.endswith(".glsl.import"):  # shaders may include other files, and compile at once
             continue
         rel = os.path.relpath(os.path.join(folder, f), ROOT)
         source = rel[:-7]

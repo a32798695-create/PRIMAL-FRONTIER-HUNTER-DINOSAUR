@@ -3,6 +3,8 @@
 class_name World
 extends WorldBase
 
+const BENDERS: Array[StringName] = [&"grass_bender_0", &"grass_bender_1", &"grass_bender_2", &"grass_bender_3"]
+
 ## The land is read on first use: the game asks for places and heights before build() to choose where to start.
 var data: WorldData:
 	get:
@@ -15,6 +17,8 @@ var sky: SkyDirector
 var terrain: TerrainRenderer
 var ground: TerrainCollision
 var water: WaterSurfaces
+var places: BuiltPlaces
+var caves: Caves
 var vegetation: Vegetation
 var grass: GrassField
 
@@ -49,6 +53,15 @@ func build(focus: Vector3) -> void:
 	water.name = "Water"
 	add_child(water)
 	water.setup(heights)
+	await _step(0.35, "Pitching the camps")
+	places = BuiltPlaces.new()
+	places.name = "Places"
+	add_child(places)
+	places.setup(load("res://data/world/places.res"))
+	caves = Caves.new()
+	caves.name = "Caves"
+	add_child(caves)
+	caves.setup(load("res://data/world/caves.res"))
 	await _step(0.4, "Growing the forest")
 	vegetation = Vegetation.new()
 	vegetation.name = "Vegetation"
@@ -71,7 +84,7 @@ func set_focus_node(node: Node3D) -> void:
 	_focus = node
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not is_world_ready:
 		return
 	if is_instance_valid(_focus) and _focus.is_inside_tree():
@@ -81,6 +94,8 @@ func _process(_delta: float) -> void:
 	terrain.update(eye)
 	vegetation.update(eye, _focus_point)
 	grass.update(eye)
+	places.update(eye, delta)
+	_update_benders(eye)
 	if not _ground_done:
 		_ground_done = not ground.build_next()
 
@@ -116,6 +131,7 @@ func cover(x: float, z: float) -> float:
 func obstacles_near(x: float, z: float, radius: float) -> PackedVector3Array:
 	var out := PackedVector3Array()
 	vegetation.trunks_near(x, z, radius, out)
+	places.circles_near(x, z, radius, out)
 	return out
 
 
@@ -138,6 +154,25 @@ func _index_pois() -> void:
 		_pois_by_kind[k].append(p)
 
 
+## Hands the four nearest bodies of group "grass_benders" to the grass and fern shaders.
+func _update_benders(eye: Vector3) -> void:
+	var near: Array[Node3D] = []
+	for n: Node in get_tree().get_nodes_in_group(&"grass_benders"):
+		if n is Node3D and (n as Node3D).global_position.distance_squared_to(eye) < 3600.0:
+			near.append(n)
+	if near.size() > 4:
+		near.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.global_position.distance_squared_to(eye) < b.global_position.distance_squared_to(eye))
+	for i in 4:
+		var v := Vector4(0.0, -9999.0, 0.0, 0.0)
+		if i < near.size():
+			var p := near[i].global_position
+			var r: float = near[i].get_meta(&"bend_radius", 0.0)
+			if r <= 0.0:
+				r = float(near[i].call(&"get_body_radius")) * 1.3 if near[i].has_method(&"get_body_radius") else 0.8
+			v = Vector4(p.x, p.y, p.z, r)
+		RenderingServer.global_shader_parameter_set(BENDERS[i], v)
+
+
 func _step(ratio: float, label: String) -> void:
 	load_progress.emit(ratio, label)
 	await get_tree().process_frame
@@ -147,5 +182,7 @@ func _on_graphics_changed() -> void:
 	sky.apply_graphics()
 	terrain.apply_graphics()
 	water.apply_graphics()
+	places.apply_graphics()
+	caves.apply_graphics()
 	vegetation.apply_graphics()
 	grass.apply_graphics()

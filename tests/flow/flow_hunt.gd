@@ -57,8 +57,8 @@ func _hunt() -> void:
 	if not check(group.size() == 1, "an animal stands in front of the hunter"):
 		return
 	var beast := group[0] as Node3D
-	# the basic rifle needs many hits for a tyrant; the animal of this test is already weakened
-	beast.set(&"health", 120.0)
+	# the basic rifle needs many hits for a tyrant, and people of the camp may join in: here the first hit decides
+	beast.set(&"health", 25.0)
 	var coins := Profile.coins
 	var shots := [0]
 	Events.weapon_fired.connect(func(_d: WeaponData, _o: Vector3) -> void: shots[0] += 1)
@@ -87,7 +87,8 @@ func _hunt() -> void:
 		return focus[0] != null and (focus[0] as Interactable).name == &"Trophy", 30.0)
 	hold(&"move_forward", false)
 	hold(&"sprint", false)
-	check(near, "the prompt appears beside the animal: %.1f m" % p.global_position.distance_to(beast.global_position))
+	check(near, "the prompt appears beside the animal: %.1f m, offered: %s" % [p.global_position.distance_to(beast.global_position),
+		(focus[0] as Interactable).prompt if is_instance_valid(focus[0]) else "nothing"])
 	await seconds(0.3)
 	await tap_action(&"interact", 2.5)
 	await until(func() -> bool: return Profile.coins > coins, 4.0)

@@ -46,6 +46,25 @@ def centre(a):
     return 0.25 * (a[:-1, :-1] + a[1:, :-1] + a[:-1, 1:] + a[1:, 1:])
 
 
+def cave_dark(X, Z):
+    """1 deep inside a cave, 0 at its mouth and everywhere outside (same falloff as gen_caves.py)."""
+    with open(os.path.join(OUT, "vectors.pkl"), "rb") as f:
+        caves = pickle.load(f)["caves"]
+    out = np.zeros_like(X, dtype=np.float32)
+    for c in caves.values():
+        cur = np.asarray(c["curve"])
+        s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(cur[:, :2], axis=0).T))])
+        box = (X > cur[:, 0].min() - 16) & (X < cur[:, 0].max() + 16) & (Z > cur[:, 1].min() - 16) & (Z < cur[:, 1].max() + 16)
+        d = np.hypot(X[box][:, None] - cur[None, :, 0], Z[box][:, None] - cur[None, :, 1])
+        k = d.argmin(1)
+        half = cur[k, 2]
+        day = np.clip(1 - s[k] / (5.0 + 1.6 * half), 0, 1) ** 1.4
+        if c["open_end"]:
+            day = np.maximum(day, np.clip(1 - (s[-1] - s[k]) / (5.0 + 1.6 * half), 0, 1) ** 1.4)
+        out[box] = np.maximum(out[box], np.where(d.min(1) < half + 1.5, 1 - day, 0.0))
+    return out
+
+
 def main():
     os.makedirs(PACK, exist_ok=True)
     os.makedirs(os.path.join(TEX, "terrain"), exist_ok=True)
@@ -107,7 +126,8 @@ def main():
     np.save(os.path.join(OUT, "sky_visibility.npy"), vis)
     canopy = np.load(os.path.join(OUT, "canopy.npy")) if os.path.exists(os.path.join(OUT, "canopy.npy")) else ndimage.gaussian_filter(maps["forest"], 4.0)[1:-1:2, 1:-1:2]
     vis2 = ndimage.zoom(vis, 2, order=1)
-    img = np.stack([canopy, vis2, np.zeros_like(vis2)], -1)
+    c = np.arange(1024) * 2.0 - 1023.0
+    img = np.stack([canopy, vis2, cave_dark(*np.meshgrid(c, c))], -1)
     p = os.path.join(TEX, "terrain/canopy.webp")
     Image.fromarray((np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8)).save(p, lossless=True, quality=60, method=4)
     flat_import(p, mode=0, border=False)
