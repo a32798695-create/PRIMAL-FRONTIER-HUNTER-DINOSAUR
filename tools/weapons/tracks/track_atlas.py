@@ -35,7 +35,8 @@ def dot(x, y, r, sx=1.0, sy=1.0, deg=0.0):
 def chain(points, radii):
     """Round pads along a line through the points."""
     p, r = np.array(points, float), np.array(radii, float)
-    t, s = np.linspace(0, 1, len(p)), np.linspace(0, 1, 26)
+    way = np.hypot(*np.diff(p, axis=0).T).sum()
+    t, s = np.linspace(0, 1, len(p)), np.linspace(0, 1, max(26, int(way / max(r.mean() * 0.16, 0.002))))
     d = np.full((N, N), 9.0)
     for x, y, q in zip(np.interp(s, t, p[:, 0]), np.interp(s, t, p[:, 1]), np.interp(s, t, r)):
         d = np.minimum(d, np.hypot(X - x, Y - y) - q)
@@ -141,10 +142,11 @@ def cells():
     w = np.clip(-web / 0.05, 0, 1)
     yield np.minimum(h, np.where(h < 0.05, -w * 0.30, h)), np.maximum(c, np.clip(-web / 0.03, 0, 1) * 0.75)
     # 10 tyrannosaurus: massive toes, deep heel
-    yield press(*theropod(31, 0.275, 0.215, 0.074, 0.047, 0.070, 0.098, heel_y=-0.19, hallux=0.05), 1.15, 0.040, 0.030, seed=21)
+    yield press(*theropod(33, 0.265, 0.215, 0.088, 0.060, 0.062, 0.108, heel_y=-0.19, hallux=0.04), 1.15, 0.045, 0.032, seed=21)
     # 11 brachiosaurus: round hind foot, crescent of the front foot before it
     pes = round_foot((dot(0, -0.13, 0.165, 1.0, 1.12), dot(0, -0.14, 0.11)), [((x, 0.00), g, 0.075, 0.034, 0.018, 0, 0.026, 1) for x, g in ((-0.085, -28), (-0.025, -14), (0.035, 0))], 0.020)
-    ring = np.maximum(np.abs(np.hypot(X, (Y - 0.19) * 1.05) - 0.105) - 0.042, -(Y - 0.165))
+    arc = [(np.sin(np.radians(g)) * 0.105, 0.20 + np.cos(np.radians(g)) * 0.100) for g in range(-105, 106, 15)]
+    ring = chain(arc, [0.022 + 0.030 * np.sin(np.pi * i / (len(arc) - 1)) for i in range(len(arc))])
     yield press(np.minimum(pes[0], ring), np.minimum(pes[1], ring + 0.02), 1.05, 0.045, 0.030, seed=22)
     # 12 hunter's boot with lugs
     sole = smin(dot(0.008, 0.13, 0.098, 0.98, 1.72), dot(-0.004, -0.20, 0.078, 0.92, 1.35), 0.07)
