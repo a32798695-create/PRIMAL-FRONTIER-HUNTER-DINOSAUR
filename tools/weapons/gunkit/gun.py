@@ -6,6 +6,10 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 from .mesh import Shape, material
+from .motion import Clip
+
+
+NOMINAL_RADIUS = 0.018
 
 
 class Part:
@@ -29,12 +33,16 @@ class Gun:
         self.features = []
         self.paint = {}
         self.view = {}
-        self.anims = {}
         self.points = {}
+        self.costs = []
+        self.holds = {}
+        self.clips = {}
+        self.rest_holds = {"R": "grip", "L": "forend"}
 
     def part(self, name, *shapes, pivot=(0, 0, 0), texel=1.0, hidden=False):
         """Adds shapes as one node. pivot is its origin in gun space. hidden parts start invisible (hand-held rounds)."""
         first = shapes[0]
+        self.costs += [(name, s.tris(), s.obj.data.materials[0].name, s.bounds()) for s in shapes]
         if len(shapes) > 1:
             first.join(*shapes[1:])
         if name in self.parts:
@@ -48,6 +56,26 @@ class Gun:
         x = f.cross(Vector(up)).normalized()
         u = x.cross(f)
         self.markers[name] = (np.array(pos, float), np.array([x, f, u]).T)
+
+    def clip(self, name, length, loop=False):
+        """New animation, see motion.py"""
+        return Clip(self, name, length, loop)
+
+    def hold(self, name, hand, center, axis, palm, radius=0.018, part="", pose="pose_grip", spread=0.0):
+        """How a hand ("R" or "L") holds something: see docs/handoff/3_hunter.md.
+
+        center  middle of the gripped bar, axis  along the bar from the little finger to the index finger,
+        palm    direction from the palm to the bar, radius  of the bar at this place,
+        part    moving part that carries the hold ("" = the gun), spread  0..1 opens the fingers towards pose_flat
+        """
+        up = Vector(axis).normalized()
+        side = Vector(palm)
+        side = (side - up * side.dot(up)).normalized()
+        right = -side if hand == "R" else side
+        fwd = up.cross(right)
+        # the rig has one fixed distance from palm to bar (NOMINAL_RADIUS); thicker bars push the hand outwards
+        pos = np.array(center, float) - np.array(side) * (radius - NOMINAL_RADIUS)
+        self.holds[name] = {"hand": hand, "pos": pos, "rot": np.array([right, fwd, up]).T, "part": part, "pose": pose, "spread": spread}
 
     def tri_count(self):
         return sum(p.shape.tris() for p in self.parts.values())
@@ -91,6 +119,11 @@ class Gun:
             p.cn = cn.reshape(-1, 3, 3)
             p.tri_mat = np.array([names[i] for i in mi]) if nt else np.array([])
         return self
+
+    def report_costs(self, n=16):
+        """The most expensive shapes, to see where triangles go."""
+        for name, t, mat, (lo, hi) in sorted(self.costs, key=lambda c: -c[1])[:n]:
+            print("   %5d  %-8s %-12s y %.3f..%.3f  z %.3f..%.3f" % (t, name, mat, lo[1], hi[1], lo[2], hi[2]))
 
     def report(self):
         lo = np.min([p.v.min(0) for p in self.parts.values()], 0)

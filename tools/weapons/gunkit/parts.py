@@ -113,7 +113,7 @@ def trigger_guard(y_front=0.040, y_rear=-0.040, z_top=-0.046, drop=0.036, w=0.01
     pts += [(y_front - 0.001, z_top - drop * 0.30), (y_front - 0.008, z_top - drop * 0.80), (c + 0.006, z_top - drop),
             (c - 0.012, z_top - drop * 0.98), (y_rear + 0.010, z_top - drop * 0.68), (y_rear, z_top - drop * 0.22),
             (y_rear - 0.008, z_top - 0.001), (y_rear - 0.008 - tang, z_top + tang * 0.10)]
-    path = spline3([(0, p[0], p[1]) for p in pts], 40)
+    path = spline3([(0, p[0], p[1]) for p in pts], 26)
     widths = Track1D([(0, 1.0), (0.25, 0.92), (0.5, 0.82), (0.75, 0.9), (1.0, 1.0)])
     rings = []
     tan = np.gradient(path, axis=0)
@@ -122,7 +122,7 @@ def trigger_guard(y_front=0.040, y_rear=-0.040, z_top=-0.046, drop=0.036, w=0.01
         nrm = np.array([0, -tan[i][2], tan[i][1]])
         k = float(widths(i / (len(path) - 1)))
         ring = []
-        for u, v in rounded_rect(w * k, t, t * 0.42, 2):
+        for u, v in rounded_rect(w * k, t, t * 0.42, 1):
             ring.append(p + np.array([u, 0, 0]) + nrm * v)
         rings.append(ring)
     return loft(rings, mat)

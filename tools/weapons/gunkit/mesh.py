@@ -202,6 +202,16 @@ class Shape:
             return m
         return self._apply(setup)
 
+    def subdivide_y(self, stations):
+        """Cuts edge loops across the mesh at the given y positions, so that it can be bent afterwards."""
+        bm = bmesh.new()
+        bm.from_mesh(self.obj.data)
+        for y in stations:
+            bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-6, plane_co=(0, y, 0), plane_no=(0, 1, 0))
+        bm.to_mesh(self.obj.data)
+        bm.free()
+        return self
+
     def join(self, *others):
         """Puts meshes into one object without a boolean (overlapping shells are fine)."""
         bm = bmesh.new()

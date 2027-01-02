@@ -24,10 +24,14 @@ def main():
     ap.add_argument("--size", type=int, default=2048)
     ap.add_argument("--draft", action="store_true", help="1024 textures, little sampling")
     ap.add_argument("--no-paint", action="store_true", help="keep the textures (only when the geometry did not change)")
+    ap.add_argument("--meta", action="store_true", help="only markers, hand holds and animations")
     a = ap.parse_args()
     t = time.time()
     reset_scene()
     gun = importlib.import_module("guns." + a.gun).build()
+    if a.meta:
+        export.meta(gun, os.path.join(HERE, "out", gun.id + ".json"))
+        return
     gun.finalize()
     gun.report()
     size = 1024 if a.draft else a.size

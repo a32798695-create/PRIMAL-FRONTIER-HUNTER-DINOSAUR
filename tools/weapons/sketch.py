@@ -21,6 +21,7 @@ def main():
     gun = importlib.import_module("guns." + gun_id).build()
     gun.finalize()
     gun.report()
+    gun.report_costs()
     print("built in %.1f s" % (time.time() - t))
     views = [v for v in sketch.standard_views(gun) if only is None or v[0] in only]
     sketch.setup(20)

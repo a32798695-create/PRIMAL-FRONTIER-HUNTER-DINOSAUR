@@ -6,6 +6,7 @@ import os
 import bpy
 import numpy as np
 
+from .motion import bake_all
 from .paint import SPECIAL
 
 GODOT = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], float)  # Blender axes -> Godot axes
@@ -75,11 +76,20 @@ def glb(gun, path):
 
 def meta(gun, path):
     """Markers, pivots, view numbers and baked animations for tools/weapons/build_scenes.gd"""
-    d = {"id": gun.id, "parts": {}, "markers": {}, "view": gun.view, "anims": gun.anims}
+    view = dict(gun.view)
+    hip = view.pop("hip", {"pos": (0.115, 0.285, -0.128), "rot": (0, 0, 0)})
+    view["hip_pos"] = to_godot(hip["pos"])
+    view["hip_rot"] = [hip["rot"][0], hip["rot"][2], -hip["rot"][1]]  # Godot euler: x pitch, y yaw, z roll
+    d = {"id": gun.id, "parts": {}, "markers": {}, "view": view, "anims": bake_all(gun)}
     for p in gun.parts.values():
         d["parts"][p.name] = {"hidden": p.hidden, "pivot": to_godot(p.pivot)}
     for k, (pos, m) in gun.markers.items():
         d["markers"][k] = {"pos": to_godot(pos), "rot": quat(basis_to_godot(m))}
+    for side, name in gun.rest_holds.items():
+        h = gun.holds.get(name)
+        if h:
+            d["markers"]["Grip" + side] = {"pos": to_godot(h["pos"]), "rot": quat(basis_to_godot(h["rot"]))}
+            d["hands"] = {**d.get("hands", {}), side: {"pose": h["pose"], "spread": h["spread"]}}
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as f:
         json.dump(d, f, separators=(",", ":"), default=float)

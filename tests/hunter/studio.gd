@@ -12,11 +12,13 @@ func _ready() -> void:
 	e.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
 	var m := ProceduralSkyMaterial.new()
-	m.sky_top_color = Color(0.16, 0.20, 0.25)
-	m.sky_horizon_color = Color(0.50, 0.52, 0.52)
-	m.ground_horizon_color = Color(0.20, 0.19, 0.17)
-	m.ground_bottom_color = Color(0.05, 0.05, 0.045)
-	m.sky_energy_multiplier = 1.1
+	# like a forest clearing: bright sky, pale horizon, dark warm ground
+	m.sky_top_color = Color(0.30, 0.40, 0.52)
+	m.sky_horizon_color = Color(0.62, 0.64, 0.62)
+	m.sky_curve = 0.25
+	m.ground_horizon_color = Color(0.36, 0.35, 0.30)
+	m.ground_bottom_color = Color(0.17, 0.16, 0.12)
+	m.ground_curve = 0.12
 	sky.sky_material = m
 	e.sky = sky
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY

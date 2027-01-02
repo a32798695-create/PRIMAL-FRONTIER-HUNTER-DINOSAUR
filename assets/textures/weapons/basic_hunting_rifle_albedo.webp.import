@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c87retuo5555f"
-path.s3tc="res://.godot/imported/basic_hunting_rifle_albedo.webp-9b39a1af39fd53b656d9e61b9b973dc6.s3tc.ctex"
-path.etc2="res://.godot/imported/basic_hunting_rifle_albedo.webp-9b39a1af39fd53b656d9e61b9b973dc6.etc2.ctex"
+uid="uid://dvu5cdkwqee1p"
+path.bptc="res://.godot/imported/basic_hunting_rifle_albedo.webp-9b39a1af39fd53b656d9e61b9b973dc6.bptc.ctex"
+path.astc="res://.godot/imported/basic_hunting_rifle_albedo.webp-9b39a1af39fd53b656d9e61b9b973dc6.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -13,12 +13,12 @@ metadata={
 [deps]
 
 source_file="res://assets/textures/weapons/basic_hunting_rifle_albedo.webp"
-dest_files=["res://.godot/imported/basic_hunting_rifle_albedo.webp-9b39a1af39fd53b656d9e61b9b973dc6.s3tc.ctex", "res://.godot/imported/basic_hunting_rifle_albedo.webp-9b39a1af39fd53b656d9e61b9b973dc6.etc2.ctex"]
+dest_files=["res://.godot/imported/basic_hunting_rifle_albedo.webp-9b39a1af39fd53b656d9e61b9b973dc6.bptc.ctex", "res://.godot/imported/basic_hunting_rifle_albedo.webp-9b39a1af39fd53b656d9e61b9b973dc6.astc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

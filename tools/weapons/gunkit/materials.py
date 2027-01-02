@@ -108,11 +108,11 @@ def steel(s, color="#3c4048", worn="#a8a399", rough=0.34, worn_rough=0.34, wear=
         o.r += ln * turned * 0.06
     nz = fbm(s.p, 95, 4, seed=seed + 6) * 0.65 + fbm(s.p, 480, 2, seed=seed + 7) * 0.25
     if wear > 0:
-        k = smooth(0.62, 0.95, s.edge * (0.45 + 0.7 * wear) + nz * (0.35 + 0.65 * wear) - 0.06)
-        o.blend(k * 0.92, lin(worn) * (1 + 0.15 * b2 + 0.10 * br)[:, None], worn_rough + 0.06 * b2)
-        # handling polishes exposed areas: thinner finish, slightly brighter
-        rub = smooth(0.1, 0.9, fbm(s.p, 16, 4, seed=seed + 8) + 0.5 * wear - 0.2) * smooth(0.55, 0.95, s.ao) * 0.30 * wear
-        o.blend(rub, lin(worn) * 0.55, worn_rough + 0.05)
+        # long handling first thins the finish to a grey brown patina, bare metal only shows where it is really rubbed
+        rub = smooth(-0.15, 0.85, fbm(s.p, (20, 9, 20), 4, seed=seed + 8) + 0.55 * wear - 0.15 + 0.35 * s.edge) * smooth(0.45, 0.95, s.ao) * wear
+        o.blend(rub * 0.55, mix(lin(worn) * 0.42, lin(patina) * 1.25, 0.45 + 0.35 * b2), worn_rough + 0.08)
+        k = smooth(0.70, 1.02, s.edge * (0.42 + 0.62 * wear) + nz * (0.55 + 0.75 * wear) - 0.05)
+        o.blend(k * 0.80, lin(worn) * (0.80 + 0.15 * b2 + 0.10 * br)[:, None], worn_rough + 0.04 + 0.06 * b2)
     if scratches > 0:
         o.blend(s.fine * 0.45 * scratches, lin(worn), worn_rough + 0.05, None, -2.0e-5)
         o.blend(s.deep * 0.70 * scratches, lin(worn), worn_rough + 0.03, None, -5.0e-5)
@@ -275,7 +275,7 @@ REGISTRY = {
     "walnut_dark": lambda s, **k: walnut(s, **{"light": "#4a2f1c", "mid": "#332013", "dark": "#1a0f09", "wear": 0.1, "scratches": 0.0, **k}),
     "wood_ebony": lambda s, **k: walnut(s, **{"light": "#33261e", "mid": "#1f1612", "dark": "#0d0907", "rings": 0.4, "rough": 0.3, "wear": 0.2,
                                               "dents": 0.1, "scratches": 0.3, **k}),
-    "steel_blued": lambda s, **k: steel(s, **{"color": "#3b3d42", "tint": "#343a46", **k}),
+    "steel_blued": lambda s, **k: steel(s, **{"color": "#55575c", "tint": "#454c5c", **k}),
     "steel_park": lambda s, **k: steel(s, **{"color": "#454745", "rough": 0.56, "worn": "#99968c", "worn_rough": 0.4, "wear": 0.35, "brushed": 0.1, **k}),
     "steel_worn": lambda s, **k: steel(s, **{"color": "#6a6862", "worn": "#b9b4a8", "rough": 0.46, "wear": 0.7, "rust": 0.35, "blotch": 0.6, **k}),
     "steel_bare": lambda s, **k: steel(s, **{"color": "#b4b1aa", "worn": "#d0cdc6", "rough": 0.27, "wear": 0.4, "turned": 1.0, "blotch": 0.18, **k}),

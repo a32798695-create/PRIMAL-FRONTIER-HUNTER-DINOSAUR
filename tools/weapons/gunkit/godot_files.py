@@ -4,7 +4,7 @@ import os
 from .paint import SPECIAL
 
 TEX = {
-    "albedo": {"compress/mode": 2, "compress/high_quality": "false", "compress/normal_map": 2, "roughness/mode": 1},
+    "albedo": {"compress/mode": 2, "compress/high_quality": "true", "compress/normal_map": 2, "roughness/mode": 1},
     "normal": {"compress/mode": 2, "compress/high_quality": "false", "compress/normal_map": 1, "roughness/mode": 1},
     "orm": {"compress/mode": 2, "compress/high_quality": "false", "compress/normal_map": 2, "roughness/mode": 1},
 }
@@ -15,7 +15,7 @@ def texture_import(path, tag):
     dst = path + ".import"
     if os.path.exists(dst):
         return
-    p = {"mipmaps/generate": "true", "process/fix_alpha_border": "false", "detect_3d/compress_to": 0, **TEX[tag]}
+    p = {"mipmaps/generate": "true", "process/fix_alpha_border": "false", "process/size_limit": 0, "detect_3d/compress_to": 0, **TEX[tag]}
     with open(dst, "w") as f:
         f.write('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[params]\n\n')
         for k, v in p.items():
