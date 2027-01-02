@@ -14,7 +14,12 @@ find "$ROOT/assets" -name "*.glslinc" | while read -r inc; do
     if [ -f "$res" ] && [ "$inc" -nt "$res" ]; then rm -f "$res" "${res%.res}.md5"; fi
   done
 done
-python3 "$ROOT/tools/common/share_imports.py"
-"$ROOT/tools/common/heavy.sh" timeout "${1:-540}" godot --headless --path "$ROOT" --import 2>&1 9>&- \
+SHARED=$(python3 "$ROOT/tools/common/share_imports.py")
+echo "$SHARED"
+# a handful of files needs no slot in the queue of heavy jobs
+LEFT=$(echo "$SHARED" | sed -n 's/.* \([0-9]*\) left to import.*/\1/p')
+QUEUE="$ROOT/tools/common/heavy.sh"
+if [ "${LEFT:-99}" -le 6 ]; then QUEUE="nice -n 5"; fi
+$QUEUE timeout "${1:-540}" godot --headless --path "$ROOT" --import 2>&1 9>&- \
   | grep -E "ERROR|WARNING|error|Parse|at:|GDScript" | grep -vE "ALSA|first_scan|update_scripts" | sort | uniq -c | sort -rn | head -60
 echo "import finished"
