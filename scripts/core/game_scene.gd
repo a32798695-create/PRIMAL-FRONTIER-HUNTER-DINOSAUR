@@ -47,6 +47,8 @@ func _build() -> void:
 	world.build(spawn["position"])
 	while not world.is_world_ready:
 		await get_tree().process_frame
+	# a world may know its places only after it has been built
+	spawn = _spawn_point()
 	load_progress.emit(0.82, "Waking the forest")
 	await get_tree().process_frame
 	var player := _spawn_player(spawn)
@@ -70,7 +72,7 @@ func _spawn_point() -> Dictionary:
 	var kind: StringName = &"spawn_dinosaur" if mode == Game.MODE_DINOSAUR else &"spawn_hunter"
 	var points := world.pois(kind)
 	if points.is_empty():
-		return {"position": Vector3(0, world.height(0, 0), 0), "yaw": 0.0}
+		return {"position": Vector3(0, world.height(0, 0) if world.is_world_ready else 0.0, 0), "yaw": 0.0}
 	if mode == Game.MODE_DINOSAUR:
 		for p: Dictionary in points:
 			var wanted: Variant = (p.get("data", {}) as Dictionary).get("species", "")
