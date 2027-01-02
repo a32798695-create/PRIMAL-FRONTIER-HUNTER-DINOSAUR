@@ -1,7 +1,13 @@
 #!/bin/bash
 # Imports all resources of the project this script belongs to (needed after adding textures, models or sounds and after a
-# fresh checkout). Prints only problems. Usage: tools/common/import.sh [timeout_s]
+# fresh checkout or a merge). Takes finished results from the other checkouts on this machine first: that saves minutes, because every
+# big texture is compressed only once. Prints only problems. Usage: tools/common/import.sh [timeout_s]
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-"$ROOT/tools/common/heavy.sh" timeout "${1:-540}" godot --headless --path "$ROOT" --import 2>&1 \
+# one import per project at a time: a second one waits and then finds everything done
+mkdir -p "$ROOT/.godot"
+exec 9>"$ROOT/.godot/import.lock"
+flock 9
+python3 "$ROOT/tools/common/share_imports.py"
+"$ROOT/tools/common/heavy.sh" timeout "${1:-540}" godot --headless --path "$ROOT" --import 2>&1 9>&- \
   | grep -E "ERROR|WARNING|error|Parse|at:|GDScript" | grep -vE "ALSA|first_scan|update_scripts" | sort | uniq -c | sort -rn | head -60
 echo "import finished"
