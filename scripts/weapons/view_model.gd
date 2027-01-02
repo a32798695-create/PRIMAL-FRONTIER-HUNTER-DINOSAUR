@@ -42,6 +42,8 @@ var _inertia := Spring3.new(2.4, 0.55)
 var _kick_pos := Spring3.new(6.0, 0.50)
 var _kick_rot := Spring3.new(4.6, 0.46)
 var _rng := RandomNumberGenerator.new()
+var _flash: Node3D
+var _flash_left: float = 0.0
 
 
 func setup(head: HunterCamera, motor: HunterMotor, vitals: HunterVitals) -> void:
@@ -96,6 +98,12 @@ func kick() -> void:
 	_kick_rot.kick(Vector3(up * 52.0, side * 34.0, _rng.randf_range(-1.0, 1.0) * up * 20.0))
 
 
+## Keeps the muzzle flash at the muzzle while it is visible; smoke that has left it stays behind in the world.
+func show_flash(effect: Node3D) -> void:
+	_flash = effect
+	_flash_left = 0.08
+
+
 ## Where the muzzle appears in the world. The weapon is drawn with its own field of view, so effects must be moved to match the picture.
 func muzzle_point() -> Vector3:
 	return _apparent(weapon.muzzle.global_position) if weapon != null else _head.camera.global_position
@@ -130,6 +138,9 @@ func update(delta: float) -> void:
 	weapon.transform = pose * _recoil(delta)
 	arms.visible = weapon.visible
 	arms.update(delta)
+	_flash_left -= delta
+	if _flash_left > 0.0 and is_instance_valid(_flash):
+		_flash.global_position = muzzle_point()
 
 
 func _update_states(delta: float) -> void:

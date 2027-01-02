@@ -14,6 +14,10 @@ const DEATH_FEE := 0.05
 @onready var interaction: HunterInteraction = $Interaction
 @onready var head: HunterCamera = $Head
 @onready var flashlight: Flashlight = $Head/Camera3D/Flashlight
+@onready var view_model: ViewModel = $Head/Camera3D/ViewModel
+@onready var weapons: WeaponController = $Weapons
+@onready var projectiles: Projectiles = $Projectiles
+@onready var shells: ShellEjector = $Shells
 
 ## False while a menu, a cut or death owns the player.
 var controls_enabled: bool = true
@@ -28,6 +32,8 @@ func _ready() -> void:
 	exposure.setup(motor)
 	head.setup(self, motor, vitals)
 	interaction.setup(self, head.camera)
+	view_model.setup(head, motor, vitals)
+	weapons.setup(self, view_model, projectiles)
 	motor.landed.connect(vitals.fall)
 	motor.jumped.connect(vitals.jump_effort)
 	motor.stance_toggled.connect(_on_stance_toggled)
@@ -46,6 +52,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		Audio.play_2d(&"player.crouch", -6.0)
 	elif event.is_action_pressed(&"flashlight"):
 		flashlight.toggle()
+	else:
+		weapons.handle_input(event)
 
 
 func _physics_process(delta: float) -> void:
@@ -59,6 +67,7 @@ func _physics_process(delta: float) -> void:
 	head.remember_tick()
 	vitals.tick(delta, motor.sprinting and motor.ground_speed > 1.0, motor.swimming)
 	exposure.tick(delta, flashlight.on)
+	weapons.physics_update(delta)
 	if _respawn_in > 0.0:
 		_respawn_in -= delta
 		if _respawn_in <= 0.0:
@@ -68,6 +77,7 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	head.update(delta)
 	flashlight.update(delta, head.look_delta)
+	weapons.update(delta, can_act())
 	interaction.update(delta, can_act())
 
 

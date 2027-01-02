@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/hunter.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/player/hunter_motor.gd" id="2"]
@@ -9,6 +9,10 @@
 [ext_resource type="Script" path="res://scripts/player/hunter_camera.gd" id="7"]
 [ext_resource type="Script" path="res://scripts/player/flashlight.gd" id="8"]
 [ext_resource type="Script" path="res://scripts/core/hitbox.gd" id="9"]
+[ext_resource type="Script" path="res://scripts/weapons/view_model.gd" id="10"]
+[ext_resource type="Script" path="res://scripts/weapons/weapon_controller.gd" id="11"]
+[ext_resource type="Script" path="res://scripts/weapons/projectiles.gd" id="12"]
+[ext_resource type="Script" path="res://scripts/weapons/shell_ejector.gd" id="13"]
 
 [sub_resource type="CapsuleShape3D" id="capsule"]
 resource_local_to_scene = true
@@ -89,3 +93,17 @@ spot_attenuation = 1.1
 spot_angle = 27.0
 spot_angle_attenuation = 0.7
 script = ExtResource("8")
+
+[node name="ViewModel" type="Node3D" parent="Head/Camera3D"]
+script = ExtResource("10")
+
+[node name="Weapons" type="Node" parent="."]
+script = ExtResource("11")
+
+[node name="Projectiles" type="Node3D" parent="."]
+top_level = true
+script = ExtResource("12")
+
+[node name="Shells" type="Node3D" parent="."]
+top_level = true
+script = ExtResource("13")
