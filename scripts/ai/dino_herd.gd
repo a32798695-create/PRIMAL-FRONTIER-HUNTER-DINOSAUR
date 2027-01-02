@@ -22,6 +22,8 @@ var alarm_source: Node3D
 var hunger: float = 0.3
 ## Set by missions: stay near the home and do not leave it.
 var fixed: bool = false
+## Set by missions: these animals never run away, whatever their wounds are.
+var brave: bool = false
 ## Seconds the group still exists (called allies), or INF.
 var lifetime: float = INF
 ## Animal the group follows and protects (pack of the player).

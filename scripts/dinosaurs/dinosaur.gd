@@ -87,6 +87,7 @@ var _shape: CollisionShape3D
 var _hits: Array[Hitbox] = []
 var _trophy: Interactable
 var _head: int = -1
+var _hips: int = 0
 var _dust_at: float = -1.0
 var _ground_wait: float = 0.0
 var _idle_time: float = 0.0
@@ -164,6 +165,7 @@ func _build_model() -> void:
 	for i: int in rig.materials.size():
 		mesh.set_surface_override_material(i, rig.materials[i])
 	_head = skeleton.find_bone("head")
+	_hips = maxi(skeleton.find_bone("pelvis"), 0)
 	poser = DinoPoser.new()
 	poser.name = "Poser"
 	skeleton.add_child(poser)
@@ -528,8 +530,34 @@ func _preview_step(delta: float) -> void:
 	skeleton.advance(delta)
 
 
+## The prompt belongs to the whole body: it sits where the hunter looks, as far as he can reach from where he stands, and above the
+## ground, where nothing hides it.
+func _place_trophy() -> void:
+	if _trophy == null or not _trophy.enabled or not Game.has_player():
+		return
+	var from := Game.player.global_position
+	if from.distance_squared_to(global_position) > 1200.0:
+		return
+	var hips := skeleton.global_transform * skeleton.get_bone_global_pose(_hips).origin
+	var head := head_position()
+	var p := Geometry3D.get_closest_point_to_segment(from + Vector3.UP * 0.8, hips, head)
+	var cam := get_viewport().get_camera_3d()
+	if cam != null:
+		var eye := cam.global_position
+		var seen := Geometry3D.get_closest_points_between_segments(eye, eye - cam.global_basis.z * 14.0, hips, head)[1]
+		for i: int in 5:
+			var q := seen.lerp(p, i * 0.25)
+			if q.distance_to(from) < _trophy.max_distance * 0.9:
+				p = q
+				break
+	p.y = maxf(p.y, WorldInfo.height(p.x, p.z) + 0.5)
+	_trophy.global_position = p
+
+
 func _live(delta: float) -> void:
 	_calm_time += delta
+	if life != Life.ALIVE:
+		_place_trophy()
 	sedation = maxf(sedation - data.tranq_resistance * 0.006 * delta, 0.0) if life == Life.ALIVE else sedation
 	_limp = maxf(_limp - delta * 0.008, 0.0)
 	_breathe(delta)

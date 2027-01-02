@@ -509,6 +509,10 @@ func _search() -> void:
 # ---------------------------------------------------------------- flight
 
 func _flee(from: Node3D) -> void:
+	if herd.brave and _panic_left <= 0.0:
+		if from != null and state != State.ATTACKING:
+			_attack(from)
+		return
 	if state == State.ATTACKING and body.data.tier >= DinosaurData.Tier.DANGEROUS and body.health > body.max_health * 0.3:
 		return
 	target = from
@@ -610,7 +614,7 @@ func _fight(_step: float) -> void:
 	var gap := _gap(target)
 	var hurt := body.health / body.max_health
 	var brave := 0.12 if body.data.tier >= DinosaurData.Tier.DANGEROUS else 0.3
-	if hurt < brave and body.data.temperament != DinosaurData.Temperament.TERRITORIAL:
+	if hurt < brave and not herd.brave and body.data.temperament != DinosaurData.Temperament.TERRITORIAL:
 		_flee(target)
 		return
 	var tired := body.stamina < 0.06 and gap > 14.0

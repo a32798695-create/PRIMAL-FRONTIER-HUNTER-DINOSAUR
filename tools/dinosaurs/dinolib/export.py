@@ -161,7 +161,7 @@ script = ExtResource("4")
 prompt = "Claim trophy"
 icon = &"trophy"
 hold_time = 1.2
-max_distance = {_num(max(f["length"] * .42, 3.0))}
+max_distance = {_num(max(2.6 + .1 * f["length"], 3.0))}
 mode = &"hunter"
 enabled = false
 

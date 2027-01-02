@@ -76,7 +76,7 @@ func _duel(d: DinosaurData, walk: int) -> void:
 	var v := Victim.new()
 	add_child(v)
 	v.global_position = Vector3(0, 0, 0)
-	var group := _pop.spawn_group(d.id, Vector3(0, 0, -13.0 - d.length_m), 1, {"fixed": true, "hostile_to": v, "variant": &"", "size": 0.5})
+	var group := _pop.spawn_group(d.id, Vector3(0, 0, -13.0 - d.length_m), 1, {"fixed": true, "hostile_to": v, "variant": &"", "size": 0.5, "yaw": PI * 0.5})
 	var a := group[0]
 	v.around = a
 	v.walk = walk
@@ -93,10 +93,11 @@ func _duel(d: DinosaurData, walk: int) -> void:
 			var to := v.global_position - a.global_position
 			print("    %.1f gap %.2f off %.0f v%.1f %s act '%s' hits %d busy %s" % [i / 30.0, to.length() - a.get_body_radius() - 0.35, rad_to_deg(a.forward().angle_to(to)), a.move_speed, a.brain.state_name(), a.current_action(), v.hits, a.busy()])
 	var wanted := 2 if d.attack_cooldown > 2.0 else 4
-	# A cry, the way there at the difference of both speeds, the time to get going and a little patience.
+	# A cry, a quarter turn, the way there at the difference of both speeds, the time to get going and a little patience.
 	var cry := 3.5
 	var start := 13.0 + d.length_m
-	var limit := cry + (start + v.pace * cry) / (d.run_speed - v.pace) + d.run_speed / d.acceleration + 2.5
+	var turn := 90.0 / d.turn_rate_deg
+	var limit := cry + turn + (start + v.pace * (cry + turn)) / (d.run_speed - v.pace) + d.run_speed / d.acceleration + 2.5
 	var ok := v.hits >= wanted and v.first >= 0.0 and v.first < limit
 	failures += int(not ok)
 	print("%s %-20s against one who %s: first hit after %.1f s (limit %.1f), %d hits, %.0f damage in %d s; stood still for %.1f s" % ["  ok   " if ok else "  FAIL ", d.id,

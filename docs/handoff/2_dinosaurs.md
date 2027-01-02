@@ -14,7 +14,7 @@
   `get_body_radius()`, `sedation_ratio()`, `mouth_position()`, `head_position()`, `reset(variant, size_roll)`, `afflict(id, seconds, strength, source)`.
   Signals `damaged`, `downed`, `woke_up`, `action_landed`, `action_ended`. Child `Trophy` (`Interactable`) is enabled when the animal is down.
 * `scenes/dinosaurs/dinosaur_population.tscn`: `spawn_group(species, position, count, options)`; options `fixed`, `radius`, `variant`, `size`, `yaw`, `ally_of`,
-  `seconds`, `hostile_to`, `from` (they start there and trot to `position`); `nearest()`, `active()`, `count()`.
+  `seconds`, `hostile_to`, `brave` (never runs away), `from` (they start there and trot to `position`); `nearest()`, `active()`, `count()`.
 * `scenes/dinosaurs/player_dinosaur.tscn`, root `PlayerDinosaur` (extends `Dinosaur`, group `player`): `setup(species_id)` before `add_child`,
   `perform(kind, position, seconds, amount) -> bool`, `restore()`, `teleport(position, yaw)`, `respawn()`, `occupied()`, `controls_enabled`,
   `needs` (`DinoNeeds`: `hunger`, `thirst`, `energy` 0..1), `interaction.focus`, `scent.active`, `camera` (`DinoCamera`: `add_trauma()`, `snap()`).
