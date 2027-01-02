@@ -17,6 +17,7 @@ const TOUCH_CONTROLS := "res://scenes/hunter/touch_controls.tscn"
 const HUD := "res://scenes/ui/hud.tscn"
 const PAUSE_MENU := "res://scenes/ui/pause_menu.tscn"
 const DINO_ACTIVITIES := "res://scenes/npc/dino_activities.tscn"
+const WORLD_FX := "res://scenes/fx/world_fx.tscn"
 
 var mode: StringName = Game.MODE_HUNTER
 var world: WorldBase
@@ -53,6 +54,7 @@ func _build() -> void:
 	await get_tree().process_frame
 	var player := _spawn_player(spawn)
 	world.set_focus_node(player)
+	_add(WORLD_FX)
 	_add(TRACK_SYSTEM)
 	Game.population = _add(POPULATION)
 	load_progress.emit(0.9, "Waking the forest")

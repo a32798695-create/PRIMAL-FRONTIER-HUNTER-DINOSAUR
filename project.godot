@@ -983,6 +983,10 @@ debug_coins={
 )]
 }
 
+[input_devices]
+
+sensors/enable_gyroscope=true
+
 [layer_names]
 
 3d_physics/layer_1="world_static"

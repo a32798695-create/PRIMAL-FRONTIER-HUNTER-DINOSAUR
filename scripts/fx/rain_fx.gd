@@ -109,7 +109,7 @@ func update(cam: Camera3D, delta: float) -> void:
 		if not n.visible:
 			continue
 		n.global_position = eye + Vector3.UP * (n.mesh as CylinderMesh).height * 0.12
-		_veil_materials[i].set_shader_parameter(&"amount", rain * ([0.30, 0.34][i]) * (1.0 if shelter <= 0.0 else 0.8))
+		_veil_materials[i].set_shader_parameter(&"amount", rain * ([0.52, 0.60][i]) * (1.0 if shelter <= 0.0 else 0.8))
 		_veil_materials[i].set_shader_parameter(&"fall", fall)
 		_veil_materials[i].set_shader_parameter(&"fallen", _fallen)
 	_splashes.visible = SPLASHES[_level] > 0

@@ -57,8 +57,8 @@ func _hunt() -> void:
 	if not check(group.size() == 1, "an animal stands in front of the hunter"):
 		return
 	var beast := group[0] as Node3D
-	# the basic rifle needs many hits for a tyrant; the animal of this test is already weakened
-	beast.set(&"health", 120.0)
+	# the basic rifle needs many hits for a tyrant, and people of the camp may join in: here the first hit decides
+	beast.set(&"health", 25.0)
 	var coins := Profile.coins
 	var shots := [0]
 	Events.weapon_fired.connect(func(_d: WeaponData, _o: Vector3) -> void: shots[0] += 1)
