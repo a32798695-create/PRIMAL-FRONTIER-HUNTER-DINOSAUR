@@ -173,6 +173,23 @@ func _ranges() -> void:
 		theme.set_stylebox(&"grabber_pressed", type, grip_hot)
 	theme.set_stylebox(&"panel", &"ScrollContainer", StyleBoxEmpty.new())
 	theme.set_stylebox(&"focus", &"ScrollContainer", StyleBoxEmpty.new())
+	# Lists sink into darkness where they continue.
+	theme.set_icon(&"scroll_hint_vertical", &"ScrollContainer", _sink(Vector2i(4, 72), Vector2(0, 1)))
+	theme.set_icon(&"scroll_hint_horizontal", &"ScrollContainer", _sink(Vector2i(72, 4), Vector2(1, 0)))
+	theme.set_color(&"scroll_hint_vertical_color", &"ScrollContainer", Color(Ui.INK, 0.94))
+	theme.set_color(&"scroll_hint_horizontal_color", &"ScrollContainer", Color(Ui.INK, 0.94))
+
+
+func _sink(size: Vector2i, to: Vector2) -> GradientTexture2D:
+	var g := Gradient.new()
+	g.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0)])
+	g.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CUBIC
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.width = size.x
+	t.height = size.y
+	t.fill_to = to
+	return t
 
 
 func _popups() -> void:
