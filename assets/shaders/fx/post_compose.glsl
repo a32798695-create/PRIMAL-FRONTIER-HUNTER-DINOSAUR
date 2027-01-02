@@ -53,6 +53,12 @@ void main() {
 		add = P.shaft_color.rgb * s / P.shaft_color.w;
 		keep *= 1.0 - 0.35 * min(s, 1.0);
 	}
+	if (P.beam_u.w > 0.5) {
+		vec2 o = pick(occlusion_map, z);
+		float v = P.beam_u.w < 1.5 ? o.r : P.beam_u.w < 2.5 ? o.g : P.beam_u.w < 3.5 ? pick(shaft_map, z).r : z / 30.0;
+		color = vec4(vec3(v) / P.shaft_color.w, 0.0);
+		return;
+	}
 	vec2 c = uv * 2.0 - 1.0;
 	keep *= 1.0 - P.misc.x * smoothstep(0.35, 1.9, dot(c, c));
 	// breaks up bands in dark mist

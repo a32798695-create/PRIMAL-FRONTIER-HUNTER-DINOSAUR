@@ -15,6 +15,10 @@ static var current: WorldFx
 @export var shaft_boost: float = 1.0
 
 var post := PostStack.new()
+var rain := RainFx.new()
+var air := AirFx.new()
+var insects := InsectsFx.new()
+var flyers := FlyersFx.new()
 
 var _light: DirectionalLight3D
 var _light_wait: float = 0.0
@@ -40,6 +44,15 @@ func _ready() -> void:
 	elif ResourceLoader.exists(CANOPY):
 		post.canopy_map = load(CANOPY)
 	_make_depth_speck()
+	rain.name = "Rain"
+	add_child(rain)
+	air.name = "Air"
+	add_child(air)
+	air.setup(fixed_canopy)
+	insects.name = "Insects"
+	add_child(insects)
+	flyers.name = "Flyers"
+	add_child(flyers)
 	Settings.graphics_changed.connect(apply_graphics)
 	apply_graphics()
 
@@ -56,6 +69,11 @@ func set_focus(distance: float, amount: float) -> void:
 	_focus_amount = clampf(amount, 0.0, 1.0)
 
 
+## For tests, see PostStack.debug_view.
+func debug(view: int) -> void:
+	post.debug_view = view
+
+
 func apply_graphics() -> void:
 	var level := int(Settings.graphics(&"post_level"))
 	post.occlusion_level = int(Settings.get_value(&"graphics/ambient_occlusion"))
@@ -63,6 +81,11 @@ func apply_graphics() -> void:
 	post.motion_blur = bool(Settings.get_value(&"graphics/motion_blur"))
 	post.vignette = [0.0, 0.12, 0.17, 0.19][level]
 	post.enabled = post.is_needed()
+	var effects := int(Settings.graphics(&"effects_level"))
+	rain.apply_level(effects)
+	air.apply_level(effects)
+	insects.apply_level(effects)
+	flyers.apply_level(effects)
 	_depth_speck.visible = post.enabled and get_viewport().msaa_3d != Viewport.MSAA_DISABLED
 
 
@@ -98,6 +121,10 @@ func _process(delta: float) -> void:
 	_find_light(delta)
 	_update_light(cam)
 	_update_focus(cam, delta)
+	rain.update(cam, delta)
+	air.update(post, delta)
+	insects.update(cam, delta)
+	flyers.update(cam, delta)
 
 
 func _give_back_camera() -> void:

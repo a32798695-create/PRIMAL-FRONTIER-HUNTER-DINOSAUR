@@ -880,6 +880,24 @@ def cairn(p):
     p.block(0, 0, 0.5)
 
 
+@prop
+def field_bag(p):
+    """Open rucksack with a rolled blanket and a few things laid out in front of it."""
+    p.lump((0.40, 0.42, 0.26), "canvas", OLIVE, (0, 0.17, 0.05), 0.07, 3.0, 8, 77, floor=-0.17)
+    p.lump((0.36, 0.10, 0.28), "leather", WHITE, (0, 0.37, 0.03), 0.05, 2.8, 6, 78)
+    for s in (-1, 1):
+        p.lump((0.14, 0.17, 0.10), "canvas", OLIVE, (s * 0.12, 0.10, -0.11), 0.07, 3.0, 5, 79 + s)
+        p.box((0.025, 0.30, 0.008), "leather", DARK, (s * 0.09, 0.27, -0.088), 0.002, 1)
+    with p.at(0, 0.48, 0.05):
+        p.pole((-0.27, 0, 0), (0.27, 0, 0), 0.075, None, 10, "blanket")
+        for s in (-1, 1):
+            p.pole((s * 0.13 - 0.01, 0, 0), (s * 0.13 + 0.01, 0, 0), 0.079, None, 10, "leather", DARK)
+    p.sheet(np.array([[[x, 0.012, z] for x in (0.30, 0.0, -0.30)] for z in (-0.55, -0.35, -0.16)])[::-1], "canvas", DUSK, both=False)
+    p.lathe([(0, 0), (0.035, 0), (0.035, 0.12), (0.018, 0.14), (0.018, 0.16), (0, 0.16)], 8, "steel", WHITE, (-0.18, 0.015, -0.30))
+    p.box((0.16, 0.035, 0.11), "leather", (0.6, 0.35, 0.25), (0.14, 0.032, -0.36), 0.004)
+    p.pole((-0.05, 0.03, -0.42), (0.02, 0.03, -0.24), 0.012, 0.010, 6, "timber", PALE)
+
+
 def hull(p, l, w, h, tint, layer="planks"):
     """Canoe along z, both ends raised. Returns nothing."""
     n, m = p.pick(15, 7), p.pick(9, 5)
@@ -984,7 +1002,8 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, "props.json")
     info = json.load(open(path)) if os.path.exists(path) else {}
-    import gen_buildings  # noqa: F401  adds the large pieces to PROPS
+    from gen_buildings import PROPS as LARGE
+    PROPS.update(LARGE)
     for name in sys.argv[1:] or PROPS:
         tri = []
         for lod in range(2):
