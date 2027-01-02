@@ -105,4 +105,4 @@ for name, make in GROUNDS.items():
     add("player.step." + name, make, takes=6, level=-24, volume=-7, pitch=0.06, size=4, range=45, voices=4, priority=2, quality=2)
 
 # People of the camps and patrols, heard from outside.
-add("npc.step", lambda rng, take: [dirt, leaves, grass, gravel][take % 4](rng, take), takes=8, level=-24, volume=-4, pitch=0.08, size=4, range=35, voices=4, priority=1, quality=2)
+add("npc.step", lambda rng, take: [dirt, leaves, grass, gravel][take % 4](rng, take), takes=8, level=-24, volume=-4, pitch=0.08, size=4, range=35, voices=4, priority=1, quality=2, bus="World")

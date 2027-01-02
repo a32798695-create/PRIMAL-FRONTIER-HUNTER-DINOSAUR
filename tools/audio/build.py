@@ -43,11 +43,23 @@ def path_of(s, take):
     return OUT / s.id.split(".")[0] / (f"{name}_{take + 1}.ogg" if s.takes > 1 else f"{name}.ogg")
 
 
+def soften(x, crest=15.0):
+    """Bends single needles down until the loudest moment is not more than `crest` dB above the body of the sound."""
+    for _ in range(4):
+        body = 10 ** ((measure.loudness_short(x, 0.06) + crest) / 20)
+        if np.max(np.abs(x)) <= body:
+            break
+        x = np.tanh(x / body) * body
+    return x
+
+
 def finish(x, s):
     """Loudness, headroom, soft ends."""
     x = np.asarray(x, dtype=float)
     x = x - np.mean(x, axis=-1, keepdims=True)
-    now = measure.loudness(x) if s.loop or x.shape[-1] > SR * 8 else measure.loudness_short(x)
+    if not s.loop and s.bus != "Music":
+        x = soften(x)
+    now = measure.loudness(x) if s.loop or s.bus == "Music" else measure.loudness_short(x)
     x = x * 10 ** ((s.level - now) / 20)
     x = measure.limit(x, -1.5)
     return x if s.loop else fades(x, 0.0015, 0.012)
