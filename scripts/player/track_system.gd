@@ -82,6 +82,7 @@ func _ready() -> void:
 	_pick.max_distance = 3.2
 	_pick.mode = Game.MODE_HUNTER
 	_pick.enabled = false
+	_pick.priority = -1
 	_pick.interacted.connect(func(_by: Node3D) -> void: inspect(_picked))
 	add_child(_pick)
 	Events.footprint_made.connect(_on_footprint)

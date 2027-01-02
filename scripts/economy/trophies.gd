@@ -6,9 +6,16 @@ extends Node
 
 ## Alert level from which an animal knows about the hunter (Events.dinosaur_alert_changed).
 const ALARMED := 2
+## Smallest part of the payout for an animal that somebody else finished off.
+const SHARE_MIN := 0.40
+const SHARE_MAX := 0.95
 
 const META_HITS := &"hunter_hits"
 const META_UNSEEN := &"hunter_unseen"
+## Part of the way from healthy to fallen that was the hunter's work, 0..1
+const META_WORK := &"hunter_work"
+## The hunter's last blow: what counts when the final one came from somebody else.
+const META_BLOW := &"hunter_blow"
 const META_ALARMED_AT := &"alarmed_at"
 const META_CLAIMED := &"trophy_paid"
 const META_WIRED := &"trophy_wired"
@@ -38,8 +45,28 @@ static func note_hit(actor: Node, fired_at: int) -> void:
 	actor.set_meta(META_HITS, int(actor.get_meta(META_HITS, 0)) + 1)
 
 
+## How far an animal is from falling: 1 healthy and awake, 0 dead or asleep. Anything without these properties counts as 0.
+static func condition(actor: Node) -> float:
+	var health: Variant = actor.get(&"health")
+	var full: Variant = actor.get(&"max_health")
+	if health == null or full == null:
+		return 0.0
+	var left := clampf(float(health) / maxf(float(full), 1.0), 0.0, 1.0)
+	var sedation: Variant = actor.get(&"sedation")
+	var data := actor.get(&"data") as DinosaurData
+	if sedation != null and data != null:
+		left -= clampf(float(sedation) / maxf(data.tranq_resistance, 1.0), 0.0, 1.0)
+	return left
+
+
+## Called by Projectiles after each blow. before: condition() of the animal before it landed.
+static func note_work(actor: Node, before: float, info: DamageInfo) -> void:
+	actor.set_meta(META_WORK, float(actor.get_meta(META_WORK, 0.0)) + maxf(before - condition(actor), 0.0))
+	actor.set_meta(META_BLOW, info)
+
+
 static func forget(actor: Node) -> void:
-	for key: StringName in [META_HITS, META_UNSEEN, META_ALARMED_AT, META_CLAIMED]:
+	for key: StringName in [META_HITS, META_UNSEEN, META_ALARMED_AT, META_CLAIMED, META_WORK, META_BLOW]:
 		actor.remove_meta(key)
 	Game.clear_marker(_marker_id(actor))
 
@@ -55,16 +82,22 @@ func _on_downed(dinosaur: Node3D, info: DamageInfo) -> void:
 	var trophy := dinosaur.get_node_or_null(^"Trophy") as Interactable
 	if trophy == null:
 		return
-	var ours := Game.mode == Game.MODE_HUNTER and info != null and info.is_from_player()
-	# what others bring down is no trophy of ours, and a measured animal is not measured twice
-	if not ours or dinosaur.has_meta(META_CLAIMED):
+	var last := info != null and info.is_from_player()
+	# an animal the hunter never touched is no trophy of ours, and a measured animal is not measured twice
+	if Game.mode != Game.MODE_HUNTER or dinosaur.has_meta(META_CLAIMED) or not (last or dinosaur.has_meta(META_BLOW)):
 		trophy.enabled = false
 		return
-	var hunt := describe(dinosaur, info)
+	var blow: DamageInfo = info if last else dinosaur.get_meta(META_BLOW)
+	var hunt := describe(dinosaur, blow)
 	if hunt == null:
 		return
-	_open[dinosaur.get_instance_id()] = [hunt, info.weapon]
+	if not last:
+		hunt.share = clampf(snappedf(float(dinosaur.get_meta(META_WORK, 0.0)), 0.01), SHARE_MIN, SHARE_MAX)
+		hunt.shared_with = "Finished by another animal" if info != null and info.source != null and info.source.is_in_group(&"dinosaurs") else "Shared with the camp"
+	_open[dinosaur.get_instance_id()] = [hunt, blow.weapon]
 	trophy.icon = &"trophy"
+	# fresh tracks around the animal must not take the prompt away
+	trophy.priority = 1
 	trophy.hold_time = maxf(trophy.hold_time, 0.6)
 	if not dinosaur.has_meta(META_WIRED):
 		dinosaur.set_meta(META_WIRED, true)
@@ -79,8 +112,8 @@ func _on_downed(dinosaur: Node3D, info: DamageInfo) -> void:
 ## The animal got up before anybody measured it: the next time it goes down is a new hunt.
 func _close(dinosaur: Node3D) -> void:
 	_open.erase(dinosaur.get_instance_id())
-	dinosaur.remove_meta(META_HITS)
-	dinosaur.remove_meta(META_UNSEEN)
+	for key: StringName in [META_HITS, META_UNSEEN, META_WORK, META_BLOW]:
+		dinosaur.remove_meta(key)
 	Game.clear_marker(_marker_id(dinosaur))
 
 
@@ -135,7 +168,8 @@ static func pay(hunt: HuntRewards.Hunt, weapon: WeaponData) -> Dictionary:
 	Profile.freshness.record(hunt.species.id)
 	Profile.note_best(StringName("best_mass." + id), s["mass_kg"])
 	Profile.note_best(StringName("best_length." + id), s["length_m"])
-	Profile.note_best(&"longest_shot", hunt.distance)
+	if hunt.share >= 1.0:
+		Profile.note_best(&"longest_shot", hunt.distance)
 	Profile.discover_species(hunt.species.id)
 	for key: String in _counters(hunt, weapon):
 		Profile.add_stat(StringName(key))
@@ -156,14 +190,18 @@ static func _counters(h: HuntRewards.Hunt, weapon: WeaponData) -> PackedStringAr
 		out.append("trophies_category.%d" % weapon.category)
 	if h.variant != &"":
 		out.append("rare_trophies")
-	if h.hits <= 1:
-		out.append("one_shot_trophies")
-	if h.zone == &"heart":
-		out.append("heart_trophies")
-	if h.unseen:
-		out.append("unseen_trophies")
-	if h.distance >= 150.0:
-		out.append("long_trophies")
+	# marksmanship only counts when the animal fell to the hunter
+	if h.share >= 1.0:
+		if h.hits <= 1:
+			out.append("one_shot_trophies")
+		if h.zone == &"heart":
+			out.append("heart_trophies")
+		if h.unseen:
+			out.append("unseen_trophies")
+		if h.distance >= 150.0:
+			out.append("long_trophies")
+	else:
+		out.append("shared_trophies")
 	if Climate.is_night():
 		out.append("night_trophies")
 	return out

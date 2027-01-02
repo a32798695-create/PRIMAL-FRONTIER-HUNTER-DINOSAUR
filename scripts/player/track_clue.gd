@@ -35,6 +35,7 @@ func place(what: StringName, whose: DinosaurData, at: Vector3, heading: float, b
 		(n as Node3D).visible = n.name == mesh_name
 	_use.prompt = PROMPTS[kind]
 	_use.icon = &"track"
+	_use.priority = -1
 	_use.interacted.connect(func(_by: Node3D) -> void: _read())
 
 

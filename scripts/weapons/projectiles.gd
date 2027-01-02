@@ -162,7 +162,10 @@ func _deliver(blows: Dictionary) -> void:
 			results[actor] = [&"limb", false]
 			Trophies.note_hit(actor, _fired_at)
 		_downed = null
+		var condition := Trophies.condition(actor) if was_up else 0.0
 		box.receive(info)
+		if was_up and is_instance_valid(actor):
+			Trophies.note_work(actor, condition, info)
 		if was_up:
 			var r: Array = results[actor]
 			r[1] = bool(r[1]) or _downed == actor or not _is_up(actor)
