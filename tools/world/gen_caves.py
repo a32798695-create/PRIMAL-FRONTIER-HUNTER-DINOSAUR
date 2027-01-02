@@ -120,8 +120,6 @@ def main():
                 p.lump((size * 1.25, size, size * 1.05), "stone", (1, 1, 1), (0, 0, 0), 0.13, 2.9, 8, 1000 + i + len(name) * 31, yaw=r.uniform(0, 360))
                 v, nn = np.concatenate(p.m.v), np.concatenate(p.m.n)
                 y = float(at(H, np.array([px]), np.array([pz]))[0]) + size * 0.22
-                if i in (5, 6):
-                    y += vault[e] * 0.55
                 v = v + [px, y, pz]
                 parts.append((v, nn, np.concatenate(p.m.i)))
                 cols.append(np.tile([1.0, 0.8, red, 1.0], (len(v), 1)))
@@ -169,7 +167,7 @@ def main():
         remap[used] = np.arange(len(used))
         sv, nrm, tri = sv[used], nrm[used], remap[tri]
         zero = np.zeros((len(sv), 2))
-        np.savez(os.path.join(OUT, name + "_lid.npz"), v=sv - centre, n=nrm, t=np.tile([1.0, 0, 0, 1], (len(sv), 1)), uv=zero, c=np.ones((len(sv), 4)), l=zero, i=tri)
+        np.savez(os.path.join(OUT, name + "_lid.npz"), v=sv - centre, n=nrm, t=np.tile([1.0, 0, 0, 1], (len(sv), 1)), uv=zero, c=np.tile([1.0, 0.9, red, 1.0], (len(sv), 1)), l=zero, i=tri)
         names += [name + "_rock", name + "_lid"]
         info[name] = dict(at=centre.tolist(), radius=float(np.abs(v - centre).max()), deep=[float(x[len(x) // 2]), float(fl[len(x) // 2]), float(zz[len(x) // 2])])
         print("  %-14s rock %5d  lid %5d triangles, length %.0f m" % (name, len(idx) // 3, len(tri) // 3, L0))

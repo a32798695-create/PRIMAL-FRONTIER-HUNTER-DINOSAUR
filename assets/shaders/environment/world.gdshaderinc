@@ -48,5 +48,5 @@ float cave_shade(vec2 xz) {
 // Light that reaches a point from the sky: closed crowns and narrow canyons are darker.
 float sky_access(vec2 canopy, float height_over_ground) {
 	float crowns = canopy.r * (1.0 - smoothstep(4.0, 26.0, height_over_ground));
-	return mix(1.0, 0.34, crowns) * mix(0.45, 1.0, canopy.g);
+	return mix(1.0, 0.46, crowns) * mix(0.45, 1.0, canopy.g);
 }
