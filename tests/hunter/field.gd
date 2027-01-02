@@ -63,6 +63,31 @@ func _add_animal(species: StringName, distance: float) -> void:
 	d.rotation.y = deg_to_rad(float(_args.get("turn", "90")))
 
 
+## Every species' print, the clues and one marked trail in front of the hunter's feet.
+func show_prints() -> void:
+	var tracks := find_child("TrackSystem", true, false) as TrackSystem
+	var i := 0
+	for d: DinosaurData in Db.dinosaurs:
+		var at := Vector3(-2.6 + (i % 6) * 1.05, 0, 17.4 if i < 6 else 15.6)
+		tracks.add_print(at, 0.0, d.id, d.footprint_size, tracks.new_trail(), 30.0 * i)
+		i += 1
+	for k in 5:
+		tracks.add_print(Vector3(3.6 + (0.16 if k % 2 == 0 else -0.16), 0, 18.4 - k * 0.55), 0.0, &"human", 0.31, 201)
+	var trail := tracks.new_trail()
+	for k in 30:
+		tracks.add_print(Vector3(-4.0 + (0.35 if k % 2 == 0 else -0.35) + k * 0.12, 0, 16.0 - k * 1.1), -0.1, &"triceratops", 0.55, trail, 200.0 - k * 4.0)
+	tracks.mark_trail(trail)
+	var x := -1.6
+	for kind: StringName in [&"dung", &"sapling", &"rest", &"dung"]:
+		var clue := (load("res://scenes/hunter/track_clue.tscn") as PackedScene).instantiate() as TrackClue
+		add_child(clue)
+		clue.place(kind, Db.dinosaur(&"allosaurus" if x > 1.0 else &"triceratops"), Vector3(x, 0, 13.6), 0.0, 0.0, trail, tracks)
+		if kind == &"rest":
+			tracks.add_print(Vector3(x, 0, 12.6), 0.5, &"triceratops", 3.4, trail, 10.0, false, 96, TrackSystem.CELL_REST)
+		x += 1.3
+	hunter.head.pitch = -24.0
+
+
 func pose(what: String) -> void:
 	match what:
 		"aim":
