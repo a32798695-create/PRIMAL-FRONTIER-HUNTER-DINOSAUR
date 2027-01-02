@@ -14,10 +14,10 @@ uniform vec3 rim_color : source_color = vec3(0.62, 0.54, 0.43);
 
 global uniform float wetness;
 
-instance uniform float alpha_mix : hint_range(0.0, 1.0) = 0.0;
-instance uniform float albino_mix : hint_range(0.0, 1.0) = 0.0;
-instance uniform float tone : hint_range(-1.0, 1.0) = 0.0;
-instance uniform vec4 glow = vec4(0.0);
+instance uniform float alpha_mix : hint_range(0.0, 1.0), instance_index(0) = 0.0;
+instance uniform float albino_mix : hint_range(0.0, 1.0), instance_index(1) = 0.0;
+instance uniform float tone : hint_range(-1.0, 1.0), instance_index(2) = 0.0;
+instance uniform vec4 glow : instance_index(3) = vec4(0.0);
 
 varying float v_distance;
 

@@ -138,7 +138,7 @@ func reset(p_variant: StringName = &"", p_size_roll: float = 0.5) -> void:
 	mesh.set_instance_shader_parameter(&"alpha_mix", 1.0 if variant == &"alpha" else 0.0)
 	mesh.set_instance_shader_parameter(&"albino_mix", 1.0 if variant == &"albino" else 0.0)
 	mesh.set_instance_shader_parameter(&"tone", randf_range(-1.0, 1.0))
-	mesh.set_instance_shader_parameter(&"glow", 0.0)
+	set_glow(Color(0, 0, 0, 0))
 	_lay_shape(false)
 	if _trophy != null:
 		_trophy.enabled = false
@@ -341,8 +341,9 @@ func fade_out(then: Callable = Callable()) -> void:
 	_use_fade(true)
 
 
-func set_glow(amount: float) -> void:
-	mesh.set_instance_shader_parameter(&"glow", amount)
+## Light of the hide itself (scent vision, flushed plates); alpha is the strength.
+func set_glow(color: Color) -> void:
+	mesh.set_instance_shader_parameter(&"glow", color)
 
 
 func afflict(id: StringName, seconds: float, strength: float, source: Node3D) -> void:

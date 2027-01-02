@@ -147,7 +147,7 @@ func land(id: StringName, target: Node3D) -> void:
 		&"plate_flush":
 			b.status.add(&"mend", float(s["seconds"]), float(s["heal"]) / float(s["seconds"]))
 			_scare(float(s["radius"]), 3.0, float(s["mass"]))
-			b.set_glow(0.8)
+			b.set_glow(Color(0.9, 0.25, 0.08, 0.25))
 		&"shield_stance", &"fortify":
 			b.status.add(&"guard" if id == &"fortify" else &"shield", float(s["seconds"]), float(s["guard"]))
 			if id == &"fortify":
