@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/fx_burst.gd" id="1_g5na5"]
+[ext_resource type="Material" path="res://assets/materials/weapons/fx_lit.tres" id="2_8c1g1"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_1n2pg"]
+material = ExtResource("2_8c1g1")
+
+[sub_resource type="Curve" id="Curve_uqx6m"]
+_data = [Vector2(0, 0.45), 0.0, 3.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_d8mv0"]
+offsets = PackedFloat32Array(0, 0.1, 1)
+colors = PackedColorArray(1, 1, 1, 0.65, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_m45om"]
+colors = PackedColorArray(0.8, 0.8, 0.8, 1, 1.1, 1.1, 1.1, 1)
+
+[node name="MuzzleDart" type="Node3D" unique_id=737907879]
+script = ExtResource("1_g5na5")
+flash_time = 0.001
+light_time = 0.001
+metadata/lifetime = 1.4
+metadata/id = "muzzle_dart"
+
+[node name="Gas" type="CPUParticles3D" parent="." unique_id=1716374855]
+cast_shadow = 0
+emitting = false
+amount = 9
+lifetime = 0.75
+one_shot = true
+explosiveness = 0.97
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+mesh = SubResource("QuadMesh_1n2pg")
+emission_shape = 1
+emission_sphere_radius = 0.02
+direction = Vector3(0, 1, 0)
+spread = 9.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 1.0
+initial_velocity_max = 5.5
+angular_velocity_min = -24.0
+angular_velocity_max = 24.0
+damping_min = 4.0
+damping_max = 6.5
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.16
+scale_amount_max = 0.51199996
+scale_amount_curve = SubResource("Curve_uqx6m")
+color = Color(0.94, 0.97, 1, 0.24)
+color_ramp = SubResource("Gradient_d8mv0")
+color_initial_ramp = SubResource("Gradient_m45om")
+anim_offset_min = 0.0003125
+anim_offset_max = 0.1246875

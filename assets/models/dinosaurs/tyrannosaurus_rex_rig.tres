@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="DinoRig" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/dinosaurs/dino_rig.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/dinosaurs/tyrannosaurus_rex.glb" id="2"]
+[ext_resource type="Material" path="res://assets/materials/dinosaurs/tyrannosaurus_rex.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+model = ExtResource("2")
+materials = Array[Material]([ExtResource("3")])
+id = &"tyrannosaurus_rex"
+hip_height = 3.06
+quadruped = false
+length = 12.553
+height = 4.8836
+width = 2.0823
+front = 5.2479
+back = 7.3051
+clips = {&"walk": {&"length": 2.1667, &"loop": true, &"speed": 1.8, &"stride": 3.9, &"turn": 0.0, &"steps": {&"HR": 0.0, &"HL": 1.0833}}, &"run": {&"length": 0.7, &"loop": true, &"speed": 9.0714, &"stride": 6.35, &"turn": 0.0, &"steps": {&"HR": 0.0, &"HL": 0.35}}, &"turn_right": {&"length": 2.3, &"loop": true, &"speed": 0.0, &"stride": 0.0001, &"turn": 20.0, &"steps": {&"HR": 0.0, &"HL": 1.15}}, &"turn_left": {&"length": 2.3, &"loop": true, &"speed": 0.0, &"stride": 0.0001, &"turn": -20.0, &"steps": {&"HR": 0.0, &"HL": 1.15}}, &"idle": {&"length": 7.1333, &"loop": true}, &"idle_look": {&"length": 6.5667, &"loop": false}, &"eat": {&"length": 5.1333, &"loop": true}, &"drink": {&"length": 6.0, &"loop": true}, &"rest_down": {&"length": 3.4333, &"loop": false}, &"rest": {&"length": 7.1333, &"loop": true}, &"rest_up": {&"length": 3.4333, &"loop": false}, &"sleep": {&"length": 8.5667, &"loop": true}, &"alert": {&"length": 4.3, &"loop": true}, &"roar": {&"length": 4.3, &"loop": false, &"hit": 1.3569}, &"attack": {&"length": 1.8, &"loop": false, &"hit": 0.7141}, &"hurt": {&"length": 1.2, &"loop": false}, &"death": {&"length": 3.8667, &"loop": false, &"fall": 2.2567}, &"ability_1": {&"length": 2.8667, &"loop": false, &"hit": 0.8141}, &"attack_2": {&"length": 2.1333, &"loop": false, &"hit": 0.9712}}
+zones = [{&"zone": &"head", &"bone": &"head", &"centre": Vector3(0.0, 0.7949, -0.1498), &"box": Vector3(0.8204, 1.7733, 1.206)}, {&"zone": &"body", &"bone": &"neck_03", &"centre": Vector3(0.0, -0.2722, -0.0913), &"radius": 0.6807, &"height": 2.5159}, {&"zone": &"body", &"bone": &"spine_02", &"centre": Vector3(0.0, 0.3899, -0.2053), &"radius": 0.7958, &"height": 1.831}, {&"zone": &"body", &"bone": &"pelvis", &"centre": Vector3(0.0, -0.547, -0.1913), &"radius": 0.7049, &"height": 1.8676}, {&"zone": &"limb", &"bone": &"tail_03", &"centre": Vector3(0.0, 0.4151, 0.1401), &"radius": 0.482, &"height": 2.3992}, {&"zone": &"limb", &"bone": &"tail_06", &"centre": Vector3(0.0, 0.7362, 0.043), &"radius": 0.18, &"height": 2.9338}, {&"zone": &"limb", &"bone": &"thigh.R", &"centre": Vector3(0.1058, 0.6447, 0.0419), &"radius": 0.4636, &"height": 1.2695}, {&"zone": &"limb", &"bone": &"thigh.L", &"centre": Vector3(-0.1058, 0.6447, 0.0419), &"radius": 0.4636, &"height": 1.2695}, {&"zone": &"limb", &"bone": &"shin.R", &"centre": Vector3(0.0017, 0.5568, -0.0764), &"radius": 0.3256, &"height": 1.3245}, {&"zone": &"limb", &"bone": &"shin.L", &"centre": Vector3(-0.0017, 0.5568, -0.0764), &"radius": 0.3256, &"height": 1.3245}, {&"zone": &"limb", &"bone": &"metatarsal.R", &"centre": Vector3(0.0309, 0.5229, 0.1095), &"radius": 0.3521, &"height": 1.0965}, {&"zone": &"limb", &"bone": &"metatarsal.L", &"centre": Vector3(-0.0309, 0.5229, 0.1095), &"radius": 0.3521, &"height": 1.0965}, {&"zone": &"heart", &"bone": &"spine_02", &"centre": Vector3(0.0, 1.0893, -0.455), &"box": Vector3(1.6292, 0.7785, 0.7513)}]
+mouth = Vector3(0.0, 1.6964, -0.3383)
+eye = Vector3(0.294, 0.5682, 0.237)
+foot_bones = {&"HR": &"foot.R", &"HL": &"foot.L"}
+stance = {&"HR": Vector3(0.48, 0.21, -0.47), &"HL": Vector3(-0.48, 0.21, -0.47)}
+attack_kind = &"bite"
+attack_radius = 1.0404
+tail_bone = &"tail_06"
+swim_depth = 2.2644
+look_limits = {&"yaw": 62.0, &"up": 34.0, &"down": 30.0}

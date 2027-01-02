@@ -1,0 +1,12 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/humans/trader_albedo.webp" id="1_cgm2j"]
+[ext_resource type="Texture2D" path="res://assets/textures/humans/trader_normal.webp" id="2_q6txw"]
+[ext_resource type="Texture2D" path="res://assets/textures/humans/trader_orm.webp" id="3_46mjq"]
+
+[resource]
+albedo_texture = ExtResource("1_cgm2j")
+orm_texture = ExtResource("3_46mjq")
+normal_enabled = true
+normal_texture = ExtResource("2_q6txw")
+ao_light_affect = 0.35
