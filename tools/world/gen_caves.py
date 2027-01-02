@@ -148,11 +148,12 @@ def main():
         top = (fl[k] + vault[k] * np.sqrt(np.clip(1 - (dd / (half[k] + 0.3)) ** 2, 0, 1)) + 0.1).reshape(px.shape)
         open_ = (sk < top) & (dd.reshape(px.shape) < half[k].reshape(px.shape) + 0.6) & (sk - land_ > 0.15)
         in_front = (((px - x[0]) * d0[0] + (pz - zz[0]) * d0[1]) < 0.2) & (sk - land_ > 0.15)
-        bad = open_ | in_front
+        sk = np.where(open_, np.maximum(sk, top + 0.35), sk)      # the edge of the hole lies on the arch
         from scipy import ndimage
         near = ndimage.maximum_filter(tr, 5) > 0.5
         ok = near[:-1, :-1] & near[1:, 1:] & near[:-1, 1:] & near[1:, :-1]
-        ok &= ~(bad[:-1, :-1] | bad[1:, 1:] | bad[:-1, 1:] | bad[1:, :-1])
+        ok &= ~(in_front[:-1, :-1] | in_front[1:, 1:] | in_front[:-1, 1:] | in_front[1:, :-1])
+        ok &= ~(open_[:-1, :-1] & open_[1:, 1:] & open_[:-1, 1:] & open_[1:, :-1])
         gy, gxx = np.gradient(skin[iz0 - 1:iz1 + 2, ix0 - 1:ix1 + 2])
         nrm = norm(np.stack([-gxx[1:-1, 1:-1], np.ones_like(sk), -gy[1:-1, 1:-1]], -1)).reshape(-1, 3)
         sv = np.stack([px, sk + 0.03, pz], -1).reshape(-1, 3).astype(float)

@@ -15,6 +15,7 @@ const SUN_STRENGTH := 2.35
 const MOON_COLOR := Color(0.56, 0.70, 1.0)
 const MOON_STRENGTH := 0.20
 const DOME_RADIUS := 100.0
+const AMBIENT := 1.45
 
 var light: DirectionalLight3D
 var environment: Environment
@@ -35,6 +36,8 @@ var _last_slice: float = -1.0
 var _last_cover: float = -1.0
 var _drift := Vector2.ZERO
 var _clock: float = 0.0
+var _strike_age: float = INF
+var _strike_power: float = 0.0
 var _pending: Dictionary[StringName, Variant] = {}
 
 
@@ -70,6 +73,7 @@ func _ready() -> void:
 	light.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	add_child(light)
 	_make_environment()
+	Climate.lightning.connect(_on_lightning)
 	apply_graphics()
 	refresh(0.0)
 	_push_ambient()
@@ -96,10 +100,24 @@ func apply_graphics() -> void:
 
 
 func _process(delta: float) -> void:
+	_strike_age += delta
+	flash = Lightning.pulse(_strike_age) * _strike_power
+	environment.ambient_light_energy = AMBIENT + flash * 2.6
 	refresh(delta)
 	_stale += delta
-	if _stale > 4.0 or absf(_slice() - _last_slice) > 0.012 or absf(Climate.clouds - _last_cover) > 0.06 or flash > 0.05:
+	if _stale > 4.0 or absf(_slice() - _last_slice) > 0.012 or absf(Climate.clouds - _last_cover) > 0.06:
 		_push_ambient()
+
+
+## The bolt itself, and for a moment cold light from everywhere. Close strokes are brighter.
+func _on_lightning(at: Vector3, strength: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var eye := cam.global_position
+	_strike_age = 0.0
+	_strike_power = strength * clampf(1.25 - eye.distance_to(at) / 1400.0, 0.35, 1.0)
+	Lightning.strike(self, Vector3(at.x, WorldInfo.height(at.x, at.z), at.z), eye, strength)
 
 
 ## Recomputes everything from the state of Climate.
@@ -198,7 +216,7 @@ func _make_environment() -> void:
 	environment.background_color = Color.BLACK
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	environment.ambient_light_sky_contribution = 1.0
-	environment.ambient_light_energy = 1.45
+	environment.ambient_light_energy = AMBIENT
 	environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	environment.tonemap_mode = Environment.TONE_MAPPER_AGX
 	environment.tonemap_exposure = 1.2

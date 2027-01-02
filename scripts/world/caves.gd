@@ -24,6 +24,8 @@ func setup(caves: PlaceSet) -> void:
 			m.mesh = load(DIR + str(c["mesh"]) + part + ".res")
 			m.material_override = material
 			m.position = c["at"]
+			# the vault shows its inside only, but must keep the sun out from above
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 			add_child(m)
 			_meshes.append(m)
 			var shape := CollisionShape3D.new()

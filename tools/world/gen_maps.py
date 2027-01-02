@@ -133,6 +133,38 @@ def wetness(m):
     log("drainage")
 
 
+def trodden(m):
+    """Where people of a camp walk and work the ground is bare: around the fire, in front of tents and benches, on the ways between."""
+    import camps
+    out = np.zeros_like(m.H)
+    for cid, c in camps.CAMPS.items():
+        _n, cx, cz, r, *_ = camps.PAD[c["origin"]]
+        box = (np.abs(m.X - cx) < r * 1.5 + 8) & (np.abs(m.Z - cz) < r * 1.5 + 8)
+        px, pz = m.X[box] - cx, m.Z[box] - cz
+        best = np.full(px.shape, 99.0)
+        fire = next((p[1], p[2]) for p in c["props"] if p[0] == "campfire")
+        best = np.minimum(best, np.hypot(px - fire[0], pz - fire[1]) - 4.2)
+        stops = [(w[1], w[2], 1.5) for w in c["work"]] + [(u[1], u[2], 1.2) for u in c.get("use", [])] + [(c["spawn"][0], c["spawn"][1], 1.6)]
+        for p in c["props"]:
+            if p[0].startswith(("tent", "trader", "mission", "log_cabin", "stilt", "watch", "crate_stack", "wagon", "dock")):
+                a = np.radians(p[3])
+                d = 3.6 if p[0] in ("tent_command", "log_cabin", "stilt_hut") else 1.9
+                stops.append((p[1] - np.sin(a) * d, p[2] - np.cos(a) * d, 1.7))
+        for x, z, w in stops:
+            # a way that bends a little, from the fire to the spot
+            bx, bz = x - fire[0], z - fire[1]
+            l = max(np.hypot(bx, bz), 0.1)
+            t = np.clip(((px - fire[0]) * bx + (pz - fire[1]) * bz) / l ** 2, 0, 1)
+            bow = np.sin(np.pi * t) * l * 0.08 * (1 if (x * 7 + z * 3) % 2 > 1 else -1)
+            qx, qz = fire[0] + bx * t - bz / l * bow, fire[1] + bz * t + bx / l * bow
+            best = np.minimum(best, np.hypot(px - qx, pz - qz) - 0.75)
+            best = np.minimum(best, np.hypot(px - x, pz - z) - w)
+        n = fbm(m.X, m.Z, 5.0, 3, 241)[box]
+        v = smoothstep(1.3, -0.5, best + 1.5 * n)
+        out[box] = np.maximum(out[box], v)
+    return out
+
+
 def materials(m):
     X, Z = m.X, m.Z
     W = np.zeros((len(LAYERS),) + m.H.shape, np.float32)
@@ -196,7 +228,12 @@ def materials(m):
         if name == "ruins_plaza":
             continue
         d = np.hypot(X - x, Z - z)
-        over("dirt", smoothstep(r * 1.02, r * 0.35, d + r * 0.55 * n1 + r * 0.25 * n2) * 0.95)
+        inside = smoothstep(r * 1.1, r * 0.7, d + r * 0.3 * n1)
+        over("grass", inside * 0.7)
+        over("dirt", inside * smoothstep(0.05, 0.3, n2 + 0.3 * n1) * 0.55)
+        over("leaves", inside * smoothstep(0.05, 0.25, -n2 + 0.3 * n1) * 0.45)
+    m.trodden = trodden(m)
+    over("dirt", m.trodden * 0.95)
     over("dirt", m.masks["ruins"] * smoothstep(0.02, 0.25, n2 + 0.4 * n1) * 0.7)
     over("moss", m.masks["ruins"] * smoothstep(0.05, 0.3, -n1 + 0.2 * n2) * 0.7)
     # rock
@@ -242,7 +279,7 @@ def grass_plan(m):
         camp = np.maximum(camp, smoothstep(r * 1.5, r * 0.9, np.hypot(m.X - x, m.Z - z)))
     tall *= 1 - camp
     road = smoothstep(0.1, 0.5, m.masks["road"])
-    m.grass_short = np.clip(open_ * (0.85 + 0.5 * n1) * (1 - 0.55 * tall) * (1 - road) * (1 - 0.75 * camp * smoothstep(-0.1, 0.2, n3)), 0, 1)
+    m.grass_short = np.clip(open_ * (0.95 + 0.5 * n1) * (1 - 0.55 * tall) * (1 - road) * (1 - 0.35 * camp * smoothstep(-0.1, 0.2, n3)) * (1 - m.trodden), 0, 1)
     m.grass_tall = np.clip(open_ * tall * smoothstep(-0.28, 0.1, n1) * (1 - road), 0, 1)
     dryness = smoothstep(0.30, 0.75, m.dry + 0.3 * n2 + 0.15 * n1)
     m.grass_dry = np.clip(dryness * (1 - 0.6 * smoothstep(0.3, 0.6, ndimage.gaussian_filter(m.forest, 5.0))), 0, 1)

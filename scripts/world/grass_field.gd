@@ -1,14 +1,17 @@
-## Grass around the camera: two rings of square patches that share one mesh each. All blade logic is in grass.gdshader.
+## Grass around the camera: three rings of square patches that share one mesh each. All blade logic is in grass.gdshader.
 class_name GrassField
 extends Node3D
 
 const SHADER := "res://assets/shaders/environment/grass.gdshader"
-const NEAR_PATCH := 8.0
-const FAR_PATCH := 16.0
 const STEP := 2.0
-## Blades per square metre for LOW..ULTRA (near ring, far ring)
-const NEAR_DENSITY: Array[float] = [9.0, 17.0, 30.0, 46.0]
-const FAR_DENSITY: Array[float] = [2.5, 4.0, 6.5, 10.0]
+## From the feet to the edge of the grass: patch size, end of the ring (share of the whole distance, least, most metres), segments per blade, width.
+const RINGS: Array[Dictionary] = [
+	{"patch": 5.0, "end": 0.16, "least": 4.5, "most": 15.0, "segments": 2, "width": 0.0095},
+	{"patch": 8.0, "end": 0.42, "least": 9.0, "most": 38.0, "segments": 1, "width": 0.017},
+	{"patch": 16.0, "end": 1.0, "least": 0.0, "most": 1000.0, "segments": 1, "width": 0.030},
+]
+## Blades per square metre of each ring for LOW..ULTRA
+const DENSITY: Array[Array] = [[14.0, 36.0, 66.0, 100.0], [6.0, 13.0, 24.0, 36.0], [2.2, 4.2, 7.0, 10.0]]
 
 
 class Ring:
@@ -39,12 +42,16 @@ func apply_graphics() -> void:
 	_rings.clear()
 	var far := float(Settings.graphics(&"grass_distance_m"))
 	var level := clampi(Settings.graphics(&"terrain_detail"), 0, 3)
-	var near := clampf(far * 0.42, 9.0, 34.0)
 	var amount: float = Settings.graphics(&"vegetation_amount")
-	_rings.append(_make_ring(NEAR_PATCH, NEAR_DENSITY[level], 3 if level > 0 else 2, 0.0, near, 0.0075, amount))
-	_rings.append(_make_ring(FAR_PATCH, FAR_DENSITY[level], 1, near, far, 0.016, amount))
-	_rings[0].material.set_shader_parameter(&"ring", Vector4(-2.0, -1.0, near * 0.72, near))
-	_rings[1].material.set_shader_parameter(&"ring", Vector4(near * 0.62, near * 0.95, far * 0.70, far))
+	var inner := 0.0
+	for i in RINGS.size():
+		var d := RINGS[i]
+		var outer := clampf(far * float(d["end"]), float(d["least"]), float(d["most"]))
+		var r := _make_ring(d["patch"], DENSITY[i][level], d["segments"], inner, outer, d["width"], amount)
+		var from := Vector2(-2.0, -1.0) if i == 0 else Vector2(inner * 0.64, inner * 0.96)
+		r.material.set_shader_parameter(&"ring", Vector4(from.x, from.y, outer * 0.70, outer))
+		_rings.append(r)
+		inner = outer
 
 
 func update(eye: Vector3) -> void:
@@ -119,6 +126,7 @@ func _make_ring(patch: float, density: float, segments: int, inner: float, outer
 	r.material.shader = load(SHADER)
 	r.material.set_shader_parameter(&"height_map", _height)
 	r.material.set_shader_parameter(&"grass_map", load("res://assets/textures/environment/terrain/grass.webp"))
+	r.material.set_shader_parameter(&"land_tint", load("res://assets/textures/environment/terrain/land_tint.webp"))
 	r.material.set_shader_parameter(&"blade_width", width)
 	r.material.set_shader_parameter(&"share", lerpf(0.75, 1.15, amount))
 	return r
