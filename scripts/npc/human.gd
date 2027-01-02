@@ -49,6 +49,8 @@ var _camera_distance: float = 0.0
 var _on_screen: bool = true
 var _last_phase: float = 0.0
 var _hitbox: Hitbox
+var _helpless: float = 0.0
+var _slow: float = 0.0
 var _shift_to: Vector3 = Vector3.ZERO
 var _shift_left: float = 0.0
 var _lift: float = 0.0
@@ -224,6 +226,22 @@ func apply_damage(info: DamageInfo) -> void:
 		brain.on_hurt(info)
 
 
+## Effects of dinosaur abilities: stun, pin, slow, panic, blind.
+func apply_status(id: StringName, seconds: float, _strength: float = 1.0, source: Node = null) -> void:
+	if defeated or indoors:
+		return
+	match id:
+		&"stun", &"pin":
+			_helpless = maxf(_helpless, seconds)
+			stop()
+			animator.hold(&"down" if id == &"pin" else &"cower", 0.2, false)
+		&"slow":
+			_slow = maxf(_slow, seconds)
+		_:
+			if brain != null:
+				brain.on_status(id, seconds, source as Node3D)
+
+
 func _go_down(info: DamageInfo) -> void:
 	defeated = true
 	stop()
@@ -249,7 +267,13 @@ func _process(delta: float) -> void:
 	_camera_distance = cam.global_position.distance_to(global_position) if cam != null else 0.0
 	_think_wait -= delta
 	_think_total += delta
-	if _think_wait <= 0.0 and brain != null and not defeated:
+	_slow = maxf(_slow - delta, 0.0)
+	if _helpless > 0.0:
+		_helpless -= delta
+		_think_wait = 0.1
+		if _helpless <= 0.0 and not defeated:
+			animator.release()
+	elif _think_wait <= 0.0 and brain != null and not defeated:
 		_think_wait = 0.2 if _camera_distance < 90.0 else 0.5
 		brain.think(_think_total)
 		_think_total = 0.0
@@ -312,6 +336,8 @@ func _move(delta: float) -> void:
 		return
 	if animator.busy:
 		wish = Vector3.ZERO
+	elif _slow > 0.0:
+		wish *= 0.45
 	velocity = velocity.move_toward(wish, (5.5 if wish.length() > velocity.length() else 7.0) * delta)
 	_speed = velocity.length()
 	_push = _push.move_toward(Vector3.ZERO, 11.0 * delta)
