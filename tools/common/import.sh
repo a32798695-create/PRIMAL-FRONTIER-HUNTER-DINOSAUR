@@ -7,6 +7,13 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 mkdir -p "$ROOT/.godot"
 exec 9>"$ROOT/.godot/import.lock"
 flock 9
+# Godot does not notice a change in a file that .glsl sources include: forget their old results
+find "$ROOT/assets" -name "*.glslinc" | while read -r inc; do
+  for src in "$(dirname "$inc")"/*.glsl; do
+    res="$ROOT/$(sed -n 's/^path="res:\/\/\(.*\)"$/\1/p' "$src.import" 2>/dev/null)"
+    if [ -f "$res" ] && [ "$inc" -nt "$res" ]; then rm -f "$res" "${res%.res}.md5"; fi
+  done
+done
 python3 "$ROOT/tools/common/share_imports.py"
 "$ROOT/tools/common/heavy.sh" timeout "${1:-540}" godot --headless --path "$ROOT" --import 2>&1 9>&- \
   | grep -E "ERROR|WARNING|error|Parse|at:|GDScript" | grep -vE "ALSA|first_scan|update_scripts" | sort | uniq -c | sort -rn | head -60

@@ -223,11 +223,10 @@ func _sampler(filter: RenderingDevice.SamplerFilter, repeat: RenderingDevice.Sam
 func _write_params(projection: Projection, view: Transform3D, size: Vector2i, scaled_color: bool, with_shafts: bool) -> void:
 	var tan_x := 1.0 / projection.x.x
 	var tan_y := 1.0 / absf(projection.y.y)
-	var near := projection.get_z_near()
-	var far := projection.get_z_far()
 	var sun_view := view.basis.inverse() * sun_way
 	var d := PackedFloat32Array()
-	d.append_array([tan_x, tan_y, near, far])
+	# the renderer hands over its own matrix: depth 1 at the near plane, 0 at the far plane
+	d.append_array([tan_x, tan_y, projection.w.z, projection.z.z])
 	d.append_array([size.x, size.y, 1.0 / size.x, 1.0 / size.y])
 	d.append_array([sun_view.x, sun_view.y, sun_view.z, 1.0 if sun_way.y > 0.02 else 0.0])
 	d.append_array([sun_light.r, sun_light.g, sun_light.b, 2.0 if scaled_color else 1.0])
