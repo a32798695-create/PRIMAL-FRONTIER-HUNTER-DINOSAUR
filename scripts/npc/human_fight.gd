@@ -93,6 +93,9 @@ func think(delta: float) -> void:
 func on_clip_finished(clip: StringName) -> void:
 	if over:
 		return
+	if not is_instance_valid(target):
+		finish()
+		return
 	if clip == &"rifle_fire":
 		if _rounds <= 0:
 			_enter(Step.RELOAD)
