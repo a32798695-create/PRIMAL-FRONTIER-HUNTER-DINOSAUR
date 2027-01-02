@@ -206,7 +206,20 @@ func _marker(marker_name: String) -> Transform3D:
 
 
 func _apply_graphics() -> void:
-	_attributes.dof_blur_far_enabled = bool(Settings.get_value(&"graphics/depth_of_field"))
+	# The world effects bring their own soft background, which also works on phones.
+	_attributes.dof_blur_far_enabled = WorldFx.current == null and bool(Settings.get_value(&"graphics/depth_of_field"))
+
+
+func _focus_on(distance: float, amount: float) -> void:
+	_attributes.dof_blur_far_distance = distance * 2.2
+	_attributes.dof_blur_far_transition = distance * 2.5
+	if WorldFx.current:
+		WorldFx.current.set_focus(distance, amount)
+
+
+func _exit_tree() -> void:
+	if _diorama and WorldFx.current:
+		WorldFx.current.set_focus(10.0, 0.0)
 
 
 ## Slow swing through the three camera marks; choosing a mode pulls the camera to the character.
@@ -227,11 +240,9 @@ func _move_camera(delta: float) -> void:
 		near = near.looking_at(center + near.basis.x * 0.0)
 		near.basis = near.basis.rotated(Vector3.UP, deg_to_rad(13.0))
 		t = wide.interpolate_with(near, smoothstep(0.0, 1.0, _blend) * 0.55)
-		_attributes.dof_blur_far_distance = t.origin.distance_to(center) * 2.2
-		_attributes.dof_blur_far_transition = t.origin.distance_to(center) * 2.5
+		_focus_on(t.origin.distance_to(center), 0.7)
 	else:
-		_attributes.dof_blur_far_distance = 26.0
-		_attributes.dof_blur_far_transition = 30.0
+		_focus_on(12.0, 0.35)
 	var breathe := Vector2(sin(_time * 0.37), sin(_time * 0.53) * 0.6) * 0.05
 	t.origin += t.basis.x * (_look.x * 0.34 + breathe.x) - t.basis.y * (_look.y * 0.14 + breathe.y)
 	t.basis = t.basis.rotated(t.basis.y.normalized(), -_look.x * 0.018).rotated(t.basis.x.normalized(), -_look.y * 0.010)

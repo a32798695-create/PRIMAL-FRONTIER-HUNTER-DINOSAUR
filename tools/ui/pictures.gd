@@ -42,7 +42,7 @@ func _take_weapon(w: WeaponData) -> void:
 	_studio.set_process(true)
 	_studio.show_weapon(w)
 	await _loaded()
-	var img := await _photo(-PI * 0.5 + 0.16, 0.10, 0.86, Vector3.INF, 2.3)
+	var img := await _photo(-PI * 0.5 + 0.16, 0.10, 1.02, Vector3.INF, 2.3)
 	_save(img, Vector2i(512, 256), 8, WEAPONS + w.id + ".png")
 
 
@@ -64,8 +64,8 @@ func _take_animal(d: DinosaurData) -> void:
 		head = animal.get_parent_node_3d().to_local(animal.call(&"head_position") as Vector3)
 	# Head, neck and shoulders from the front quarter: the camera aims a little behind the skull.
 	var skull := clampf(tall * 0.34, 0.25, 1.6)
-	var aim := head + Vector3(0, -skull * 0.28, skull * 0.10)
-	var zoom := skull * 3.2 / _studio.frame_height()
+	var aim := head + Vector3(0, -skull * 0.22, -skull * 0.12)
+	var zoom := skull * 2.3 / _studio.frame_height()
 	var img := await _photo(PI + deg_to_rad(52.0), 0.03, zoom, aim, 1.5)
 	_save(img, Vector2i(512, 512), 0, ANIMALS + d.id + ".png")
 

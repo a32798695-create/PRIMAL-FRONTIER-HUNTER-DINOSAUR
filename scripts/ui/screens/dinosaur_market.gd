@@ -56,7 +56,7 @@ func _build_exhibit() -> Control:
 	preview.stage = UiPreview3D.Stage.ANIMAL
 	preview.placeholder_icon = &"dinosaur"
 	Ui.full_rect(preview)
-	preview.offset_left = 300.0
+	preview.offset_left = 400.0
 	stack.add_child(preview)
 	_burst = UiBurst.new()
 	Ui.full_rect(_burst)
