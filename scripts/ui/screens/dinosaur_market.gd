@@ -159,10 +159,9 @@ func show_species(data: DinosaurData) -> void:
 	_latin.text = data.latin_name
 	_kind.text = "%s · %s" % [tr(UiText.tier(data)), tr(UiText.temperament(data))]
 	_text.text = data.description
-	var metric := bool(Settings.get_value(&"game/units_metric"))
-	(_facts[&"length"] as UiFact).set_value(_metres(data.length_m, metric))
-	(_facts[&"height"] as UiFact).set_value(_metres(data.height_m, metric))
-	(_facts[&"mass"] as UiFact).set_value(_mass(data.mass_kg, metric))
+	(_facts[&"length"] as UiFact).set_value(UiText.length(data.length_m))
+	(_facts[&"height"] as UiFact).set_value(UiText.length(data.height_m))
+	(_facts[&"mass"] as UiFact).set_value(UiText.mass(data.mass_kg))
 	(_facts[&"diet"] as UiFact).set_value(UiText.diet(data))
 	for i in 2:
 		_abilities[i].show_ability([data.ability_1, data.ability_2][i])
@@ -171,16 +170,6 @@ func show_species(data: DinosaurData) -> void:
 	preview.show_dinosaur(data, not Profile.dinosaur_mode_unlocked)
 	_scroll.glide_to(_tiles[data.id])
 	_refresh()
-
-
-static func _metres(value: float, metric: bool) -> String:
-	return "%.1f %s" % [value, Ui.tr_static("m")] if metric else "%.0f %s" % [value * 3.28084, Ui.tr_static("ft")]
-
-
-static func _mass(kilograms: float, metric: bool) -> String:
-	if metric:
-		return "%.1f %s" % [kilograms / 1000.0, Ui.tr_static("t")] if kilograms >= 1000.0 else "%d %s" % [roundi(kilograms), Ui.tr_static("kg")]
-	return "%s %s" % [Ui.number(roundi(kilograms * 2.20462)), Ui.tr_static("lb")]
 
 
 func _refresh() -> void:

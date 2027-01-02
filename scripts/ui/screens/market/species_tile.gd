@@ -54,7 +54,7 @@ func _draw_state(at: Vector2, owned: bool, known: bool) -> void:
 	var number := Ui.font(&"number")
 	var label := Ui.font(&"label")
 	if use == Use.COLLECTION:
-		var hunts := int(Profile.get_stat(StringName("hunts." + data.id)))
+		var hunts := int(Profile.get_stat(StringName("hunted." + data.id)))
 		if known:
 			_pair(at, &"trophy", Ui.number(hunts), number, 23, Ui.PARCHMENT_DIM if hunts == 0 else Ui.AMBER_LIGHT)
 		return
