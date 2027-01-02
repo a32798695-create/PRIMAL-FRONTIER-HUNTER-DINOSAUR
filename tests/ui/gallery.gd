@@ -90,7 +90,7 @@ func _control_column() -> Control:
 	var box := Ui.vbox(22)
 	p.add_child(box)
 	box.add_child(UiTabs.make([{"text": "Graphics", "icon": &"graphics"}, {"text": "Controls", "icon": &"controls"}, {"text": "Audio", "badge": 2}]))
-	box.add_child(UiSegments.make(["Low", "Medium", "High", "Ultra"], 2))
+	box.add_child(UiSegments.make(["LOW", "MEDIUM", "HIGH", "ULTRA"], 2))
 	box.add_child(UiSegments.make(["Низкая", "Средняя", "Высокая", "Ультра"], 0))
 	box.add_child(UiSlider.make(0.0, 1.0, 0.05, 0.65))
 	var row := Ui.hbox(20)

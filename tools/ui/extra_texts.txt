@@ -1,0 +1,12 @@
+// Texts that are put together while the game runs, one per line. tools/ui/strings.py adds them to the texts it finds by itself.
+N
+E
+S
+W
+mph
+unharmed
+Clear
+Cloudy
+Rain
+Fog
+Storm

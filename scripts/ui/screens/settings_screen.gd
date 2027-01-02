@@ -2,7 +2,7 @@
 class_name SettingsScreen
 extends UiScreen
 
-const QUALITY: PackedStringArray = ["Low", "Medium", "High", "Ultra"]
+const QUALITY: PackedStringArray = ["LOW", "MEDIUM", "HIGH", "ULTRA"]
 const TABS: Array[Dictionary] = [
 	{"text": "Graphics", "icon": &"graphics"}, {"text": "Controls", "icon": &"controls"},
 	{"text": "Audio", "icon": &"sound"}, {"text": "Game", "icon": &"settings"}]
@@ -143,7 +143,7 @@ func _on_setting_changed(key: StringName, value: Variant) -> void:
 # --- Graphics -------------------------------------------------------------------------------------
 
 func _graphics() -> void:
-	_preset = UiSegments.make(["Low", "Medium", "High", "Ultra", "Custom"], int(Settings.get_value(&"graphics/preset")), Settings.apply_preset)
+	_preset = UiSegments.make(["LOW", "MEDIUM", "HIGH", "ULTRA", "CUSTOM"], int(Settings.get_value(&"graphics/preset")), Settings.apply_preset)
 	_preset.passive_index = Settings.Level.CUSTOM
 	_row(&"graphics/preset", "Quality", tr("Recommended for this device: %s") % tr(QUALITY[DeviceProfile.recommended_level()]), _preset, 680.0)
 	_section("Details")
@@ -277,5 +277,5 @@ func _reset_progress() -> void:
 
 
 func _licences() -> void:
-	var text := "Sofia Sans, Commissioner, Big Shoulders Display: SIL Open Font License 1.1.\nGodot Engine: MIT License, (c) Juan Linietsky, Ariel Manzur and contributors."
+	var text := "Typefaces Sofia Sans and Commissioner: SIL Open Font License 1.1.\nGodot Engine: MIT License, (c) Juan Linietsky, Ariel Manzur and contributors."
 	UiModal.ask(self, {"title": "Licences", "icon": &"info", "text": text, "cancel": "", "confirm": "Close", "width": 1100.0})
