@@ -109,6 +109,7 @@ class Dresser:
         self.add(Part("jacket", "jacket", jl, jh.v, density=1.0, budget=s["budget"]["jacket"]))
         torso = outfit.QuadKeep(jh_as_low(jl, jh), jh.zone == 0)
         self.torso = props.Surface(torso)
+        self.torso_mesh = torso
         self.pants = props.Surface(quads.QuadMesh(th.v, th.f, th.w))
         self.sleeves = props.Surface(quads.QuadMesh(jh.v, jh.f, jh.w))
         self.axis = lambda y: np.array([0.0, y, 0.5 * (self.torso.v[np.abs(self.torso.v[:, 1] - y) < 0.02][:, 2].max() + self.torso.v[np.abs(self.torso.v[:, 1] - y) < 0.02][:, 2].min())])
@@ -581,14 +582,18 @@ class Dresser:
         self.shell("hammer_loop", "leather", props.ribbon(ring, nn, 0.022, 0.0025, True, side=np.repeat(d[None], 12, 0)), w, density=0.9)
 
     def wear_suspenders(self, width=0.030):
-        srf = self.torso
+        """Straps over both shoulders, laid over the shirt and its pockets."""
+        over = props.Surface(self.torso_mesh, *[p.low for p in self.parts if p.name.startswith("pocket_")])
         for s in (1, -1):
-            pts, nn, _c = props.ring_on(srf, np.array([0.083 * s, 0.38, self.axis(0.38)[2]]), (1.0, 0, 0.0 + 0.12 * s), (0, 0, 1.0), 48, 0.003)
+            pts, nn, _c = props.ring_on(over, np.array([0.083 * s, 0.38, self.axis(0.38)[2]]), (1.0, 0, 0.0 + 0.12 * s), (0, 0, 1.0), 64, 0.004)
             keep = pts[:, 1] > self.belt_y
             start = int(np.nonzero(keep & ~np.roll(keep, 1))[0][0])
-            o = np.roll(np.arange(48), -start)[: keep.sum()]
-            p2, c2 = props.smooth_ring(pts[o], 3, False), nn[o]
-            self.shell(f"suspender_{s}", "leather", props.ribbon(p2, c2, width, 0.0028, False), srf, density=0.9)
+            o = np.roll(np.arange(64), -start)[: keep.sum()]
+            p2, c2 = props.smooth_ring(pts[o], 3, False), props.smooth_ring(nn[o], 4, False)
+            c2 /= np.linalg.norm(c2, axis=1, keepdims=True)
+            rb = props.ribbon(p2, c2, width, 0.0028, False)
+            rb.v = props.clear(rb.v, rb.f, over, 0.0035, rounds=4)
+            self.shell(f"suspender_{s}", "leather", rb, self.torso, density=0.9)
 
     def wear_scarf(self, color=None, kind="scarf", radius=0.017, drop=0.02):
         """Neckerchief: a loosely twisted ring with a knot and two tails."""
