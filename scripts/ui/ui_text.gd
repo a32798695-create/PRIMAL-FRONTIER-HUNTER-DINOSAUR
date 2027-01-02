@@ -63,3 +63,18 @@ static func temperament(data: DinosaurData) -> String:
 
 static func tier(data: DinosaurData) -> String:
 	return TIERS[data.tier]
+
+
+## Body length with the chosen units.
+static func length(metres: float) -> String:
+	if bool(Settings.get_value(&"game/units_metric")):
+		return Ui.tr_static("%s m") % ("%.1f" % metres)
+	return Ui.tr_static("%s ft") % ("%.0f" % (metres * 3.2808))
+
+
+static func mass(kilograms: float) -> String:
+	if not bool(Settings.get_value(&"game/units_metric")):
+		return Ui.tr_static("%s lb") % Ui.number(roundi(kilograms * 2.2046))
+	if kilograms >= 1000.0:
+		return Ui.tr_static("%s t") % ("%.1f" % (kilograms / 1000.0))
+	return Ui.tr_static("%s kg") % Ui.number(roundi(kilograms))

@@ -45,6 +45,9 @@ func _get_minimum_size() -> Vector2:
 
 
 func _on_coins(total: int, delta: int, _reason: StringName) -> void:
+	if delta == 0:
+		_shown = total
+		return
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
 	_delta_text = Ui.signed(delta)

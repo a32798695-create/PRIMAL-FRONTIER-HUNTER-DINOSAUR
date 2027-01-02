@@ -80,6 +80,7 @@ func _draw_overlay() -> void:
 	var n := c + Vector2.from_angle(-PI * 0.5 - _angle) * r
 	_overlay.draw_circle(n, 15.0, Color(Ui.INK, 0.94), true, -1.0, true)
 	_overlay.draw_string(Ui.font(&"display"), n + Vector2(-20, 8), tr("N"), HORIZONTAL_ALIGNMENT_CENTER, 40, 24, Ui.AMBER_LIGHT)
+	_draw_wind(c, r)
 	var arrow := PackedVector2Array([c + Vector2(0, -15), c + Vector2(10, 11), c + Vector2(0, 5), c + Vector2(-10, 11)])
 	_overlay.draw_colored_polygon(arrow, Ui.AMBER_LIGHT)
 	_overlay.draw_polyline(PackedVector2Array([arrow[0], arrow[1], arrow[2], arrow[3], arrow[0]]), Color(Ui.INK, 0.9), 2.0, true)
@@ -92,6 +93,26 @@ func _draw_overlay() -> void:
 		_overlay.draw_string(f, Vector2(0, 266), caption, HORIZONTAL_ALIGNMENT_CENTER, 276, fs, Ui.PARCHMENT)
 
 
+## Feather on the rim: it sits where the wind comes from and points the way it blows. Scent travels with it.
+func _draw_wind(c: Vector2, r: float) -> void:
+	var w := Climate.wind_dir
+	if w.length() < 0.01:
+		return
+	var to := w.normalized().rotated(-_angle)
+	var at := c - to * r
+	var side := Vector2(-to.y, to.x)
+	var reach := 10.0 + 12.0 * clampf(Climate.wind_strength, 0.0, 1.0)
+	_overlay.draw_circle(at, 12.0, Color(Ui.INK, 0.9), true, -1.0, true)
+	_overlay.draw_colored_polygon(PackedVector2Array([at + to * reach, at - to * 7.0 + side * 8.0, at - to * 2.0, at - to * 7.0 - side * 8.0]), Ui.TEAL_LIGHT)
+
+
+static func _circle(at: Vector2, radius: float) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for i in 40:
+		points.append(at + Vector2.from_angle(i * TAU / 40.0) * radius)
+	return points
+
+
 func _marker(m: Dictionary, from: Vector3, c: Vector2, r: float) -> void:
 	var at := Game.marker_position(m)
 	var d := Vector2(at.x - from.x, at.z - from.z).rotated(-_angle) / range_m * r
@@ -99,11 +120,10 @@ func _marker(m: Dictionary, from: Vector3, c: Vector2, r: float) -> void:
 	var radius := float(m.get("radius", 0.0)) / range_m * r
 	if radius > 4.0 and d.length() - radius < r:
 		# Search areas are clipped to the disc.
-		var ring := PackedVector2Array()
-		for i in 33:
-			ring.append(c + (d + Vector2.from_angle(i * TAU / 32.0) * radius).limit_length(r - 3.0))
-		_overlay.draw_colored_polygon(ring, Color(color, 0.14))
-		_overlay.draw_polyline(ring, Color(color, 0.7), 2.0, true)
+		for ring in Geometry2D.intersect_polygons(_circle(c + d, radius), _circle(c, r - 3.0)):
+			_overlay.draw_colored_polygon(ring, Color(color, 0.14))
+			ring.append(ring[0])
+			_overlay.draw_polyline(ring, Color(color, 0.7), 2.0, true)
 	var far := d.length() > r - 12.0
 	# Distant animals and places do not crowd the rim; only objectives are kept there.
 	if far and m.get("kind", &"") not in [&"objective", &"mission", &"waypoint"]:
