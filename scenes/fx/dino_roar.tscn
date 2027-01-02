@@ -1,0 +1,122 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/dinosaurs/dino_burst.gd" id="1"]
+[ext_resource type="Material" path="res://assets/materials/dinosaurs/fx_lit.tres" id="2"]
+[ext_resource type="Material" path="res://assets/materials/dinosaurs/fx_ring.tres" id="3"]
+
+[sub_resource type="QuadMesh" id="s1"]
+material = ExtResource("2")
+
+[sub_resource type="Gradient" id="s2"]
+offsets = PackedFloat32Array(0, 0.08, 0.35, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.7, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="s3"]
+colors = PackedColorArray(0.88, 0.88, 0.88, 1, 1.12, 1.12, 1.12, 1)
+
+[sub_resource type="Curve" id="s4"]
+_data = [Vector2(0, 0.35), 0.0, 0.0, 0, 0, Vector2(0.25, 0.8), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="s5"]
+offsets = PackedFloat32Array(0, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Curve" id="s6"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 0.9), 0.0, 0.0, 0, 0, Vector2(1, 0.55), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="QuadMesh" id="s7"]
+material = ExtResource("3")
+orientation = 1
+
+[node name="DinoRoar" type="Node3D"]
+script = ExtResource("1")
+ring_size = 2.6
+ring_time = 0.95
+ring_color = Color(0.93, 0.95, 0.97, 0.1)
+ring_travel = 4.2
+metadata/lifetime = 2.4
+
+[node name="Breath" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 14
+lifetime = 1.5
+one_shot = true
+explosiveness = 0.35
+randomness = 0.25
+local_coords = false
+mesh = SubResource("s1")
+emission_shape = 1
+emission_sphere_radius = 0.1
+direction = Vector3(0, 1, 0)
+spread = 17.0
+flatness = 0.0
+gravity = Vector3(0, 0.25, 0)
+initial_velocity_min = 2.2
+initial_velocity_max = 5.2
+angular_velocity_min = -40.0
+angular_velocity_max = 40.0
+damping_min = 2.2
+damping_max = 3.4
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.5
+scale_amount_max = 1.15
+scale_amount_curve = SubResource("s4")
+color = Color(0.95, 0.96, 0.97, 0.34)
+color_ramp = SubResource("s2")
+color_initial_ramp = SubResource("s3")
+anim_offset_min = 0.7512
+anim_offset_max = 0.8738
+metadata/tint = false
+
+[node name="Spittle" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 9
+lifetime = 0.6
+one_shot = true
+explosiveness = 0.5
+randomness = 0.25
+local_coords = false
+mesh = SubResource("s1")
+emission_shape = 1
+emission_sphere_radius = 0.1
+direction = Vector3(0, 1, 0)
+spread = 20.0
+flatness = 0.0
+gravity = Vector3(0, -9.8, 0)
+initial_velocity_min = 4.5
+initial_velocity_max = 8.5
+angular_velocity_min = -40.0
+angular_velocity_max = 40.0
+damping_min = 0
+damping_max = 0
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.02
+scale_amount_max = 0.055
+scale_amount_curve = SubResource("s6")
+color = Color(0.92, 0.95, 0.96, 0.7)
+color_ramp = SubResource("s5")
+color_initial_ramp = SubResource("s3")
+anim_offset_min = 0.5012
+anim_offset_max = 0.7488
+metadata/tint = false
+
+[node name="Ring1" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = SubResource("s7")
+
+[node name="Ring2" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = SubResource("s7")
+
+[node name="Ring3" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = SubResource("s7")

@@ -55,9 +55,10 @@ class Kit:
                 for prop, v in fn.items():
                     val = keys(t, v)
                     f = ft[leg]
-                    if prop in ("df", "dh", "ds"):
-                        i = ("df", "dh", "ds").index(prop)
-                        f.pos[:, i] += val * self.H * (f_sign(leg) if prop == "ds" else 1.0)
+                    if prop[-1] in "fhs" and len(prop.lstrip("d")) == 1:
+                        # f, h, s (or df, dh, ds): forward, up, outwards from the standing place in hip heights
+                        i = "fhs".index(prop[-1])
+                        f.pos[:, i] += val * self.H * (f_sign(leg) if i == 2 else 1.0)
                     else:
                         setattr(f, prop, val)
         out = self.b.solve(n + 1, c, ft, loop=loop)
@@ -139,6 +140,10 @@ def build(sp, sc, rig, model):
         out[name] = cycle(body, g, turn=s * a.get("turn_angle", 50.0))
     acts = (quadruped if body.quad else biped)(k, a)
     out.update(acts)
+    if a.get("mark"):
+        out["mark"] = marking(k, a)
+    if a.get("jump"):
+        out["jump"] = jumping(k, a)
     if hasattr(sp, "clips"):
         out.update(sp.clips(k))
     report(body, k, out)
@@ -319,6 +324,34 @@ def _dead_feet(k, F, d):
         f.toes[:] = -d.get("toes", 46)
         f.free[:] = 1.0
     return out
+
+
+def marking(k, a):
+    """Scent marking: cheek and neck are rubbed along a post, then one hind foot scrapes the ground twice."""
+    m = a["mark"] if isinstance(a["mark"], dict) else {}
+    T = m.get("time", 3.0)
+    yaw, low = m.get("yaw", 30), m.get("low", -16)
+    rub = [(.30 + .30 * i, yaw + (9 if i % 2 else -9)) for i in range(6)]
+    roll = [(.30 + .30 * i, 16 if i % 2 else -12) for i in range(6)]
+    f0 = m.get("scrape", .24)
+    foot = dict(df=[(0, 0), (1.95, 0), (2.10, f0 * .7), (2.28, -f0), (2.42, f0 * .6), (2.62, -f0), (2.80, 0), (T, 0)],
+                dh=[(0, 0), (1.95, 0), (2.03, .10), (2.10, .01), (2.28, .0), (2.35, .10), (2.42, .01), (2.62, .0), (2.71, .08), (2.80, 0), (T, 0)],
+                heel=[(0, 0), (1.95, 0), (2.06, 24), (2.12, 2), (2.28, 30), (2.36, 30), (2.44, 2), (2.62, 30), (2.80, 0), (T, 0)], toes=[(0, 0), (2.02, 0), (2.10, -16), (2.28, -20), (2.62, -20), (2.80, 0), (T, 0)])
+    ch = dict(nk_yaw=[(0, 0)] + rub + [(2.15, 6), (T, 0)], nk_pitch=[(0, 0), (.3, low), (.9, low - 9), (1.5, low + 4), (2.1, 4), (T, 0)], hd_roll=[(0, 0)] + roll + [(2.2, 0), (T, 0)],
+              hd_yaw=[(0, 0)] + [(t, v * .35) for t, v in rub] + [(2.1, 0), (T, 0)], level=.7, sp_yaw=[(0, 0), (.4, 7), (1.7, 5), (2.2, 0), (T, 0)], s=[(0, 0), (.4, .03), (1.7, .03), (2.0, -.05), (2.7, -.05), (T, 0)],
+              h=[(0, 0), (.5, -.035), (1.7, -.03), (2.1, .0), (T, 0)], pitch=[(0, 0), (.5, -5), (1.7, -4), (2.1, 3), (2.7, 3), (T, 0)], tl_yaw=[(0, 0), (.6, -12), (1.3, 10), (2.2, -14), (2.5, 12), (T, 0)],
+              blink=[(0, 0), (.4, .75), (1.7, .7), (1.95, 0), (T, 0)], breath=[(0, 0), (.5, 1), (1.1, -.6), (1.7, 1), (T, 0)])
+    return k.make(T, ch, {"HR": foot}, hit=.9, events=[2.28, 2.62])
+
+
+def jumping(k, a):
+    """Leap of a light animal: a short crouch, push off (hit), legs gathered, feet first to the ground."""
+    T = 1.0
+    leg = lambda d: dict(f=[(0, 0), (.16, 0), (.25, -.24), (.44, .00 + d), (.66, .24 + d), (.78, .02), (T, 0)], h=[(0, 0), (.16, 0), (.25, .03), (.44, .22), (.64, .12), (.76, 0), (T, 0)],
+                         heel=[(0, 0), (.10, 20), (.22, 68), (.44, 60), (.66, 8), (.76, 0), (T, 0)], toes=[(0, 0), (.2, -6), (.30, -38), (.60, 10), (.76, 0), (T, 0)], free=[(0, 0), (.18, 0), (.25, 1), (.72, 1), (.77, 0), (T, 0)])
+    ch = dict(h=[(0, 0), (.11, -.17), (.24, .06), (.45, .05), (.68, .0), (.82, -.19), (T, 0)], pitch=[(0, 0), (.11, -9), (.26, 15), (.5, 3), (.7, -7), (.84, -9), (T, 0)], nk_pitch=[(0, 0), (.12, -10), (.3, 10), (.7, 6), (.84, -14), (T, 0)],
+              level=.95, tl_pitch=[(0, 0), (.14, 12), (.34, -20), (.62, 14), (.84, 10), (T, 0)], arm_pitch=[(0, 0), (.14, -20), (.36, 34), (.7, 12), (T, 0)], arm_out=[(0, 0), (.4, 22), (.75, 6), (T, 0)], jaw=[(0, 0), (.3, 12), (.8, 4), (T, 0)])
+    return k.make(T, ch, {"HR": leg(.04), "HL": leg(-.06)}, hit=.17)
 
 
 # --- two-legged animals ---------------------------------------------------------------------------------------------------------

@@ -38,7 +38,11 @@ func land(leg: StringName, force: float) -> void:
 	var id: StringName = d.id
 	if far < 22.0 + 60.0 * heavy:
 		Audio.play_3d(StringName("dino.%s.step" % id), p, linear_to_db(clampf(force * (0.35 + heavy * 0.5), 0.05, 1.3)), randf_range(0.93, 1.07))
-	if not _body.swimming:
+	var depth := WorldInfo.water_depth(p.x, p.z)
+	if depth > 0.06:
+		if far < 60.0 and depth < _body.rig.hip_height * _body.body_scale:
+			Fx.spawn(&"dino_splash", Vector3(p.x, p.y + depth, p.z), Vector3.UP, clampf(d.footprint_size * 1.6, 0.35, 1.9) * (0.5 + 0.5 * force))
+	elif not _body.swimming:
 		Events.footprint_made.emit(p, _body.global_rotation.y, id, d.footprint_size * _body.body_scale, _body)
 		if far < 70.0 and (force > 0.8 or heavy > 0.45):
 			var wet := Climate.wetness > 0.55 or WorldInfo.surface(p.x, p.z) == &"mud"

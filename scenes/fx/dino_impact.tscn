@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/dinosaurs/dino_burst.gd" id="1"]
+[ext_resource type="Material" path="res://assets/materials/dinosaurs/fx_lit.tres" id="2"]
+
+[sub_resource type="QuadMesh" id="s1"]
+material = ExtResource("2")
+
+[sub_resource type="Gradient" id="s2"]
+offsets = PackedFloat32Array(0, 0.08, 0.35, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.7, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="s3"]
+colors = PackedColorArray(0.88, 0.88, 0.88, 1, 1.12, 1.12, 1.12, 1)
+
+[sub_resource type="Curve" id="s4"]
+_data = [Vector2(0, 0.35), 0.0, 0.0, 0, 0, Vector2(0.25, 0.8), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="s5"]
+offsets = PackedFloat32Array(0, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Curve" id="s6"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 0.9), 0.0, 0.0, 0, 0, Vector2(1, 0.55), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[node name="DinoImpact" type="Node3D"]
+script = ExtResource("1")
+metadata/lifetime = 1.2
+
+[node name="Puff" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 6
+lifetime = 0.8
+one_shot = true
+explosiveness = 0.95
+randomness = 0.25
+local_coords = false
+mesh = SubResource("s1")
+emission_shape = 1
+emission_sphere_radius = 0.08
+direction = Vector3(0, 1, 0)
+spread = 65.0
+flatness = 0.0
+gravity = Vector3(0, 0.2, 0)
+initial_velocity_min = 0.5
+initial_velocity_max = 1.7
+angular_velocity_min = -40.0
+angular_velocity_max = 40.0
+damping_min = 1.5
+damping_max = 2.5
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.3
+scale_amount_max = 0.6
+scale_amount_curve = SubResource("s4")
+color = Color(0.76, 0.66, 0.54, 0.55)
+color_ramp = SubResource("s2")
+color_initial_ramp = SubResource("s3")
+anim_offset_min = 0.0013
+anim_offset_max = 0.2487
+metadata/tint = false
+
+[node name="Flakes" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 9
+lifetime = 0.9
+one_shot = true
+explosiveness = 0.95
+randomness = 0.25
+local_coords = false
+mesh = SubResource("s1")
+emission_shape = 1
+emission_sphere_radius = 0.08
+direction = Vector3(0, 1, 0)
+spread = 62.0
+flatness = 0.0
+gravity = Vector3(0, -9.8, 0)
+initial_velocity_min = 1.2
+initial_velocity_max = 3.6
+angular_velocity_min = -420.0
+angular_velocity_max = 420.0
+damping_min = 0
+damping_max = 0
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.035
+scale_amount_max = 0.085
+scale_amount_curve = SubResource("s6")
+color = Color(0.56, 0.46, 0.36, 1)
+color_ramp = SubResource("s5")
+color_initial_ramp = SubResource("s3")
+anim_offset_min = 0.8762
+anim_offset_max = 0.9988
+metadata/tint = false

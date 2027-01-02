@@ -309,6 +309,8 @@ func charge_velocity() -> Vector3:
 		to.y = 0.0
 		if to.length_squared() > 1.0 and f.angle_to(to) < 1.4:
 			f = f.slerp(to.normalized(), 0.5)
+	elif _body.intent.face.length_squared() > 0.1 and f.angle_to(_body.intent.face) < 1.4:
+		f = f.slerp(_body.intent.face.normalized(), 0.4)
 	return f * (float(_charge["speed"]) if float(_charge["wind_up"]) <= 0.0 else _body.data.walk_speed * 0.5)
 
 
