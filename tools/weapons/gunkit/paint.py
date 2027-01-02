@@ -18,7 +18,7 @@ FONTS = {
     "italic": "/usr/share/fonts/truetype/liberation/LiberationSerif-BoldItalic.ttf",
 }
 # Materials that keep their own Godot material instead of the baked atlas.
-SPECIAL = ("lens", "reflex_glass", "glow_red", "glow_coil", "glow_cell", "glow_screen")
+SPECIAL = ("lens", "reflex_glass", "glow_red", "glow_coil", "glow_cell", "glow_screen", "glow_dose")
 
 
 class Surface:
@@ -101,7 +101,7 @@ class Checkering:
 
 
 class Lettering:
-    """Engraved, stamped or stencilled text. at = (y, z) of the text centre for sides, (y, x) for top and bottom."""
+    """Engraved, stamped or stencilled text. at = (y, z) of the text centre for sides, (y, x) for top and bottom, (x, z) for the rear."""
 
     def __init__(self, text, at, height, side="left", font="serif", depth=6e-5, color="#0c0b0a", rough=0.7, alpha=0.85, mats=None, metal=None,
                  worn=0.0, rotate=0.0, spacing=0.0):
@@ -136,7 +136,8 @@ class Lettering:
         if not len(sel):
             return
         u, v = project(s.p[sel], self.side)
-        c = np.array([[0.0, self.at[0], self.at[1]]], np.float32) if self.side in ("left", "right") else np.array([[self.at[1], self.at[0], 0.0]], np.float32)
+        a, b = self.at
+        c = np.array([{"left": (0.0, a, b), "right": (0.0, a, b), "rear": (a, 0.0, b)}.get(self.side, (b, a, 0.0))], np.float32)
         cu, cv = project(c, self.side)
         h, w = mask.shape
         x, y = (u - cu[0]) / m_per_px + w / 2, h / 2 - (v - cv[0]) / m_per_px
@@ -158,7 +159,8 @@ class Lettering:
 class Artwork:
     """Engraving or inlay from a mask image function draw(size_px) -> dict(cut=, inlay=) covering a rectangle on one side."""
 
-    def __init__(self, rect, side, draw, mats, depth=9e-5, cut_color="#0d0b0a", inlay_color="#e3ad45", px_per_m=14000, parts=None, limit=0.3):
+    def __init__(self, rect, side, draw, mats, depth=9e-5, cut_color="#0d0b0a", inlay_color="#e3ad45", px_per_m=14000, parts=None, limit=0.3, inlay_metal=1.0,
+                 inlay_rough=0.25):
         self.__dict__.update(locals())
 
     def apply(self, s, o):
@@ -184,8 +186,8 @@ class Artwork:
         if "inlay" in art:
             k = get(art["inlay"])
             o.c[sel] = mix(o.c[sel], lin(self.inlay_color), k)
-            o.r[sel] = mix(o.r[sel], 0.25, k)
-            o.m[sel] = mix(o.m[sel], 1.0, k)
+            o.r[sel] = mix(o.r[sel], self.inlay_rough, k)
+            o.m[sel] = mix(o.m[sel], self.inlay_metal, k)
             o.h[sel] += k * self.depth * 0.35
         if "cut" in art:
             k = get(art["cut"])
