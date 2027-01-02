@@ -52,7 +52,7 @@ func _ready() -> void:
 	layer.add_child(_figure)
 	if ResourceLoader.exists(diorama_path):
 		_loading = diorama_path
-		ResourceLoader.load_threaded_request(diorama_path, "", true)
+		UiLoader.request(diorama_path)
 
 
 func has_diorama() -> bool:
