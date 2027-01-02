@@ -19,10 +19,13 @@ const DEATH_FEE := 0.05
 @onready var projectiles: Projectiles = $Projectiles
 @onready var shells: ShellEjector = $Shells
 
+var status := HunterStatus.new()
+
 ## False while a menu, a cut or death owns the player.
 var controls_enabled: bool = true
 
 var _respawn_in: float = 0.0
+var _blind := BlindOverlay.new()
 
 
 func _ready() -> void:
@@ -38,6 +41,7 @@ func _ready() -> void:
 	motor.jumped.connect(vitals.jump_effort)
 	motor.stance_toggled.connect(_on_stance_toggled)
 	vitals.died.connect(_on_died)
+	add_child(_blind)
 	head.camera.make_current()
 	_publish_start.call_deferred()
 
@@ -46,6 +50,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not can_act():
 		return
 	if event.is_action_pressed(&"jump"):
+		status.struggle()
 		motor.request_jump()
 	elif event.is_action_pressed(&"crouch"):
 		motor.toggle_crouch()
@@ -61,6 +66,9 @@ func _physics_process(delta: float) -> void:
 	motor.move_input = PlayerInput.move_vector() if act else Vector2.ZERO
 	motor.wants_sprint = act and PlayerInput.wants_sprint()
 	motor.can_sprint = vitals.can_sprint()
+	status.tick(delta)
+	motor.status_factor = status.speed_factor()
+	weapons.shock = status.unrest()
 	if motor.wants_sprint and motor.crouched and motor.move_input.y > 0.5:
 		motor.set_crouched(false)
 	motor.tick(delta)
@@ -77,12 +85,13 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	head.update(delta)
 	flashlight.update(delta, head.look_delta)
+	_blind.set_amount(status.blindness() if vitals.alive else 0.0)
 	weapons.update(delta, can_act())
 	interaction.update(delta, can_act())
 
 
 func can_act() -> bool:
-	return controls_enabled and vitals.alive
+	return controls_enabled and vitals.alive and status.can_act()
 
 
 # --- actor contract -------------------------------------------------------------------------------
@@ -94,6 +103,17 @@ func apply_damage(info: DamageInfo) -> void:
 		velocity += Vector3(push.x, clampf(push.y, 0.0, 4.0) + minf(info.impulse * 0.25, 2.5), push.z)
 		motor.on_floor = false
 	head.add_trauma(clampf(info.amount * 0.018, 0.1, 0.7))
+	Haptics.hurt(info.amount)
+
+
+## Called by dinosaur abilities: slow, stun, pinned, panic, blind. See HunterStatus.
+func apply_status(id: StringName, seconds: float, strength: float, _source: Node) -> void:
+	if not vitals.alive or not status.apply(id, seconds, strength):
+		return
+	head.add_trauma(0.35)
+	Haptics.pulse(60, 0.6)
+	if status.has(&"pinned"):
+		Events.toast.emit("Pinned down: tap jump to break free", &"warning", &"jump")
 
 
 func is_alive() -> bool:
@@ -116,13 +136,13 @@ func get_body_radius() -> float:
 
 func _on_died(cause: StringName) -> void:
 	head.set_dead(true)
+	status.clear()
 	interaction.clear()
 	flashlight.set_on(false)
 	# five percent of what this session earned, never the purse (DESIGN.md 3)
 	var fee := mini(int(float(Game.session.get("coins", 0)) * DEATH_FEE), Profile.coins)
 	if fee > 0:
 		Profile.spend_coins(fee, &"death")
-	Profile.add_stat(&"deaths")
 	_respawn_in = RESPAWN_DELAY
 	Events.player_died.emit(self, cause)
 

@@ -20,6 +20,8 @@ var aim: float = 0.0
 var spread: float = 1.0
 ## Another system (binoculars, swimming) needs the hands.
 var suspended: bool = false
+## Extra unrest of the hands from HunterStatus (fear, venom in the eyes).
+var shock: float = 0.0
 var charge: float = 0.0
 
 var _hunter: Hunter
@@ -341,7 +343,7 @@ func _update_aim(delta: float, can_act: bool) -> void:
 func _unrest() -> float:
 	var v := 0.55 if _motor.crouched else 1.0
 	v *= 1.0 + clampf(_motor.ground_speed / HunterMotor.WALK_SPEED, 0.0, 1.5) * 0.9
-	return v * (1.0 + _vitals.fatigue() * 1.3)
+	return v * (1.0 + _vitals.fatigue() * 1.3 + shock)
 
 
 func _update_spread() -> void:
