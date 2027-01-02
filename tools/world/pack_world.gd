@@ -29,6 +29,7 @@ func _initialize() -> void:
 			d.pois.append(_poi(p))
 	var err := ResourceSaver.save(d, "res://data/world/land.res", ResourceSaver.FLAG_COMPRESS)
 	print("land.res: ", error_string(err), "  ", FileAccess.open("res://data/world/land.res", FileAccess.READ).get_length() / 1024, " KB, ", d.pois.size(), " places")
+	_pack_plants()
 	quit(0 if err == OK else 1)
 
 
@@ -36,22 +37,49 @@ func _bytes(name: String) -> PackedByteArray:
 	return FileAccess.get_file_as_bytes(PACK + name + ".bin")
 
 
-## JSON knows neither StringName nor Vector3.
 func _poi(p: Dictionary) -> Dictionary:
-	var pos: Array = p["position"]
-	var data: Dictionary = {}
-	for k: String in p["data"]:
-		var v: Variant = p["data"][k]
-		if v is Array and not (v as Array).is_empty() and (v as Array)[0] is Array:
-			var pts := PackedVector3Array()
-			for q: Array in v:
-				pts.append(Vector3(q[0], q[1], q[2]))
-			data[k] = pts
-		elif v is Array and (v as Array).size() == 3 and (v as Array)[0] is float:
-			data[k] = Vector3(v[0], v[1], v[2])
-		elif v is String:
-			data[k] = StringName(v)
-		else:
-			data[k] = v
-	return {"id": StringName(p["id"]), "kind": StringName(p["kind"]), "name": p["name"], "position": Vector3(pos[0], pos[1], pos[2]), "yaw": float(p["yaw"]),
-		"radius": float(p["radius"]), "territory": StringName(p["territory"]), "data": data}
+	return {"id": StringName(p["id"]), "kind": StringName(p["kind"]), "name": p["name"], "position": _vector(p["position"]), "yaw": float(p["yaw"]),
+		"radius": float(p["radius"]), "territory": StringName(p["territory"]), "data": _typed(p["data"])}
+
+
+func _vector(a: Array) -> Vector3:
+	return Vector3(a[0], a[1], a[2])
+
+
+## JSON knows neither StringName nor Vector3 nor whole numbers.
+func _typed(v: Variant) -> Variant:
+	if v is Dictionary:
+		var d: Dictionary = {}
+		for k: String in v:
+			d[k] = int(v[k]) if k == "pair" else _typed(v[k])
+		return d
+	if v is String:
+		return StringName(v)
+	if v is Array and not (v as Array).is_empty():
+		var a: Array = v
+		if a[0] is float and a.size() == 3:
+			return _vector(a)
+		if a[0] is Array and (a[0] as Array).size() == 3:
+			var points: Array[Vector3] = []
+			for q: Array in a:
+				points.append(_vector(q))
+			return points
+		if a[0] is Dictionary:
+			var list: Array[Dictionary] = []
+			for q: Dictionary in a:
+				list.append(_typed(q))
+			return list
+	return v
+
+
+func _pack_plants() -> void:
+	var f := PlantField.new()
+	f.trees = _bytes("trees")
+	f.tree_cells = _bytes("trees_cells").to_int32_array()
+	f.under = _bytes("under")
+	f.under_cells = _bytes("under_cells").to_int32_array()
+	f.trunks = _bytes("trunks").to_vector3_array()
+	f.trunk_cells = _bytes("trunks_cells").to_int32_array()
+	var path := "res://data/world/plant_field.res"
+	var err := ResourceSaver.save(f, path, ResourceSaver.FLAG_COMPRESS)
+	print("plant_field.res: ", error_string(err), "  ", FileAccess.open(path, FileAccess.READ).get_length() / 1024, " KB, ", f.trees.size() / 8, " trees, ", f.under.size() / 8, " small plants")

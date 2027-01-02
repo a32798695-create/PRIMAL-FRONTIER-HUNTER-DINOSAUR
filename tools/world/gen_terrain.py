@@ -173,6 +173,7 @@ def canyons(w):
         d = np.hypot(X - x, Z - z) + 0.6 * warp
         e = np.maximum(e, np.minimum((r - d) * 1.5, 24.0) - 2.0)
     wall = floor + wall_profile(e) * (1.0 + 0.10 * fbm(X, Z, 90.0, 2, 64)) + 0.6 * fbm(X, Z, 9.0, 3, 65)
+    wall = wall + 7.0 * np.clip(e - 34.0, 0, None)           # further out the land is left as it is, also the ridge at the border
     # flat table tops
     _f1, _f2, ident = worley(X + 2 * warp, Z + 2 * warp, 120.0, 66)
     mesa = w.macro + 12.0 + 22.0 * (ident - 0.35) + 5.0 * fbm(X, Z, 70.0, 4, 67)
@@ -441,7 +442,10 @@ def pads(w):
         land = w.H
         ww = w.water
         dry = np.isnan(ww) | (land > ww + 0.2)
+        if name == "swamp_dock":        # an island that people heaped up in the swamp
+            dry[:] = True
         w.H = np.where(dry, mix(ground, land, k), land).astype(np.float32)
+        w.water[(w.H > w.water) & (d < r + soft)] = np.nan
         w.pads[name] = h
 
 

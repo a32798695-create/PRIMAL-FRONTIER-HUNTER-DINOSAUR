@@ -204,6 +204,7 @@ def materials(m):
     lim = 0.72 + 0.22 * n1 + 0.15 * n2 - 0.15 * smoothstep(180, 260, m.H)
     rock = smoothstep(lim, lim + 0.26, steep)
     rock = np.maximum(rock, m.masks["kopje"] * smoothstep(-0.28, -0.02, n2 + 0.3 * n1))
+    rock = np.maximum(rock, ndimage.maximum_filter(smoothstep(1.5, 2.4, steep), 5))      # a cliff foot is rock, not stretched sand
     talus = smoothstep(0.35, 0.8, ndimage.gaussian_filter(rock, 5.0)) * (1 - rock)
     over("gravel", talus * 0.6 * smoothstep(-0.1, 0.2, n2))
     red = smoothstep(0.42, 0.58, t(m, "rocky_cliffs") + 0.12 * n3 + 0.35 * cf)

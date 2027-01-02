@@ -42,7 +42,7 @@ float cloud_density(vec2 p, float lod) {
 #if CLOUD_DETAIL >= 1
 	d -= (1.0 - textureLod(cloud_map, p * 3.1 + big.ra * 0.02, lod).g) * 0.13;
 #endif
-	float edge = mix(0.86, 0.05, cover);
+	float edge = mix(0.66, 0.04, pow(cover, 0.8));
 	return clamp((d - edge) / mix(0.24, 0.5, cover), 0.0, 1.0);
 }
 
@@ -57,8 +57,8 @@ vec4 clouds(vec3 d, float lod) {
 	}
 	vec2 p = cloud_plane(d);
 	float n = cloud_density(p, lod);
-	float high = textureLod(cloud_map, p * 0.55 + vec2(0.2, 0.7) + drift * 0.6, lod).b;
-	float cirrus = high * high * 0.42 * (1.0 - cover * 0.7) * smoothstep(0.02, 0.25, d.y);
+	float high = textureLod(cloud_map, p * 0.34 + vec2(0.2, 0.7) + drift * 0.6, lod).b;
+	float cirrus = high * high * 0.20 * (1.0 - cover * 0.7) * smoothstep(0.02, 0.35, d.y);
 	vec3 light_way = mix(sun_way, moon_way, night_share);
 	// light from the side: what stands between this spot and the sun darkens it
 	vec2 toward = normalize(light_way.xz + vec2(0.0001)) * 0.011 / (0.35 + abs(light_way.y));

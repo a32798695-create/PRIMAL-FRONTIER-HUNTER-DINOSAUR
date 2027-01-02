@@ -94,7 +94,7 @@ PONDS = [
 # Level ground: id, x, z, flat radius, blend radius, height (None = mean of the land)
 PADS = [
     ("main_camp", 58, 520, 46, 34, 17.0), ("north_outpost", -128, -404, 17, 22, None), ("ruins_camp", 468, 118, 19, 20, None),
-    ("lodge", -560, 330, 24, 26, None), ("swamp_dock", 418, 596, 15, 18, 7.0),
+    ("lodge", -560, 330, 24, 26, None), ("swamp_dock", 418, 596, 17, 13, 5.5),
     ("ruins_plaza", 620, 70, 34, 6, 54.0),
 ]
 

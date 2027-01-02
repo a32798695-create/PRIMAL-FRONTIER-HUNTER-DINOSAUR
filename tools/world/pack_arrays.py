@@ -31,7 +31,7 @@ compress/hdr_compression=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
-slices/horizontal=1
+slices/horizontal={cols}
 slices/vertical={n}
 """
 
@@ -79,8 +79,8 @@ def write_import(path, text):
     open(imp, "w").write(text)
 
 
-def array_import(path, n, hq=True, max_quality=True):
-    write_import(path, ARRAY_IMPORT.format(res=os.path.relpath(path, ROOT), n=n, hq=str(hq).lower(), hqm=1 if max_quality else 2))
+def array_import(path, n, hq=True, max_quality=True, cols=1):
+    write_import(path, ARRAY_IMPORT.format(res=os.path.relpath(path, ROOT), n=n, cols=cols, hq=str(hq).lower(), hqm=1 if max_quality else 2))
 
 
 def flat_import(path, mode=2, hq=False, normal=False, mips=True, cover=False, border=True, max_quality=True):
@@ -100,6 +100,30 @@ def ground():
     array_import(pa, len(LAYERS))
     array_import(pb, len(LAYERS))
     for p in (pa, pb):
+        print(os.path.relpath(p, ROOT), "%.1f MB" % (os.path.getsize(p) / 1e6))
+
+
+def plants():
+    """Bark layers 0-7 and foliage layers 8-19 in one array, so that a whole tree is a single draw call. Four pictures per row (WebP size limit)."""
+    from gen_bark import LAYERS as BARK
+    from gen_foliage import LAYERS as LEAVES
+    res = 1024
+    A = np.zeros((5 * res, 4 * res, 4), np.uint8)
+    B = np.zeros((5 * res, 4 * res, 4), np.uint8)
+    for i, n in enumerate(BARK + LEAVES):
+        folder = "bark" if i < len(BARK) else "foliage"
+        a = np.array(Image.open(os.path.join(ROOT, ".scratch", folder, n + "_a.png")))
+        b = np.array(Image.open(os.path.join(ROOT, ".scratch", folder, n + "_b.png")))
+        if i < len(BARK):
+            a[..., 3] = 255
+            b[..., 3] = 0
+        y, x = (i // 4) * res, (i % 4) * res
+        A[y:y + res, x:x + res], B[y:y + res, x:x + res] = a, b
+    os.makedirs(os.path.join(TEX, "plants"), exist_ok=True)
+    for arr, name, q in ((A, "plants_albedo", 90), (B, "plants_shape", 92)):
+        p = os.path.join(TEX, "plants/%s.webp" % name)
+        Image.fromarray(arr).save(p, quality=q, alpha_quality=95, method=5, exact=True)
+        array_import(p, 5, cols=4)
         print(os.path.relpath(p, ROOT), "%.1f MB" % (os.path.getsize(p) / 1e6))
 
 

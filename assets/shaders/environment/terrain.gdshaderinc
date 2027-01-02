@@ -44,7 +44,7 @@ void vertex() {
 #else
 	// Every vertex slides in height towards the next coarser grid before that grid takes over, so levels change without a pop.
 	int cell = int(MODEL_MATRIX[0][0] + 0.5);
-	ivec2 odd = ivec2(UV + 0.5) & 1;
+	ivec2 odd = ivec2(int(UV.x + 0.5) & 1, int(UV.y + 0.5) & 1);
 	ivec2 at = ivec2(round(VERTEX.xz)) + 1024;
 	float reach = lod_range * float(cell);
 	float k = clamp((distance(VERTEX.xz, eye) - reach * 0.78) / (reach * 0.22 - 6.0), 0.0, 1.0);
@@ -91,6 +91,8 @@ void sample_ground(float id, vec2 uv, vec2 uv_far, float far, out vec4 a, out ve
 	f.xy = (TURN * (f.xy * 2.0 - 1.0)) * 0.5 + 0.5;
 	b = mix(b, f, far * 0.8);
 #endif
+	// far away only the mean colour of the layer is left; the large tint map gives the variety there
+	a.rgb = mix(a.rgb, textureLod(ground_albedo, vec3(0.5, 0.5, id), 9.0).rgb, smoothstep(70.0, 320.0, eye_distance) * 0.8);
 	a.rgb *= GAIN[int(id)];
 }
 
@@ -98,14 +100,17 @@ void sample_ground(float id, vec2 uv, vec2 uv_far, float far, out vec4 a, out ve
 void sample_rock(float id, vec3 n, float far, out vec4 a, out vec3 bend, out float rough) {
 	vec3 side = pow(abs(n), vec3(5.0));
 	side /= side.x + side.y + side.z;
-	vec2 ux = vec2(world.z, -world.y) / ROCK_TILE;
-	vec2 uz = vec2(world.x, -world.y) / ROCK_TILE;
+	// beds are never quite level, and no two walls show the same picture
+	float bend_y = world.y + 1.6 * sin(world.x * 0.031) + 1.3 * sin(world.z * 0.043 + 1.0);
+	vec2 ux = vec2(world.z, -bend_y) / ROCK_TILE;
+	vec2 uz = vec2(world.x + 2.9, -bend_y) / ROCK_TILE;
 	vec2 uy = world.xz / ROCK_TILE;
 #if DETAIL == 0
 	// one wall and the top are enough for a small screen
 	bool along_x = side.x > side.z;
 	vec2 wall = along_x ? ux : uz;
 	float top = side.y;
+	wall *= mix(1.0, 0.27, step(0.5, far));
 	a = mix(texture(ground_albedo, vec3(wall, id)), texture(ground_albedo, vec3(uy, id)), top);
 	bend = vec3(0.0);
 	rough = 0.9;
@@ -127,12 +132,17 @@ void sample_rock(float id, vec3 n, float far, out vec4 a, out vec3 bend, out flo
 	bend = vec3(0.0, -bx.y, bx.x) * w.x + vec3(by.x, 0.0, by.y) * w.y + vec3(bz.x, -bz.y, 0.0) * w.z;
 	rough = sx.b * w.x + sy.b * w.y + sz.b * w.z;
 #if DETAIL >= 2
-	// larger fractures keep distant walls from looking like wallpaper
-	vec4 big = mix(texture(ground_albedo, vec3(uz * 0.19, id)), texture(ground_albedo, vec3(ux * 0.19, id)), step(side.z, side.x));
-	vec3 bigs = mix(texture(ground_shape, vec3(uz * 0.19, id)).rgb, texture(ground_shape, vec3(ux * 0.19, id)).rgb, step(side.z, side.x));
+	// larger fractures take over with distance, so that far walls do not look like wallpaper
+	float far_rock = smoothstep(14.0, 110.0, eye_distance);
+	vec2 ub = (side.x > side.z ? ux : uz) * 0.17;
+	vec4 big = texture(ground_albedo, vec3(ub, id));
+	vec3 bigs = texture(ground_shape, vec3(ub, id)).rgb;
 	vec2 bb = (bigs.xy * 2.0 - 1.0) * (1.0 - side.y);
-	bend += mix(vec3(bb.x, -bb.y, 0.0), vec3(0.0, -bb.y, bb.x), step(side.z, side.x)) * 0.8;
-	a.rgb = mix(a.rgb, a.rgb * big.rgb * 4.2, 0.45 * (1.0 - side.y));
+	bend *= mix(1.0, 0.25, far_rock);
+	bend += (side.x > side.z ? vec3(0.0, -bb.y, bb.x) : vec3(bb.x, -bb.y, 0.0)) * mix(0.55, 1.1, far_rock);
+	vec3 grain = a.rgb / max(textureLod(ground_albedo, vec3(0.5, 0.5, id), 9.0).rgb, vec3(0.02));
+	a.rgb = mix(a.rgb, big.rgb * mix(grain, vec3(1.0), 0.35 + 0.6 * far_rock), (0.35 + 0.55 * far_rock) * (1.0 - side.y));
+	a.a = mix(a.a, big.a, 0.5 * far_rock);
 #endif
 #endif
 	a.rgb *= GAIN[int(id)];

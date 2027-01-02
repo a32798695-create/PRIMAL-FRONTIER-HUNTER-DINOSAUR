@@ -140,7 +140,7 @@ func refresh(delta: float) -> void:
 	var cloud_sun := warm * lerpf(0.62, 0.30, closed) + MOON_COLOR.srgb_to_linear() * (0.05 * moon_up)
 	var mean := day_light.get_luminance()
 	var cloud_shade := day_light.lerp(Color(mean, mean, mean) * 1.25, 0.55) * lerpf(1.25, 1.05, closed) + Color(0.008, 0.011, 0.018) * night
-	var horizon := day_light.lerp(warm * 0.22 + Color(mean, mean, mean) * 0.5, 0.45)
+	var horizon := day_light.lerp(warm * 0.20 + Color(mean, mean, mean) * 0.4, 0.32)
 	air_color = horizon * lerpf(1.35, 1.0, closed) + Color(0.010, 0.015, 0.026) * night
 	var params: Dictionary[StringName, Variant] = {
 		&"sun_slice": slice,
@@ -170,7 +170,7 @@ func refresh(delta: float) -> void:
 
 	# air
 	var f := Climate.fog
-	environment.fog_density = 0.00075 + 0.022 * f * f * f + 0.0022 * Climate.rain + 0.0006 * c
+	environment.fog_density = 0.00042 + 0.022 * f * f * f + 0.0022 * Climate.rain + 0.0005 * c * c
 	environment.fog_light_color = Color(air_color.r, air_color.g, air_color.b).linear_to_srgb()
 	environment.fog_light_energy = 1.0
 	environment.fog_aerial_perspective = lerpf(0.75, 0.15, clampf(f + Climate.rain * 0.5, 0.0, 1.0))
@@ -201,7 +201,8 @@ func _make_environment() -> void:
 	environment.ambient_light_energy = 1.0
 	environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	environment.tonemap_mode = Environment.TONE_MAPPER_AGX
-	environment.tonemap_exposure = 1.15
+	environment.tonemap_exposure = 1.2
+	environment.tonemap_agx_contrast = 1.5
 	environment.fog_enabled = true
 	environment.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	environment.glow_intensity = 0.55
