@@ -164,16 +164,16 @@ func _build_light() -> void:
 	panorama.panorama = ImageTexture.create_from_image(_glow_panorama())
 	env.sky.sky_material = panorama
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.75
+	env.ambient_light_energy = 0.62
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.tonemap_exposure = 1.1
 	var we := WorldEnvironment.new()
 	we.environment = env
 	_view.add_child(we)
-	_add_sun(Vector3(-28, -152, 0), Color(1.0, 0.70, 0.36), 5.5, false)
-	_add_sun(Vector3(-16, 148, 0), Color(1.0, 0.78, 0.48), 2.6, false)
-	_add_sun(Vector3(-30, -38, 0), Color(0.96, 0.92, 0.82), 0.85, true)
+	_add_sun(Vector3(-24, -150, 0), Color(1.0, 0.68, 0.34), 7.5, false)
+	_add_sun(Vector3(-14, 146, 0), Color(1.0, 0.76, 0.46), 4.0, false)
+	_add_sun(Vector3(-32, -46, 0), Color(0.96, 0.93, 0.84), 0.70, true)
 
 
 func _add_sun(degrees: Vector3, color: Color, energy: float, shadow: bool) -> void:
