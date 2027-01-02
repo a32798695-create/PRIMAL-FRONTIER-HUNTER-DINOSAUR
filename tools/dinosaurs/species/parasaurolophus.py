@@ -196,3 +196,173 @@ GRID = dict(bounds=((-5.36, 3.98), (-.035, 4.25), .78),
                    [(0, .0085), (.17, .0085), (.28, .014), (.62, .016), (.77, .022)]))
 VIEW_BODY = ((-.66, 2.05), 9.9)
 VIEW_HEAD = ((3.05, 3.35), 2.3)
+MESH = dict(triangles=7600, detail=dict(head=2.6, hand=1.5, foot=1.5))
+CLAW = ((.110, .095, .080), (.38, .33, .26))
+EYE = ((.62, .30, .08), (.25, .09, .03))
+LID = (.20, .17, .13)
+MOUTH = ((.62, .34, .30), (.24, .08, .07))
+SWIM_DEPTH = .62
+LOOK = dict(yaw=80, up=40, down=44)
+CREST = np.array([(.50, .245, 0), (.32, .345, 0), (.12, .445, 0), (-.10, .548, 0), (-.34, .652, 0), (-.58, .738, 0), (-.80, .790, 0), (-.96, .806, 0), (-1.045, .806, 0)])
+OLIVE, BACK, OCHRE, CREAM = (.265, .235, .125), (.120, .108, .070), (.455, .365, .200), (.735, .660, .500)
+SPOT, RUST, SLATE, BEAK = (.640, .560, .375), (.560, .215, .075), (.070, .095, .130), (.105, .092, .080)
+
+
+def clusters(sc):
+    """Centres of the large scale clusters: three loose rows on the flank, from the neck to the middle of the tail."""
+    if "clusters" in sc.marks:
+        return sc.marks["clusters"]
+    ax = sc.lofts["axial"]
+    rng = np.random.default_rng(12)
+    out = []
+    for row, (ang, step, lo, hi) in enumerate(((62, .33, -3.9, 2.35), (39, .36, -3.5, 2.0), (15, .40, -2.9, 1.4))):
+        for f in np.arange(lo + .5 * step * (row % 2), hi, step):
+            s = float(ax.station(f=f + rng.uniform(-.07, .07)))
+            p = ax.surface(s, ang + rng.uniform(-7, 7))[0]
+            size = np.interp(f, [-3.9, -2, 0, 1.4, 2.35], [.45, .85, 1, .8, .5]) * rng.uniform(.75, 1.2)
+            out.append((p[0], p[1], abs(p[2]), size))
+    sc.marks["clusters"] = np.array(out)
+    return sc.marks["clusters"]
+
+
+def skin(c):
+    size = scale_map(c, .0165, back=1.5, belly=1.6, face=.62, limb=.95, hand=.66, throat=.65, tail=.85)
+    depth = np.full(len(c.p), .27) + .09 * smoothstep(.35, .05, c.belly) - .10 * c.near("eye", .07, .16) - .16 * crest(c)[1]
+    return dict(size=size, depth=depth, aspect=aspect_map(c, belly=2.0))
+
+
+def height(c):
+    return wrinkles(c, .010, 30) + .0015 * c.noise(34, 3, 3) + .0005 * c.noise(190, 2, 4)
+
+
+def feature_scales(sc):
+    """Every cluster is one large rounded scale with five or six smaller ones around it."""
+    ax = sc.lofts["axial"]
+    rng = np.random.default_rng(5)
+    pts, rad = [], []
+    for f, h, s, k in clusters(sc):
+        pts.append((f, h, s))
+        rad.append(.040 * k)
+        a0 = rng.uniform(0, 2 * np.pi)
+        for j in range(6):
+            a = a0 + j * np.pi / 3 + rng.uniform(-.2, .2)
+            d = .068 * k * rng.uniform(.95, 1.15)
+            q = float(ax.station(f=f + d * np.cos(a)))
+            here = np.array((f, h, s))
+            n = ax.surface(q, 0)[0] * 0 + np.array((0, .55, .83))
+            up = np.cross((1, 0, 0), n)
+            pts.append(tuple(here + d * np.cos(a) * np.array((1, 0, 0)) + d * np.sin(a) * up / np.linalg.norm(up)))
+            rad.append(.026 * k * rng.uniform(.85, 1.15))
+    for f in np.arange(-4.8, 2.1, .105):
+        rad.append(.030 * np.interp(f, [-4.8, -2, 1, 2.1], [.5, 1, 1, .6]))
+        pts.append(ax.surface(float(ax.station(f=f)), 90)[0])
+    p = np.array(pts)
+    p[:, 2] = np.abs(p[:, 2])
+    return p, np.array(rad)
+
+
+def crest(c):
+    """(0 at the brow .. 1 at the tip, mask of the crest)."""
+    from dinolib.rig import nearest_on
+    s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(CREST, axis=0), axis=1))])
+    a, d = nearest_on(c.hp, CREST, s)
+    t = np.clip(a / s[-1], 0, 1)
+    free = smoothstep(.10, .24, t)               # the front part is still the face
+    return t, c.head * free * smoothstep(.165, .095, d)
+
+
+def paint(c):
+    g, h = c.g, c.hp
+    n1, n2, n3 = c.noise(1.0, 4, 21), c.noise(4.2, 4, 22), c.noise(15, 3, 26)
+    under = np.clip(c.belly * (1 - .5 * c.leg) + .10 * n1 + .05 * n2, 0, 1)
+    col = ramp(under, [(0, BACK), (.16, (.190, .168, .098)), (.36, OLIVE), (.54, OCHRE), (.74, (.610, .520, .345)), (1, CREAM)])
+    # Dark wavy saddle bands on the back, denser towards the tail where they become rings.
+    wave = c.along + .22 * n1 + .07 * n2 + .10 * np.sin(c.ang * 2.6 + 1.2)
+    band = smoothstep(.30, .80, np.sin(wave * 2 * np.pi / .62) * .5 + .5 + .30 * n2)
+    reach = smoothstep(.52, .22, c.belly + .10 * n2) + .8 * g["tail"] * smoothstep(.95, .55, c.belly)
+    band = band * np.clip(reach, 0, 1) * (1 - c.head) * (1 - .8 * c.leg) * (1 - c.arm)
+    col = mix(col, np.broadcast_to((.088, .074, .052), col.shape), .62 * band)
+    # Pale spots around the clusters of large scales, with a dark seam.
+    q = clusters(c.sc)
+    w = c.p * (1, 1, 1)
+    w[:, 2] = np.abs(w[:, 2])
+    w = w + .020 * np.stack([c.noise(11, 2, 31 + k) for k in range(3)], 1)
+    from scipy.spatial import cKDTree
+    d, i = cKDTree(q[:, :3]).query(w, k=1)
+    r = d / (.112 * q[i, 3])
+    body = (1 - c.head) * (1 - .9 * c.arm) * (1 - .7 * np.clip(g["shin"] + g["meta"] + g["foot"], 0, 1))
+    col = mix(col, np.broadcast_to((.105, .085, .055), col.shape), .48 * body * np.exp(-((r - 1.18) / .22) ** 2))
+    col = mix(col, np.broadcast_to(SPOT, col.shape), .80 * body * smoothstep(1.06, .70, r))
+    # A rusty stripe runs from the cheek down the side of the neck.
+    side = np.exp(-((c.belly - .46 - .05 * n1) / .15) ** 2) * np.clip(g["neck"] + .4 * g["head"], 0, 1)
+    col = mix(col, np.broadcast_to((.470, .225, .095), col.shape), .58 * side * (1 - .4 * smoothstep(0, .6, n2)))
+    # Lower legs and arms turn dark like stockings.
+    sock = np.clip(.9 * g["meta"] + g["foot"] + .45 * g["shin"] + g["hand"] + .45 * g["forearm"], 0, 1)
+    col = mix(col, np.broadcast_to((.165, .140, .095), col.shape), .62 * sock)
+    # Head: olive brow, pale cheek and throat, dark mask through the eye, dark beak.
+    top = smoothstep(.16, .30, h[:, 1] + .04 * n2)
+    col = mix(col, np.broadcast_to((.215, .165, .090), col.shape), .70 * c.head * top)
+    col = mix(col, np.broadcast_to((.700, .600, .420), col.shape), .55 * c.head * (1 - top) * smoothstep(.62, .40, h[:, 0]))
+    line = np.exp(-((h[:, 1] - (.262 - .20 * (h[:, 0] - .215))) / .036) ** 2) * smoothstep(.02, .12, h[:, 0]) * smoothstep(.70, .50, h[:, 0])
+    col = mix(col, np.broadcast_to((.085, .070, .055), col.shape), .80 * c.head * np.clip(line + .9 * c.near("eye", .060, .115), 0, 1))
+    t, on = crest(c)
+    flame = ramp(t + .035 * n2 + .02 * n3, [(0, (.300, .200, .090)), (.22, (.480, .250, .090)), (.48, RUST), (.66, (.470, .130, .060)), (.76, (.160, .085, .080)), (.86, SLATE), (1, (.045, .065, .095))])
+    rings = smoothstep(.55, .9, np.sin((t + .012 * n2) * 2 * np.pi * 7.5) * .5 + .5) * smoothstep(.25, .4, t) * smoothstep(.95, .8, t)
+    flame = flame * (1 - .34 * rings[:, None])
+    col = mix(col, flame, .94 * on)
+    bill = c.head * smoothstep(.72, .84, h[:, 0] + .03 * n2)
+    col = mix(col, np.broadcast_to(BEAK, col.shape), .88 * bill)
+    lip = np.exp(-(lip_distance(c) / .018) ** 2) * c.head
+    col = mix(col, np.broadcast_to((.120, .095, .080), col.shape), .55 * lip)
+    col = finish(c, col, dust=(.45, .38, .27), dust_amount=.50)
+    rough = .76 - .10 * c.edge * smoothstep(.5, .1, c.belly) + .06 * n3 - .22 * bill - .14 * on - .12 * lip
+    return col, rough, scars(c, [[(-.35, 2.86, .40), (-.10, 2.50, .56), (.12, 2.10, .62)], [(-.12, 2.90, .38), (.12, 2.52, .57), (.32, 2.14, .63)], [(.10, 2.90, .36), (.34, 2.54, .57), (.52, 2.20, .62)],
+                                 [(-1.05, 2.60, .52), (-.80, 2.25, .68), (-.62, 1.95, .70)], [(1.80, 2.55, .25), (1.95, 2.35, .29), (2.02, 2.15, .27)]], .020)
+
+
+# --- movement --------------------------------------------------------------------------------------------------------------
+# Strolls and feeds on four legs, flees on two.
+ANIM = dict(
+    quadruped=True,
+    walk=dict(speed=1.6, stride=2.25, duty=.68, lift=.085, heel=40, heel_swing=54, toe_up=10, curl=18, bob=.010, vault=1.0, sway=.022, roll=2.2, yaw=3.6, pitch=.7, narrow=.30, shift=.02, crouch=-.018,
+              phases={"HR": 0.0, "FR": .25, "HL": .5, "FL": .75}, fore=dict(duty=.68, lift=.070, heel=30, heel_swing=46, toe_up=8, curl=26, narrow=.12, shift=.0), fore_sway=1.2, clav=10,
+              nod=2.6, neck=-4, gaze=2, tail=12, tail_lag=.065, tail_bounce=2.5),
+    run=dict(speed=11.0, stride=5.6, duty=.37, lift=.19, heel=56, heel_swing=86, toe_up=12, curl=34, push=.42, bob=.024, vault=-1.0, sway=.016, roll=2.6, yaw=6.0, pitch=1.8, lean=9, narrow=.48, shift=.01, crouch=-.085,
+             phases={"HR": 0.0, "HL": .5, "FR": .5, "FL": 0.0}, carry=dict(f=.03, h=.33, swing=.06, heel=58, toes=-48), spine_yaw=1.1, neck=-9, curve=-6, nod=3.0, tail=12, tail_lag=.07, tail_lift=-5, tail_bounce=5, jaw=4),
+    turn=dict(duty=.70, lift=.075), turn_angle=40, turn_time=2.2,
+    attack_kind="stomp", attack_radius=.30, idle=dict(sway=.012, look=9, neck=-3, tail=13, turn=34, **{"raise": 12}), alert=dict(pitch=3, neck=17, curl=6, head=-4, tail=6),
+    roar=dict(time=3.0, open=15, neck=26, head=12, shake=1.4, rear_up=5), reach=dict(pitch=10, spine=12, neck=66, crouch=.10, head=48, tail=6, f=.03),
+    rest_pose=dict(pitch=1, neck=-4, curl=6, rise=.0, fold=76, fold_fore=70), lie_time=2.6, sleep_yaw=34, sleep_tail=30, death=dict(time=2.9, neck=-6))
+
+
+def clips(k):
+    """Rearing stomp, tail swipe, the long call of the crest and the jump start on two legs."""
+    T = 1.75
+    up, down = .86, 1.18
+    fore = lambda late: dict(f=[(0, 0), (.34, 0), (.60 + late, .05), (up + late, .13), (down - .06, .17), (down, .15), (1.38 + late, .15), (1.55 + late, .05), (T, 0)],
+                             h=[(0, 0), (.34, .0), (.60 + late, .26), (up + late, .44), (1.02, .36), (down, 0), (1.38 + late, 0), (1.48 + late, .045), (1.60 + late, 0), (T, 0)],
+                             heel=[(0, 0), (.34, 12), (.60 + late, 58), (up + late, 44), (down - .08, 4), (down, 0), (T, 0)], toes=[(0, 0), (.36, -6), (.62 + late, -52), (up + late, -30), (down - .05, 6), (down, 0), (T, 0)])
+    stomp = k.make(T, dict(pitch=[(0, 0), (.34, -6), (up, 24), (1.0, 20), (down + .03, -6), (1.38, -3), (T, 0)], f=[(0, 0), (.34, -.05), (up, -.03), (down, .10), (1.40, .08), (T, 0)], h=[(0, 0), (.34, -.055), (up, .0), (down + .03, -.055), (1.4, -.02), (T, 0)],
+                           sp_pitch=[(0, 0), (.34, -4), (up, 9), (down, -5), (T, 0)], nk_pitch=[(0, 0), (.34, -12), (up, 18), (down, -14), (1.4, -5), (T, 0)], level=.6, hd_pitch=[(0, 0), (.34, 6), (up, -12), (down + .05, 8), (T, 0)],
+                           jaw=[(0, 0), (.45, 8), (up, 17), (down, 9), (1.45, 2), (T, 0)], tl_pitch=[(0, 0), (.34, 8), (up, -9), (down, 9), (T, 0)], tl_yaw=[(0, 0), (.6, 10), (1.2, -9), (T, 0)], blink=blink_at(down), breath=[(0, 0), (.5, 1.6), (down, -1), (T, 0)]),
+                   {"FR": fore(0.0), "FL": fore(.045)}, hit=down)
+    T = 1.5
+    sweep = k.make(T, dict(yaw=[(0, 0), (.36, -11), (.70, 13), (T, 0)], sp_yaw=[(0, 0), (.36, -9), (.7, 10), (T, 0)], h=[(0, 0), (.36, -.03), (.7, -.02), (T, 0)], roll=[(0, 0), (.36, 3), (.7, -4), (T, 0)], nk_yaw=[(0, 0), (.3, 26), (.72, -24), (T, 0)],
+                           level=.5, jaw=[(0, 0), (.4, 8), (.9, 3), (T, 0)], tl_yaw=[(0, 0), (.35, -66), (.68, 96), (1.0, 30), (T, 0)], tl_pitch=[(0, 0), (.35, 6), (.7, -4), (T, 0)]), hit=.68, tail_lag=.035)
+    # The call: the head goes up, the throat pumps air through the crest, the whole body hums.
+    T = 2.9
+    pulse = [(.70 + .17 * i, (1.0 if i % 2 == 0 else .25) * (1 - i / 16)) for i in range(11)]
+    call = k.make(T, dict(pitch=[(0, 0), (.45, -3), (.75, 6), (2.3, 6), (T, 0)], f=[(0, 0), (.45, -.02), (.8, .02), (2.3, .02), (T, 0)], h=[(0, 0), (.45, -.025), (.8, .006), (2.3, .004), (T, 0)], sp_pitch=[(0, 0), (.75, 6), (2.3, 6), (T, 0)],
+                          nk_pitch=[(0, 0), (.45, -14), (.85, 34), (1.6, 38), (2.3, 33), (T, 0)], nk_curl=[(0, 0), (.45, -8), (.9, 12), (2.3, 10), (T, 0)], level=.95, hd_pitch=[(0, 0), (.45, -10), (.85, 16), (1.6, 22), (2.3, 16), (T, 0)],
+                          nk_yaw=[(0, 0), (.9, -6), (1.6, 8), (2.3, -3), (T, 0)], jaw=[(0, 0), (.5, 2), (.8, 13), (2.2, 11), (2.5, 2), (T, 0)], throat=[(0, 0), (.55, .2)] + pulse + [(2.6, 0), (T, 0)], tl_pitch=[(0, 0), (.9, 9), (2.3, 7), (T, 0)],
+                          tl_yaw=[(0, 0), (.9, 12), (1.6, -12), (2.3, 8), (T, 0)], breath=[(0, 0), (.5, 2.4), (2.3, -1.6), (T, 0)], blink=[(0, 0), (.8, .0), (1.0, .55), (2.2, .55), (2.5, 0), (T, 0)]), hit=.85)
+    # Jump start: weight on the hind legs, chest up, forelegs tucked.
+    T = 1.0
+    tuck = lambda late: dict(f=[(0, 0), (.20, 0), (.50 + late, .04), (T, .03)], h=[(0, 0), (.20, 0), (.50 + late, .30), (T, .33)], heel=[(0, 0), (.22, 14), (.5 + late, 58), (T, 58)], toes=[(0, 0), (.22, -8), (.5 + late, -48), (T, -48)])
+    start = k.make(T, dict(pitch=[(0, 0), (.20, -5), (.55, 15), (T, 9)], h=[(0, 0), (.20, -.085), (.55, -.03), (T, -.075)], f=[(0, 0), (.20, -.05), (.60, .06), (T, .03)], sp_pitch=[(0, 0), (.55, 5), (T, 0)], nk_pitch=[(0, 0), (.2, -8), (.5, 14), (T, -6)], level=.9,
+                           jaw=[(0, 0), (.35, 12), (.8, 5), (T, 3)], tl_pitch=[(0, 0), (.2, 9), (.6, -8), (T, -5)], tl_yaw=[(0, 0), (.4, 12), (T, -6)], breath=[(0, 0), (.2, 1.5), (T, -.6)]), {"FR": tuck(0.0), "FL": tuck(.05)}, hit=.42)
+    return {"attack": stomp, "attack_2": sweep, "ability_1": call, "ability_2": start}
+
+
+def blink_at(t):
+    return [(0, 0), (t - .08, 0), (t, 1), (t + .12, 1), (t + .25, 0)]
