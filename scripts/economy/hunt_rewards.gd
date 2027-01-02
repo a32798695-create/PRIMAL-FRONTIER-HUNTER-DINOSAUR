@@ -34,6 +34,9 @@ class Hunt:
 	var licence_needed: int = 1
 	var level: int = 1
 	var freshness: float = 1.0
+	## Part of the work that was the hunter's when somebody else gave the last blow, and the line that says so.
+	var share: float = 1.0
+	var shared_with: String = ""
 
 
 static func compute(h: Hunt) -> Dictionary:
@@ -41,7 +44,10 @@ static func compute(h: Hunt) -> Dictionary:
 	var factors: Array[Dictionary] = []
 	if h.variant != &"":
 		_add(factors, "Alpha specimen" if h.variant == &"alpha" else "Albino specimen", VARIANT_FACTOR, "")
-	_add_quality(factors, h)
+	if h.share < 1.0:
+		_add(factors, h.shared_with, h.share, "%d %%" % roundi(h.share * 100.0))
+	else:
+		_add_quality(factors, h)
 	if h.tranquilized:
 		_add(factors, "Research trophy", RESEARCH_FACTOR, "")
 	if h.level < h.licence_needed:
@@ -55,7 +61,7 @@ static func compute(h: Hunt) -> Dictionary:
 	return {
 		"coins": maxi(roundi(base * product), 1), "xp": maxi(roundi(h.species.xp_reward * xp_product), 1), "base": roundi(base), "factors": factors,
 		"length_m": length_of(h), "mass_kg": mass_of(h), "variant": h.variant, "tranquilized": h.tranquilized, "zone": h.zone, "distance_m": h.distance,
-		"record": false,
+		"share": h.share, "record": false,
 	}
 
 

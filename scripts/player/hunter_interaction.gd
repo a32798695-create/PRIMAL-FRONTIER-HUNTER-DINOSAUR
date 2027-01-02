@@ -61,9 +61,10 @@ func _find() -> Interactable:
 	var forward := -_camera.global_transform.basis.z
 	var best: Interactable = null
 	var best_score := INF
+	var best_precedence := -1000
 	for n: Node in get_tree().get_nodes_in_group(&"interactable"):
 		var it := n as Interactable
-		if it == null or not it.can_interact(_body):
+		if it == null or it.precedence < best_precedence or not it.can_interact(_body):
 			continue
 		var to := it.global_position - eye
 		var d := to.length()
@@ -75,8 +76,10 @@ func _find() -> Interactable:
 		var score := angle / limit + d / maxf(it.max_distance, 0.5) * 0.6
 		if it == focus:
 			score *= 0.8
-		if score < best_score and _in_sight(eye, it):
+		# inside the cone the more important thing wins, however close to the centre the other one lies
+		if (it.precedence > best_precedence or score < best_score) and _in_sight(eye, it):
 			best_score = score
+			best_precedence = it.precedence
 			best = it
 	return best
 
