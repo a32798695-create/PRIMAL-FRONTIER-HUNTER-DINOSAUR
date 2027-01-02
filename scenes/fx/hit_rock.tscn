@@ -1,0 +1,148 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://scripts/weapons/fx_burst.gd" id="1_16iwm"]
+[ext_resource type="Material" path="res://assets/materials/weapons/fx_lit.tres" id="2_l7f4h"]
+[ext_resource type="Material" path="res://assets/materials/weapons/fx_glow_along.tres" id="3_f7tq8"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_kyrkw"]
+material = ExtResource("2_l7f4h")
+
+[sub_resource type="Curve" id="Curve_bf7ae"]
+_data = [Vector2(0, 0.45), 0.0, 3.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_0om5w"]
+offsets = PackedFloat32Array(0, 0.1, 1)
+colors = PackedColorArray(1, 1, 1, 0.65, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_c3g45"]
+colors = PackedColorArray(0.8, 0.8, 0.8, 1, 1.1, 1.1, 1.1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_tywjm"]
+material = ExtResource("2_l7f4h")
+
+[sub_resource type="Curve" id="Curve_3sl5d"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.9), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_er4r8"]
+offsets = PackedFloat32Array(0, 0.75, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_xi7nn"]
+colors = PackedColorArray(0.8, 0.8, 0.8, 1, 1.1, 1.1, 1.1, 1)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_u51gv"]
+_surfaces = [{
+"aabb": AABB(-0.16, -1.1, -0.16, 0.32, 2.2, 0.32),
+"attribute_data": PackedByteArray("AAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AAAAAAAAAAAAAIA/AACAPwAAgD8AAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AAAAAAAAAAAAAIA/AACAPwAAgD8AAAAA"),
+"format": 34359738391,
+"material": ExtResource("3_f7tq8"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 12,
+"vertex_data": PackedByteArray("Ctcjvs3MjL8AAAAACtcjPs3MjL8AAAAACtcjPs3MjD8AAAAACtcjvs3MjL8AAAAACtcjPs3MjD8AAAAACtcjvs3MjD8AAAAAAAAAAM3MjL8K1yO+AAAAAM3MjL8K1yM+AAAAAM3MjD8K1yM+AAAAAM3MjL8K1yO+AAAAAM3MjD8K1yM+AAAAAM3MjD8K1yO+/3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+/")
+}]
+
+[sub_resource type="Curve" id="Curve_o1a7h"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_82vby"]
+offsets = PackedFloat32Array(0, 0.75, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_42l8h"]
+colors = PackedColorArray(0.8, 0.8, 0.8, 1, 1.1, 1.1, 1.1, 1)
+
+[node name="HitRock" type="Node3D" unique_id=1065819656]
+script = ExtResource("1_16iwm")
+flash_time = 0.03
+light_time = 0.001
+metadata/lifetime = 2.2
+metadata/id = "hit_rock"
+
+[node name="Dust" type="CPUParticles3D" parent="." unique_id=763211503]
+cast_shadow = 0
+emitting = false
+lifetime = 1.5
+one_shot = true
+explosiveness = 0.97
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+mesh = SubResource("QuadMesh_kyrkw")
+emission_shape = 1
+emission_sphere_radius = 0.02
+direction = Vector3(0, 1, 0)
+spread = 24.0
+gravity = Vector3(0, 0.3, 0)
+initial_velocity_min = 1.0
+initial_velocity_max = 4.0
+angular_velocity_min = -24.0
+angular_velocity_max = 24.0
+damping_min = 2.24
+damping_max = 3.64
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.252
+scale_amount_max = 0.7056
+scale_amount_curve = SubResource("Curve_bf7ae")
+color = Color(0.64, 0.62, 0.58, 0.34)
+color_ramp = SubResource("Gradient_0om5w")
+color_initial_ramp = SubResource("Gradient_c3g45")
+anim_offset_min = 0.1253125
+anim_offset_max = 0.2496875
+
+[node name="Chips" type="CPUParticles3D" parent="." unique_id=1049550742]
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.9
+one_shot = true
+explosiveness = 0.97
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+mesh = SubResource("QuadMesh_tywjm")
+emission_shape = 1
+emission_sphere_radius = 0.02
+direction = Vector3(0, 1, 0)
+spread = 42.0
+initial_velocity_min = 2.4
+initial_velocity_max = 7.5
+angular_velocity_min = -260.0
+angular_velocity_max = 260.0
+damping_min = 0.08
+damping_max = 0.13
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.03
+scale_amount_max = 0.075
+scale_amount_curve = SubResource("Curve_3sl5d")
+color = Color(0.95, 0.93, 0.9, 1)
+color_ramp = SubResource("Gradient_er4r8")
+color_initial_ramp = SubResource("Gradient_xi7nn")
+anim_offset_min = 0.2503125
+anim_offset_max = 0.3746875
+
+[node name="Sparks" type="CPUParticles3D" parent="." unique_id=1753258322]
+cast_shadow = 0
+emitting = false
+lifetime = 0.22
+one_shot = true
+explosiveness = 0.97
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+mesh = SubResource("ArrayMesh_u51gv")
+emission_shape = 1
+emission_sphere_radius = 0.02
+particle_flag_align_y = true
+direction = Vector3(0, 1, 0)
+spread = 55.0
+gravity = Vector3(0, -6, 0)
+initial_velocity_min = 4.0
+initial_velocity_max = 11.0
+scale_amount_min = 0.03
+scale_amount_max = 0.08
+scale_amount_curve = SubResource("Curve_o1a7h")
+color = Color(1, 0.82, 0.5, 1)
+color_ramp = SubResource("Gradient_82vby")
+color_initial_ramp = SubResource("Gradient_42l8h")
+anim_offset_min = 0.8753125
+anim_offset_max = 0.9215625
