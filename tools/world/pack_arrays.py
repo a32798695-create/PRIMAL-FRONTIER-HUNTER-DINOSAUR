@@ -127,6 +127,26 @@ def plants():
         print(os.path.relpath(p, ROOT), "%.1f MB" % (os.path.getsize(p) / 1e6))
 
 
+def props():
+    """Sixteen materials of built things. Alpha of the colour = bare metal."""
+    from gen_prop_tex import LAYERS as MADE
+    res = 1024
+    A = np.zeros((4 * res, 4 * res, 4), np.uint8)
+    B = np.zeros((4 * res, 4 * res, 4), np.uint8)
+    for i, n in enumerate(MADE):
+        a = np.array(Image.open(os.path.join(ROOT, ".scratch/props_tex", n + "_a.png")).convert("RGBA"))
+        b = np.array(Image.open(os.path.join(ROOT, ".scratch/props_tex", n + "_b.png")).convert("RGBA"))
+        y, x = (i // 4) * res, (i % 4) * res
+        A[y:y + res, x:x + res], B[y:y + res, x:x + res] = a, b
+    os.makedirs(os.path.join(TEX, "props"), exist_ok=True)
+    pa, pb = os.path.join(TEX, "props/props_albedo.webp"), os.path.join(TEX, "props/props_shape.webp")
+    Image.fromarray(A[..., :3]).save(pa, quality=90, method=5)
+    Image.fromarray(B).save(pb, quality=80, alpha_quality=80, method=5, exact=True)
+    for p in (pa, pb):
+        array_import(p, 4, cols=4, max_quality=False)
+        print(os.path.relpath(p, ROOT), "%.1f MB" % (os.path.getsize(p) / 1e6))
+
+
 if __name__ == "__main__":
     for what in sys.argv[1:]:
         globals()[what]()

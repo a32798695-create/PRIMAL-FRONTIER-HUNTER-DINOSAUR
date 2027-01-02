@@ -13,7 +13,7 @@ global uniform vec4 grass_bender_0;
 global uniform vec4 grass_bender_1;
 global uniform vec4 grass_bender_2;
 global uniform vec4 grass_bender_3;
-// r = how closed the crowns are overhead, g = share of open sky that hills and cliffs leave
+// r = how closed the crowns are overhead, g = share of open sky that hills and cliffs leave, b = depth inside a cave
 global uniform sampler2D canopy_map : repeat_disable, filter_linear;
 
 const float WORLD_SIZE = 2048.0;
@@ -40,8 +40,13 @@ vec2 canopy_at(vec2 xz) {
 	return textureLod(canopy_map, xz / WORLD_SIZE + 0.5, 0.0).rg;
 }
 
+// Share of sky light that finds its way into a cave; only for things on its floor, not for the hill above it.
+float cave_shade(vec2 xz) {
+	return mix(1.0, 0.05, textureLod(canopy_map, xz / WORLD_SIZE + 0.5, 0.0).b);
+}
+
 // Light that reaches a point from the sky: closed crowns and narrow canyons are darker.
 float sky_access(vec2 canopy, float height_over_ground) {
 	float crowns = canopy.r * (1.0 - smoothstep(4.0, 26.0, height_over_ground));
-	return mix(1.0, 0.34, crowns) * mix(0.45, 1.0, canopy.g);
+	return mix(1.0, 0.46, crowns) * mix(0.45, 1.0, canopy.g);
 }
