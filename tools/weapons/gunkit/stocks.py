@@ -123,6 +123,26 @@ def pad(form, y, thickness, mat="rubber", grow=0.0006, count=32, bulge=0.0, groo
     return body.join(*shapes) if shapes else body
 
 
+def sleeve(form, y0, y1, mat, grow=0.0010, count=32, edge=0.0008, close=0.0, steps=2):
+    """Band, ferrule or tip that follows a stock form from y0 to y1. close > 0 rounds the front end over this length."""
+    rings = []
+    for y, g in [(y0, 0.0001), (y0 + edge, grow)] + [(y0 + edge + (y1 - y0 - 2 * edge) * i / steps, grow) for i in range(1, steps)] + [(y1 - edge, grow)]:
+        rings.append(form.ring(y, count, g))
+    if close <= 0:
+        rings.append(form.ring(y1, count, 0.0001))
+        return loft(rings, mat)
+    last = np.array(form.ring(y1 - edge, count, grow))
+    c = last.mean(0)
+    ext = np.abs(last - c).max(0)
+    for a in np.linspace(0, math.pi / 2, 7)[1:]:
+        inset = min(close * 1.5, ext[0] * 0.92) * (1 - math.cos(a))
+        k = np.array([1 - inset / ext[0], 1.0, 1 - min(inset, ext[2] * 0.92) / ext[2]])
+        q = c + (last - c) * k
+        q[:, 1] = y1 - edge + close * math.sin(a)
+        rings.append([tuple(v) for v in q])
+    return loft(rings, mat)
+
+
 def bump(shape, center, radii, height, side=-1, sharp=1.0):
     """Raises a soft swelling (cheek piece, palm swell) on one side. center/radii in (y, z)."""
     cy, cz = center

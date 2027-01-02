@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "glow_coil"
+albedo_color = Color(0.10, 0.42, 0.45, 1)
+emission_enabled = true
+emission = Color(0.18, 0.92, 0.95, 1)
+emission_energy_multiplier = 2.2
+roughness = 0.3

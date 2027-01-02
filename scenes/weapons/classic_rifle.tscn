@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_model.gd" id="1_qnb3m"]
+[ext_resource type="PackedScene" path="res://assets/models/weapons/classic_rifle.glb" id="2_bat3t"]
+[ext_resource type="Script" path="res://scripts/weapons/hand_target.gd" id="3_3vano"]
+[ext_resource type="AnimationLibrary" path="res://assets/animations/weapons/classic_rifle.res" id="4_es131"]
+
+[node name="ClassicRifle" type="Node3D" unique_id=255843004]
+script = ExtResource("1_qnb3m")
+weapon_id = &"classic_rifle"
+hidden_parts = Array[StringName]([&"Round"])
+hip_position = Vector3(0.13, -0.116, -0.28)
+hip_rotation = Vector3(1, 4, -1)
+view_fov = 54.0
+aim_view_fov = 30.0
+
+[node name="Model" parent="." unique_id=1241575226 instance=ExtResource("2_bat3t")]
+
+[node name="Muzzle" type="Marker3D" parent="." unique_id=1983597346]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.629)
+gizmo_extents = 0.02
+
+[node name="Eject" type="Marker3D" parent="." unique_id=2003182750]
+transform = Transform3D(-0.5368755, -0.7067418, -0.4607393, 2.9802322e-08, 0.54611874, -0.83770776, 0.8436615, -0.4497448, -0.29319763, 0.002, 0.02, -0.04)
+gizmo_extents = 0.02
+
+[node name="Sight" type="Marker3D" parent="." unique_id=1509192485]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0272, 0.33)
+gizmo_extents = 0.02
+
+[node name="GripR" type="Marker3D" parent="." unique_id=1379970929]
+transform = Transform3D(0.990995, -0.10004377, -0.0889951, 0.12255825, 0.9454137, 0.30194768, 0.053929206, -0.31013575, 0.94916147, 0.0024954975, -0.05193872, 0.09002697)
+gizmo_extents = 0.02
+
+[node name="GripL" type="Marker3D" parent="." unique_id=814424316]
+transform = Transform3D(0.224437, -0.3817601, -0.8965976, 0.97006917, 0, 0.24282849, -0.0927023, -0.92426145, 0.37033373, -0.00078552956, -0.020395242, -0.24967554)
+gizmo_extents = 0.02
+
+[node name="ViewPose" type="Node3D" parent="." unique_id=610588278]
+
+[node name="HandR" type="Node3D" parent="." unique_id=1941844170]
+transform = Transform3D(0.990995, -0.10004377, -0.0889951, 0.12255825, 0.9454137, 0.30194768, 0.053929206, -0.31013575, 0.94916147, 0.0024954975, -0.05193872, 0.09002697)
+script = ExtResource("3_3vano")
+pose = &"pose_trigger"
+
+[node name="HandL" type="Node3D" parent="." unique_id=1041192855]
+transform = Transform3D(0.224437, -0.3817601, -0.8965976, 0.97006917, 0, 0.24282849, -0.0927023, -0.92426145, 0.37033373, -0.00078552956, -0.020395242, -0.24967554)
+script = ExtResource("3_3vano")
+pose = &"pose_forend"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=2109761510]
+libraries/ = ExtResource("4_es131")

@@ -64,3 +64,16 @@ def bolt_action(g, length=1.0, **kw):
     c.body(0.0).body(0.20, (0.002, 0.004, -0.004), (1.0, 4.0, 0.8)).body(opened, (-0.004, -0.010, -0.006), (2.8, 7.0, 1.6))
     c.body(shut - 0.02, (0.000, 0.004, -0.007), (0.2, 4.5, 0.6)).body(shut + 0.12, (0, 0, 0.001), (-0.3, -0.8, 0)).body(length)
     return c
+
+
+def swap_magazine(c, grab, out, low, back, near, seat, free, away, hold="mag", rest="forend", part="Mag", rock=(0, 0, 0), slip=(0, 0, -0.012), arc=(-0.030, -0.010, -0.030)):
+    """The left hand takes the magazine out, drops it below the picture and brings the next one.
+
+    Times: grab (hand arrives), out (magazine is free), low (out of sight), back (the new one starts), near (at the well), seat (snaps in),
+    free (hand is back at rest). away = (position, rotation) of the magazine out of sight; rock / slip = tilt and offset just outside the well.
+    """
+    c.hand("L", 0.0, rest).hand("L", grab, hold, arc=arc).hand("L", seat + 0.02, hold).hand("L", free, rest, arc=(arc[0], 0.0, arc[2] * 0.8))
+    c.part(part, 0.0).part(part, grab + 0.03).part(part, out, slip, rock, "io").part(part, low, *away, ease="in").part(part, back, *away)
+    c.part(part, near, tuple(1.35 * v for v in slip), rock, "io").part(part, near + (seat - near) * 0.45, tuple(0.9 * v for v in slip), rock).part(part, seat, ease="slam")
+    c.cue(seat - 0.02, "insert").kick(grab + 0.04, (0, 0.001, -0.002), (-0.6, 0.5, 0), 10, 14).kick(seat, (0, 0, 0.004), (1.1, -0.5, 0), 9, 12)
+    return c

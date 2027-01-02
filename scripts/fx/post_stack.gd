@@ -8,7 +8,7 @@ const DIR := "res://assets/shaders/fx/post_%s.glsl"
 const BUFFER_SIZE := 272
 const CONTEXT := &"primal_post"
 ## Metres covered by one tile of the beam pattern.
-const BEAM_TILE := 21.0
+const BEAM_TILE := 17.0
 
 ## 0 off, 1 fast, 2 full with contact shadows
 var occlusion_level: int = 1
@@ -250,7 +250,7 @@ func _write_params(projection: Projection, view: Transform3D, size: Vector2i, sc
 	for column: Vector4 in [lens.x, lens.y, lens.z, lens.w]:
 		d.append_array([column.x, column.y, column.z, column.w])
 	d.append_array([1.15, 1.25 * occlusion_strength if occlusion_level > 0 else 0.0, 8.0 if occlusion_level < 2 else 14.0, 0.62 if occlusion_level > 1 else 0.0])
-	d.append_array([shaft_strength if with_shafts else 0.0, [0.0, 10.0, 15.0, 22.0][shaft_level], 85.0, ground_height])
+	d.append_array([shaft_strength if with_shafts else 0.0, [0.0, 12.0, 17.0, 24.0][shaft_level], 52.0, ground_height])
 	d.append_array([vignette, fmod(seconds, 3600.0), shutter / maxf(frame_time, 0.004), world_size])
 	var axes := beam_axes()
 	_append(d, axes[0], float(debug_view))

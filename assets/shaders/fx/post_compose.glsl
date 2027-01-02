@@ -51,7 +51,7 @@ void main() {
 	if (P.shafts.x > 0.0) {
 		float s = pick(shaft_map, z).r * P.shafts.x;
 		add = P.shaft_color.rgb * s / P.shaft_color.w;
-		keep *= 1.0 - 0.35 * min(s, 1.0);
+		keep *= 1.0 - 0.15 * min(s, 1.0);
 	}
 	if (P.beam_u.w > 0.5) {
 		vec2 o = pick(occlusion_map, z);
