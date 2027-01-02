@@ -495,6 +495,42 @@ def plant(m, cyclic=False, ease=4, lift=True, **k):
     return m
 
 
+def upright(m, limit=20.0):
+    """Some actors were recorded tilted: turns the whole clip until the centre of mass is above the feet."""
+    r = m.rig
+    p = m.positions()
+    com = 0.5 * p[:, r.ix["hips"]] + 0.35 * p[:, r.ix["spine_03"]] + 0.15 * p[:, r.ix["head"]]
+    s = sole_points(m, p)
+    low = s[..., 1].min(-1) < 0.06
+    feet = s.mean(2)
+    w = low[..., None].astype(float) + 1e-6
+    base = (feet * w).sum(1) / w.sum(1)
+    d = (com - base).mean(0)
+    axis = np.cross(d / np.linalg.norm(d), (0, 1.0, 0))
+    a = np.arcsin(np.clip(np.linalg.norm(axis), 0, 1))
+    q = Rot.from_rotvec(axis / max(np.linalg.norm(axis), 1e-9) * min(a, np.radians(limit))).as_matrix()
+    m.delta = q @ m.delta
+    m.hips = m.hips @ q.T
+    drop_to_ground(m)
+    return float(np.degrees(a))
+
+
+def flat_feet(m, height=0.05, most=40.0):
+    """Standing feet lie flat on the ground; lifted or strongly rolled feet are left alone."""
+    r = m.rig
+    low = gaussian_filter1d((sole_points(m)[..., 1].min(-1) < height).astype(float), 2.0, axis=0, mode="nearest")
+    for i, s in enumerate("LR"):
+        f = r.ix[f"foot.{s}"]
+        up = m.delta[:, f] @ np.array([0, 1.0, 0])
+        t = np.broadcast_to(np.array([0, 1.0, 0]), up.shape)
+        tilt = np.degrees(np.arccos(np.clip(up[:, 1], -1, 1)))
+        w = low[:, i] * np.clip((most - tilt) / 12.0, 0, 1)
+        m.delta[:, f] = blend(m.delta[:, f], rot_between(up, t) @ m.delta[:, f], gaussian_filter1d(w, 1.5, mode="nearest"))
+    fix_toes(m)
+    drop_to_ground(m)
+    return m
+
+
 def fix_toes(m):
     """Toes bend up when the heel lifts, they never point into the ground."""
     r = m.rig

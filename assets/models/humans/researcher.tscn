@@ -664,5 +664,5 @@ skin = SubResource("Skin_20vbf")
 skeleton = NodePath("..")
 surface_material_override/0 = ExtResource("1_tfsai")
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1306547697]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=160191463]
 libraries/ = ExtResource("2_jsxfj")

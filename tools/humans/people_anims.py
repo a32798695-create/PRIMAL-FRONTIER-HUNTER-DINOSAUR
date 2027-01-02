@@ -25,10 +25,14 @@ def loco(clip, lo=0.85, hi=1.5, fingers=RELAXED, **k):
     return f
 
 
-def stand(clip, a, b, fade=20, fingers=RELAXED, loop=True, heading="mean", **k):
+def stand(clip, a, b, fade=20, fingers=RELAXED, loop=True, heading="mean", straight=True, **k):
     def f(r):
         m = M.retarget(r, clip, a, b, heading=heading, **k)
         m.smooth(1.0)
+        if straight:
+            M.flat_feet(m)
+            M.upright(m)
+            M.flat_feet(m)
         M.plant(m)
         M.still(m)
         if loop:
@@ -321,11 +325,15 @@ def carry_box(base):
     return f
 
 
-def piece(clip, a, b, fingers=RELAXED, heading="start", centre=None, speed=1.0, reverse=False, **k):
+def piece(clip, a, b, fingers=RELAXED, heading="start", centre=None, speed=1.0, reverse=False, straight=True, **k):
     """One-shot action, in place."""
     def f(r):
         m = M.retarget(r, clip, a, b, heading=heading, **k)
         m.smooth(0.7)
+        if straight:
+            M.flat_feet(m)
+            M.upright(m)
+            M.flat_feet(m)
         M.plant(m)
         if reverse:
             m.delta, m.hips = m.delta[::-1].copy(), m.hips[::-1].copy()
@@ -334,6 +342,18 @@ def piece(clip, a, b, fingers=RELAXED, heading="start", centre=None, speed=1.0, 
         if centre is not None:
             m.hips[:, [0, 2]] -= m.hips[centre][[0, 2]]
         return M.set_fingers(m, fingers)
+    return f
+
+
+def until(action, low, rising=False):
+    """Cuts a sitting motion where the hips pass the height of a seat."""
+    def f(r):
+        m = action(r)
+        y = m.hips[:, 1]
+        k = int(np.argmax(y > low)) if rising else int(np.argmax(y < low))
+        out = m.slice(k, len(m)) if rising else m.slice(0, k + 1)
+        out.hips[:, [0, 2]] -= out.hips[0 if rising else -1][[0, 2]]
+        return out
     return f
 
 
@@ -358,26 +378,27 @@ CLIPS = {
     "idle_shift": stand("111_28", 1.0, 9.0),
     "look_around": stand("137_28", 14.5, 23.5),
     "talk_a": stand("18_08", 4.5, 15.5, heading="start"),
-    "talk_b": stand("13_07", 1.0, 11.0),
+    "talk_b": stand("18_08", 0.4, 9.4, heading="start"),
+    "talk_c": stand("137_28", 0.8, 7.4, heading="start"),
     "point": piece("13_28", 4.6, 8.6, centre=0),
-    "wave": piece("18_08", 9.2, 11.8, centre=0),
+    "wave": piece("18_08", 9.8, 11.9, centre=0),
     "scared": stand("79_73", 1.1, 5.6, 14, fingers=FIST),
-    "cower": stand("77_09", 5.45, 6.75, 8, fingers=FIST),
-    "duck": piece("77_09", 4.7, 5.9, fingers=FIST, centre=0),
-    "inspect": piece("77_07", 0.3, 4.0, centre=0),
-    "kneel_work": stand("77_08", 4.9, 7.1, 14),
+    "cower": stand("77_09", 5.45, 6.75, 8, fingers=FIST, straight=False),
+    "duck": piece("77_09", 4.7, 5.9, fingers=FIST, centre=0, straight=False),
+    "inspect": piece("77_07", 0.3, 4.0, centre=0, straight=False),
+    "kneel_work": stand("77_07", 1.3, 2.75, 12, straight=False),
     "pick_up": piece("115_01", 0.3, 3.5, centre=0),
     "hammer": stand("62_07", 2.3, 6.9, 14, fingers=HOLD),
     "saw": stand("62_03", 3.2, 9.4, 14, fingers=HOLD),
     "dig": stand("80_05", 1.9, 9.0, 18, fingers=HOLD),
     "chop": stand("80_71", 0.9, 8.9, 18, fingers=HOLD),
-    "sit_down": piece("13_03", 10.0, 12.9, centre=-1),
-    "sit": stand("13_03", 13.0, 18.3, 24),
-    "sit_up": piece("13_03", 18.4, 21.4, centre=0),
-    "sit_talk": stand("18_12", 0.6, 9.2, 24),
-    "fall": piece("77_16", 0.55, 3.5, reverse=True, speed=2.3, centre=0, fingers=FLAT),
-    "down": stand("77_16", 0.2, 1.3, 6, fingers=FLAT),
-    "get_up": piece("77_16", 0.55, 4.6, speed=1.35, centre=-1),
+    "sit_down": until(piece("75_17", 0.28, 1.25, speed=0.62, straight=False), 0.58),
+    "sit": stand("18_12", 3.9, 9.6, 24, straight=False),
+    "sit_up": until(piece("75_17", 1.9, 2.68, speed=0.62, straight=False), 0.52, True),
+    "sit_talk": stand("18_12", 0.6, 9.2, 24, straight=False),
+    "fall": piece("77_16", 0.55, 3.5, straight=False, reverse=True, speed=2.3, centre=0, fingers=FLAT),
+    "down": stand("77_16", 0.2, 1.3, 6, fingers=FLAT, straight=False),
+    "get_up": piece("77_16", 0.55, 4.6, straight=False, speed=1.35, centre=-1),
     "rifle_idle": armed(CALM, PATROL),
     "rifle_look": armed(stand("137_28", 14.5, 23.5), PATROL),
     "rifle_walk": armed(WALK, PATROL),
@@ -421,7 +442,7 @@ def main(names):
         m = CLIPS[n](r)
         out[n] = track(m, r)
         s = M.sole_points(m)[..., 1]
-        print(f"{n:16s} {len(m):4d} frames  speed {m.speed:.2f}  lowest sole {s.min():+.3f}  {time.time() - t:.1f} s", flush=True)
+        print(f"{n:16s} {len(m):4d} frames  hips {m.hips[0, 1]:.2f} {m.hips[-1, 1]:.2f}  speed {m.speed:.2f}  lowest sole {s.min():+.3f}  {time.time() - t:.1f} s", flush=True)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     json.dump(out, open(path, "w"))
 

@@ -664,5 +664,5 @@ skin = SubResource("Skin_y03fs")
 skeleton = NodePath("..")
 surface_material_override/0 = ExtResource("1_r5toq")
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1664522900]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1795572782]
 libraries/ = ExtResource("2_8ymsh")
