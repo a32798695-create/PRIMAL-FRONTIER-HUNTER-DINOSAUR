@@ -87,8 +87,7 @@ func update(eye: Vector3, at_once: bool = false) -> void:
 	_collect()
 	_feed()
 	while at_once and (not _queue.is_empty() or not _busy.is_empty()):
-		for task: int in _busy.values():
-			WorkerThreadPool.wait_for_task_completion(task)
+		OS.delay_usec(300)
 		_collect(1000)
 		_feed()
 

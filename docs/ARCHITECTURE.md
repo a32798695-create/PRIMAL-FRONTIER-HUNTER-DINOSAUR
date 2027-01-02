@@ -49,6 +49,8 @@ signature and signal** that is there; add new ones freely.
   `tools/common/shot.sh shots.json [WxH]` renders any scene to PNG (read its header; then open the PNG with the Read tool and **look at
   it critically**). Numbers printed with each shot: draw calls, primitives, texture and buffer memory.
 * `tests/sandbox/flat_world.tscn` is a flat lit field that satisfies the world API.
+* `tests/flow/run.sh` plays the whole loop headless through real button presses (menu, hunt, trophy, store, save, restart) in about 20 s.
+  `tests/people/camp_sim.tscn` and `dino_mode_sim.tscn` simulate the people and the activities of the dinosaur mode.
 
 ### Definition of done for anything visual
 
@@ -136,6 +138,25 @@ Use the ready scene `res://assets/models/humans/fp_arms.tscn` (root = eye positi
 finger, so bending a finger is a negative rotation about its own X on both sides. The skeleton contains the modifier `ForearmTwist`, which passes half of the
 wrist roll to `forearm_twist.*`: keep it the last child after your IK modifiers. Tested recipe: `TwoBoneIK3D` (upperarm, forearm, hand, target and
 pole markers) followed by `CopyTransformModifier3D` that copies the rotation of the target marker to the hand (`REFERENCE_TYPE_NODE`, not relative).
+
+**People** (lead): `res://assets/models/humans/{hunter,researcher,researcher_f,worker,trader,ranger}.tscn`, 16-23 k triangles, 56 bones, node path
+`Rig/Skeleton3D`, `AnimationPlayer` child with 39 clips of `assets/animations/humans/people.res` (walk, run, sneak, idle, talk_a/b/c, sit_*, hammer, saw,
+dig, chop, carry_*, rifle_*, fall, down, get_up ...). The bone `weapon` carries any weapon scene: `HandGun.give(person, scene)` puts its `GripR` marker
+there; tools: `HandProp.attach(skeleton).show_for(&"saw")`. `scenes/npc/hunter_preview.tscn` (`HunterPreview`) is the hunter for menus: `set_weapon(id)`.
+Living people are `Human` nodes (group `npcs`) driven by a `HumanBrain`: `CampBrain` or `PatrolBrain`. `NpcPopulation` creates them near the player.
+
+**Camps**: POI kind `camp`. `data` (every place is `{position, yaw, ...}`, yaw 0 looks along -Z, positions on the ground):
+`work_points` with `kind` hammer, saw, dig, chop, table, kneel, crate_from, crate_to, look, idle (two `idle` places 1.1 m apart facing each other share a
+`pair` number and become a conversation); `sit_points` = middle of the seat, `height` of its top 0.40-0.50; `trader_point`, `board_point`;
+`shelter_points` = tent entrances where people hide and sleep; `patrol_points` = closed walk around the camp. POI kind `patrol_route` with
+`data.points` = long walk of a patrol between camps. `obstacles_near` has to contain tents, tables, crates and fences. Example: `tests/people/camp_world.gd`.
+
+**Places that answer**: an `Interactable` with `payload.action` needs no script, `InteractionRouter` answers: `trade`, `board`, `sleep`, `supplies`
+(ammunition), `nest` (+ `species`), `lore` (+ `text`), always with `poi`. In the dinosaur mode `DinoActivities` adds `DinoPlace` nodes for food, water, rest
+and scent posts from the POIs `feed`, `drink`, `nest`, `lair`; they call `perform(kind, position, seconds, amount) -> bool` of the player's dinosaur, which
+emits `dino_activity_done` when it has finished. `HuntPressure` sends hunting parties, `NestGuard` raids on the nest.
+
+**Statuses**: actors may implement `apply_status(id, seconds, strength, source)` for `stun`, `slow`, `panic`, `blind`, `pin`.
 
 **Stimuli**: whoever makes noise emits `Events.noise_emitted(position, radius, source, kind)`. Dinosaurs emit `footprint_made`. Strong shocks
 emit `camera_shake`.

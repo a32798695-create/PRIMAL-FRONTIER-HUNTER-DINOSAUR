@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://b6te1rj02m7dy"
+path="res://.godot/imported/post_occlusion.glsl-9d2e95c249a0fb445aa18012a442e855.res"
+
+[deps]
+
+source_file="res://assets/shaders/fx/post_occlusion.glsl"
+dest_files=["res://.godot/imported/post_occlusion.glsl-9d2e95c249a0fb445aa18012a442e855.res"]
+
+[params]
+
