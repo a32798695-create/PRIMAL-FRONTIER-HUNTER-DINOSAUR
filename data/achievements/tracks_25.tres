@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"tracks_25"
+order = 32
+title = "Literate"
+description = "Inspect 25 tracks."
+stat = &"tracks_read"
+goal = 25
+reward_coins = 60
+reward_xp = 80
+icon = &"track"

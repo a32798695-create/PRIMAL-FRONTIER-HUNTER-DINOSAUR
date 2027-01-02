@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"bone_field"
+mode = &"hunter"
+kind = 1
+type = &"visit"
+title = "Bone Field"
+description = "Two places where giants came to die. The station wants to know whether anything was added lately."
+target = &"bones"
+count = 2
+territory = &""
+required_level = 3
+difficulty = 1
+reward_coins = 60
+reward_xp = 50
+conditions = {}
+story_index = -1

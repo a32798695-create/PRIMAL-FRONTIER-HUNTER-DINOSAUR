@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"grandmothers_neck"
+mode = &"hunter"
+kind = 1
+type = &"hunt"
+title = "The Long Hunt"
+description = "An old Brachiosaurus has left its herd and walks straight through the camps. End it cleanly."
+target = &"brachiosaurus"
+count = 1
+territory = &""
+required_level = 17
+difficulty = 4
+reward_coins = 360
+reward_xp = 290
+conditions = {}
+story_index = -1

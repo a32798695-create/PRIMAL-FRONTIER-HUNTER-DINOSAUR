@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dry_places"
+mode = &"hunter"
+kind = 1
+type = &"visit"
+title = "Dry Places"
+description = "The caravan needs shelter along the road. Check two caves, carefully."
+target = &"cave"
+count = 2
+territory = &""
+required_level = 5
+difficulty = 2
+reward_coins = 75
+reward_xp = 60
+conditions = {}
+story_index = -1

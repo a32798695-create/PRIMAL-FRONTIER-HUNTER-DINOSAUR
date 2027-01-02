@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"weapons_14"
+order = 53
+title = "One of Everything"
+description = "Own all fifteen weapons."
+stat = &"weapons_bought"
+goal = 14
+reward_coins = 1000
+reward_xp = 1200
+icon = &"store"

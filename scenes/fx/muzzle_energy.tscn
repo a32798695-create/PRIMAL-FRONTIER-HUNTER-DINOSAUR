@@ -1,0 +1,148 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://scripts/weapons/fx_burst.gd" id="1_yk8aw"]
+[ext_resource type="Material" path="res://assets/materials/weapons/fx_energy_front.tres" id="2_kutac"]
+[ext_resource type="Material" path="res://assets/materials/weapons/fx_energy_side.tres" id="3_namke"]
+[ext_resource type="Material" path="res://assets/materials/weapons/fx_glow_along.tres" id="4_pm7av"]
+[ext_resource type="Material" path="res://assets/materials/weapons/fx_lit.tres" id="5_2xit7"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_0w0o6"]
+material = ExtResource("2_kutac")
+size = Vector2(0.34, 0.34)
+
+[sub_resource type="QuadMesh" id="QuadMesh_2olfi"]
+material = ExtResource("3_namke")
+size = Vector2(0.3, 0.12)
+
+[sub_resource type="QuadMesh" id="QuadMesh_cixf0"]
+material = ExtResource("3_namke")
+size = Vector2(0.3, 0.12)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_qxw3k"]
+_surfaces = [{
+"aabb": AABB(-0.16, -1.1, -0.16, 0.32, 2.2, 0.32),
+"attribute_data": PackedByteArray("AAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AAAAAAAAAAAAAIA/AACAPwAAgD8AAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AAAAAAAAAAAAAIA/AACAPwAAgD8AAAAA"),
+"format": 34359738391,
+"material": ExtResource("4_pm7av"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 12,
+"vertex_data": PackedByteArray("Ctcjvs3MjL8AAAAACtcjPs3MjL8AAAAACtcjPs3MjD8AAAAACtcjvs3MjL8AAAAACtcjPs3MjD8AAAAACtcjvs3MjD8AAAAAAAAAAM3MjL8K1yO+AAAAAM3MjL8K1yM+AAAAAM3MjD8K1yM+AAAAAM3MjL8K1yO+AAAAAM3MjD8K1yM+AAAAAM3MjD8K1yO+/3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+/")
+}]
+
+[sub_resource type="Curve" id="Curve_i1tpd"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_w1yjo"]
+offsets = PackedFloat32Array(0, 0.75, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_2oqig"]
+colors = PackedColorArray(0.8, 0.8, 0.8, 1, 1.1, 1.1, 1.1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_6kfsx"]
+material = ExtResource("5_2xit7")
+
+[sub_resource type="Curve" id="Curve_1xr2c"]
+_data = [Vector2(0, 0.45), 0.0, 3.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_mfv3i"]
+offsets = PackedFloat32Array(0, 0.1, 1)
+colors = PackedColorArray(1, 1, 1, 0.65, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_6576y"]
+colors = PackedColorArray(0.8, 0.8, 0.8, 1, 1.1, 1.1, 1.1, 1)
+
+[node name="MuzzleEnergy" type="Node3D" unique_id=1730713540]
+script = ExtResource("1_yk8aw")
+flash_time = 0.1
+light_time = 0.16
+light_energy = 8.0
+metadata/lifetime = 1.6
+metadata/id = "muzzle_energy"
+
+[node name="Front" type="MeshInstance3D" parent="." unique_id=1835628331]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("QuadMesh_0w0o6")
+
+[node name="Side0" type="MeshInstance3D" parent="." unique_id=1242619525]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.138, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("QuadMesh_2olfi")
+
+[node name="Side1" type="MeshInstance3D" parent="." unique_id=226452896]
+transform = Transform3D(1.9106855e-15, 4.371139e-08, 1, 1, -4.371139e-08, 0, 4.371139e-08, 1, -4.371139e-08, 0, 0.138, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("QuadMesh_cixf0")
+
+[node name="Light" type="OmniLight3D" parent="." unique_id=765040074]
+visible = false
+light_color = Color(0.3, 1, 0.92, 1)
+light_specular = 0.3
+omni_range = 10.0
+omni_attenuation = 1.4
+
+[node name="Sparks" type="CPUParticles3D" parent="." unique_id=1470112408]
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.3
+one_shot = true
+explosiveness = 0.97
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+mesh = SubResource("ArrayMesh_qxw3k")
+emission_shape = 1
+emission_sphere_radius = 0.02
+particle_flag_align_y = true
+direction = Vector3(0, 1, 0)
+spread = 30.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 2.0
+initial_velocity_max = 12.0
+damping_min = 1.6
+damping_max = 2.6
+scale_amount_min = 0.04
+scale_amount_max = 0.1
+scale_amount_curve = SubResource("Curve_i1tpd")
+color = Color(0.35, 1, 0.95, 1)
+color_ramp = SubResource("Gradient_w1yjo")
+color_initial_ramp = SubResource("Gradient_2oqig")
+anim_offset_min = 0.8753125
+anim_offset_max = 0.9215625
+
+[node name="Haze" type="CPUParticles3D" parent="." unique_id=2119031841]
+cast_shadow = 0
+emitting = false
+amount = 4
+lifetime = 0.8
+one_shot = true
+explosiveness = 0.97
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+mesh = SubResource("QuadMesh_6kfsx")
+emission_shape = 1
+emission_sphere_radius = 0.02
+direction = Vector3(0, 1, 0)
+spread = 14.0
+gravity = Vector3(0, 0.5, 0)
+initial_velocity_min = 0.4
+initial_velocity_max = 1.6
+angular_velocity_min = -24.0
+angular_velocity_max = 24.0
+damping_min = 1.6
+damping_max = 2.6
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.39600003
+scale_amount_max = 0.8712001
+scale_amount_curve = SubResource("Curve_1xr2c")
+color = Color(0.55, 0.85, 0.85, 0.16)
+color_ramp = SubResource("Gradient_mfv3i")
+color_initial_ramp = SubResource("Gradient_6576y")
+anim_offset_min = 0.0003125
+anim_offset_max = 0.1246875

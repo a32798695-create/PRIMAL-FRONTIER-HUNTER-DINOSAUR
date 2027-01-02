@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"lion_of_the_ridge"
+mode = &"hunter"
+kind = 1
+type = &"hunt"
+title = "Lion of the Ridge"
+description = "The mountain camp has moved its tents twice. It would like to stop moving."
+target = &"allosaurus"
+count = 1
+territory = &""
+required_level = 12
+difficulty = 4
+reward_coins = 230
+reward_xp = 185
+conditions = {}
+story_index = -1

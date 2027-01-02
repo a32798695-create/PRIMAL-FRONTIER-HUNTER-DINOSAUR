@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"earned_100k"
+order = 58
+title = "Old Money"
+description = "Earn 100 000 coins in total."
+stat = &"coins_earned"
+goal = 100000
+reward_coins = 700
+reward_xp = 800
+icon = &"coin"

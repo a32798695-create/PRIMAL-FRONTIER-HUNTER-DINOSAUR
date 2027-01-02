@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"the_hidden_lake"
+mode = &"hunter"
+kind = 3
+type = &"expedition"
+title = "The Hidden Lake"
+description = "No map shows it, no trail leads to it, and everything that lives there is enormous."
+target = &""
+count = 1
+territory = &""
+required_level = 18
+difficulty = 5
+reward_coins = 800
+reward_xp = 640
+conditions = {
+"stages": [{
+"type": "visit",
+"text": "Find the hidden lake",
+"target": "hidden_lake",
+"count": 1,
+"territory": ""
+}, {
+"type": "tranquilize",
+"text": "Put an Ankylosaurus to sleep",
+"target": "ankylosaurus",
+"count": 1,
+"territory": ""
+}, {
+"type": "spot",
+"text": "Identify Brachiosaurus",
+"target": "brachiosaurus",
+"count": 2,
+"territory": ""
+}, {
+"type": "hunt",
+"text": "Hunt the Spinosaurus",
+"target": "spinosaurus",
+"count": 1,
+"territory": ""
+}]
+}
+story_index = -1

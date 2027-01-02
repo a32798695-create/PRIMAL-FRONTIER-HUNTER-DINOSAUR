@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"fever_swamp"
+mode = &"hunter"
+kind = 3
+type = &"expedition"
+title = "Fever Swamp"
+description = "The last expedition came back without its boots. Bring tall ones."
+target = &""
+count = 1
+territory = &""
+required_level = 10
+difficulty = 3
+reward_coins = 350
+reward_xp = 280
+conditions = {
+"stages": [{
+"type": "visit",
+"text": "Reach the swamp",
+"target": "swamp",
+"count": 1,
+"territory": ""
+}, {
+"type": "track",
+"text": "Read tracks in the black mud",
+"target": "",
+"count": 3,
+"territory": "swamp"
+}, {
+"type": "hunt",
+"text": "Hunt Dilophosaurus",
+"target": "dilophosaurus",
+"count": 2,
+"territory": ""
+}, {
+"type": "tranquilize",
+"text": "Put a Parasaurolophus to sleep",
+"target": "parasaurolophus",
+"count": 1,
+"territory": ""
+}]
+}
+story_index = -1

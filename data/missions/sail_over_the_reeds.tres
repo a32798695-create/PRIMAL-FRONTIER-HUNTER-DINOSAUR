@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"sail_over_the_reeds"
+mode = &"hunter"
+kind = 1
+type = &"hunt"
+title = "Sail over the Reeds"
+description = "Three boats, no fishermen. Find the Spinosaurus."
+target = &"spinosaurus"
+count = 1
+territory = &""
+required_level = 15
+difficulty = 4
+reward_coins = 380
+reward_xp = 300
+conditions = {}
+story_index = -1

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"plates_and_spikes"
+mode = &"hunter"
+kind = 0
+type = &"hunt"
+title = "Plates and Spikes"
+description = "A Stegosaurus turns its tail towards trouble. Be somewhere else when it does, and bring back a trophy for the hall."
+target = &"stegosaurus"
+count = 1
+territory = &""
+required_level = 4
+difficulty = 2
+reward_coins = 120
+reward_xp = 95
+conditions = {}
+story_index = 7

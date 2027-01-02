@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dino_walk_50"
+order = 70
+title = "On Four Feet, Mostly"
+description = "Travel 50 kilometres as a dinosaur."
+stat = &"dino_distance_m"
+goal = 50000
+reward_coins = 180
+reward_xp = 200
+icon = &"sprint"

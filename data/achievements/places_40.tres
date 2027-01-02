@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"places_40"
+order = 39
+title = "Cartographer"
+description = "Find 40 places."
+stat = &"places_found"
+goal = 40
+reward_coins = 260
+reward_xp = 300
+icon = &"compass"

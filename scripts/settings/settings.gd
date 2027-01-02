@@ -24,12 +24,13 @@ const DEFAULTS: Dictionary = {
 	&"graphics/ambient_occlusion": 1,
 	&"graphics/post_processing": 2,
 	&"graphics/render_scale": 0.9,
-	&"graphics/antialiasing": 1,
+	&"graphics/antialiasing": 2,
 	&"graphics/bloom": true,
 	&"graphics/motion_blur": false,
 	&"graphics/depth_of_field": true,
 	&"graphics/sun_shafts": true,
 	&"graphics/fps_limit": 60,
+	&"graphics/adaptive_resolution": false,
 	&"graphics/show_fps": false,
 	&"controls/look_sensitivity": 1.0,
 	&"controls/aim_sensitivity": 0.6,
@@ -43,6 +44,9 @@ const DEFAULTS: Dictionary = {
 	&"controls/aim_assist": true,
 	&"controls/force_touch_ui": false,
 	&"controls/gyro_aim": false,
+	# Moved and resized touch buttons: id -> [x, y, scale], see TouchLayout.
+	&"controls/layout_hunter": {},
+	&"controls/layout_dinosaur": {},
 	&"audio/master": 1.0,
 	&"audio/music": 0.7,
 	&"audio/sfx": 1.0,
@@ -103,22 +107,42 @@ const TABLE: Dictionary = {
 	&"post_level": [&"post_processing", 0, 1, 2, 3],
 }
 
+## True until the player has played once; quality and language were guessed.
+var first_start: bool = true
+
 var _values: Dictionary = {}
 var _batch: int = 0
 var _pending_graphics: bool = false
+var _adaptive: AdaptiveResolution
+var _overlay: PerfOverlay
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	Localization.setup()
 	_values = DEFAULTS.duplicate(true)
-	if OS.has_feature("mobile"):
-		_write_preset(1)
+	_guess_first_values()
 	Save.register(&"settings", self)
+	Localization.apply(str(get_value(&"game/language")))
+	setting_changed.connect(_on_setting_changed)
 	apply_engine_graphics()
+	_refresh_helpers.call_deferred()
+
+
+## Values for a device that has never seen the game. Overwritten by the save when there is one.
+func _guess_first_values() -> void:
+	_write_preset(DeviceProfile.recommended_level())
+	_values[&"game/language"] = Localization.system_language()
+	_values[&"graphics/adaptive_resolution"] = OS.has_feature("mobile")
 
 
 func get_value(key: StringName) -> Variant:
 	return _values.get(key, DEFAULTS.get(key))
+
+
+## Back to the value a fresh installation would have.
+func reset_value(key: StringName) -> void:
+	set_value(key, DEFAULTS[key].duplicate() if DEFAULTS[key] is Dictionary else DEFAULTS[key])
 
 
 func set_value(key: StringName, value: Variant) -> void:
@@ -155,6 +179,8 @@ func graphics(key: StringName) -> Variant:
 func apply_engine_graphics() -> void:
 	var vp := get_tree().root
 	vp.scaling_3d_scale = clampf(float(get_value(&"graphics/render_scale")), 0.4, 1.0)
+	if _adaptive != null:
+		_adaptive.reset()
 	vp.texture_mipmap_bias = float(graphics(&"texture_mip_bias"))
 	vp.anisotropic_filtering_level = int(graphics(&"anisotropy")) as Viewport.AnisotropicFiltering
 	vp.mesh_lod_threshold = float(graphics(&"mesh_lod_threshold"))
@@ -178,6 +204,33 @@ func apply_engine_graphics() -> void:
 	Engine.max_fps = int(get_value(&"graphics/fps_limit"))
 
 
+func _on_setting_changed(key: StringName, value: Variant) -> void:
+	match key:
+		&"game/language":
+			Localization.apply(str(value))
+		&"graphics/show_fps", &"graphics/adaptive_resolution":
+			_refresh_helpers()
+
+
+## The frame counter and the resolution controller only exist while they are switched on.
+func _refresh_helpers() -> void:
+	var adaptive := bool(get_value(&"graphics/adaptive_resolution"))
+	if adaptive and _adaptive == null:
+		_adaptive = AdaptiveResolution.new()
+		add_child(_adaptive)
+	elif not adaptive and _adaptive != null:
+		_adaptive.queue_free()
+		_adaptive = null
+		get_tree().root.scaling_3d_scale = clampf(float(get_value(&"graphics/render_scale")), 0.4, 1.0)
+	var show := bool(get_value(&"graphics/show_fps"))
+	if show and _overlay == null:
+		_overlay = PerfOverlay.new()
+		add_child(_overlay)
+	elif not show and _overlay != null:
+		_overlay.queue_free()
+		_overlay = null
+
+
 func save_state() -> Dictionary:
 	var out: Dictionary = {}
 	for k: StringName in _values:
@@ -186,6 +239,7 @@ func save_state() -> Dictionary:
 
 
 func load_state(data: Dictionary) -> void:
+	first_start = first_start and data.is_empty()
 	for k: String in data:
 		var key := StringName(k)
 		if DEFAULTS.has(key):

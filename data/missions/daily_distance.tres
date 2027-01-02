@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"daily_distance"
+mode = &"hunter"
+kind = 2
+type = &"hunt"
+title = "Far Away"
+description = "Take one animal from 80 metres or more."
+target = &""
+count = 1
+territory = &""
+required_level = 3
+difficulty = 2
+reward_coins = 65
+reward_xp = 50
+conditions = {
+"min_distance": 80.0
+}
+story_index = -1

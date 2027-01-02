@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"raptors_at_the_fence"
+mode = &"hunter"
+kind = 1
+type = &"hunt"
+title = "Raptors at the Fence"
+description = "The same pack tested the palisade three nights in a row. Thin it out."
+target = &"velociraptor"
+count = 2
+territory = &""
+required_level = 1
+difficulty = 1
+reward_coins = 75
+reward_xp = 60
+conditions = {}
+story_index = -1

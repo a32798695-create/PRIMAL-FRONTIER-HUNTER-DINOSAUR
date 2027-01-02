@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"missions_10"
+order = 43
+title = "Reliable"
+description = "Complete 10 missions."
+stat = &"missions"
+goal = 10
+reward_coins = 80
+reward_xp = 100
+icon = &"mission"

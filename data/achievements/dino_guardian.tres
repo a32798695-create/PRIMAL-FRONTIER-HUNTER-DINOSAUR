@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dino_guardian"
+order = 69
+title = "Good Parent"
+description = "Defend the nest 10 times."
+stat = &"dino_nest_defended"
+goal = 10
+reward_coins = 220
+reward_xp = 250
+icon = &"nest"

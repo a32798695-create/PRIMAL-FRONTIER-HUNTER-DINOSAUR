@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"headstrong"
+mode = &"hunter"
+kind = 1
+type = &"hunt"
+title = "Headstrong"
+description = "They ram everything that stands still: fences, carts, last week the cook."
+target = &"pachycephalosaurus"
+count = 3
+territory = &""
+required_level = 7
+difficulty = 2
+reward_coins = 80
+reward_xp = 65
+conditions = {}
+story_index = -1

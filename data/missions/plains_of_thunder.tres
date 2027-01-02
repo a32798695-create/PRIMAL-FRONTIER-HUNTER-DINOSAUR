@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"plains_of_thunder"
+mode = &"hunter"
+kind = 3
+type = &"expedition"
+title = "Plains of Thunder"
+description = "The great herds are moving, and the hunters that live off them move as well."
+target = &""
+count = 1
+territory = &""
+required_level = 6
+difficulty = 3
+reward_coins = 370
+reward_xp = 295
+conditions = {
+"stages": [{
+"type": "visit",
+"text": "Reach the grasslands",
+"target": "grasslands",
+"count": 1,
+"territory": ""
+}, {
+"type": "spot",
+"text": "Identify animals of the herds",
+"target": "herbivore",
+"count": 4,
+"territory": "grasslands"
+}, {
+"type": "track",
+"text": "Find the tracks of a Triceratops",
+"target": "triceratops",
+"count": 2,
+"territory": ""
+}, {
+"type": "hunt",
+"text": "Hunt a Triceratops",
+"target": "triceratops",
+"count": 1,
+"territory": ""
+}]
+}
+story_index = -1

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/achievement_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"daily_10"
+order = 49
+title = "Morning Person"
+description = "Complete 10 daily tasks."
+stat = &"missions_kind.2"
+goal = 10
+reward_coins = 90
+reward_xp = 110
+icon = &"daily"

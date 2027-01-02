@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/weapons/flash.gdshader" id="1_jq1gm"]
+[ext_resource type="Texture2D" path="res://assets/textures/weapons/fx_flash.webp" id="2_4v3s7"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_jq1gm")
+shader_parameter/sheet = ExtResource("2_4v3s7")
+shader_parameter/cells = Vector2(4, 2)
+shader_parameter/tint = Color(0.1, 0.85, 0.8, 1)
+shader_parameter/strength = 4.0
+shader_parameter/billboard = false

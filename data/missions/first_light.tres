@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/data/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"first_light"
+mode = &"hunter"
+kind = 0
+type = &"track"
+title = "First Light"
+description = "Everything that walks here leaves a signature. Find two tracks along the river and kneel down to read them."
+target = &""
+count = 2
+territory = &"river_valley"
+required_level = 1
+difficulty = 1
+reward_coins = 30
+reward_xp = 25
+conditions = {}
+story_index = 0
