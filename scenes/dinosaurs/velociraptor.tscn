@@ -1,0 +1,26 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/dinosaurs/dinosaur.gd" id="1"]
+[ext_resource type="Resource" path="res://data/dinosaurs/velociraptor.tres" id="2"]
+[ext_resource type="Resource" path="res://assets/models/dinosaurs/velociraptor_rig.tres" id="3"]
+[ext_resource type="Script" path="res://scripts/core/interactable.gd" id="4"]
+
+[sub_resource type="SphereShape3D" id="1"]
+radius = 1
+
+[node name="Velociraptor" type="CharacterBody3D"]
+script = ExtResource("1")
+data = ExtResource("2")
+rig = ExtResource("3")
+
+[node name="Trophy" type="Area3D" parent="."]
+script = ExtResource("4")
+prompt = "Claim trophy"
+icon = &"trophy"
+hold_time = 1.2
+max_distance = 3
+mode = &"hunter"
+enabled = false
+
+[node name="Shape" type="CollisionShape3D" parent="Trophy"]
+shape = SubResource("1")
