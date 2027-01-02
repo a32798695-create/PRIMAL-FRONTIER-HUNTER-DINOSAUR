@@ -168,7 +168,7 @@ def postures(k, a):
     lo, hi = -.95, 0.0
     for _ in range(14):
         m = .5 * (lo + hi)
-        lo, hi = (lo, m) if low(m) > -.012 * k.H else (m, hi)
+        lo, hi = (lo, m) if low(m) > (p.get("rise", 0.0) - .012) * k.H else (m, hi)
     lie["h"] = .5 * (lo + hi)
     if not b.quad:
         lie["arm_pitch"], lie["elbow"] = p.get("arm", 48), p.get("elbow", 30)

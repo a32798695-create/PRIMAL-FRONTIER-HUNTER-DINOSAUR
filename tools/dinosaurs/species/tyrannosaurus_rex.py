@@ -316,11 +316,11 @@ def paint(c):
 ANIM = dict(
     walk=dict(speed=1.8, stride=3.9, duty=.64, lift=.095, heel=42, heel_swing=58, toe_up=12, curl=20, bob=.013, sway=.030, roll=2.8, yaw=4.5, pitch=.9, narrow=.45,
               shift=.03, crouch=-.016, nod=1.8, tail=11, tail_lag=.06, tail_bounce=3.0, arm=4),
-    run=dict(speed=9.0, stride=6.7, duty=.44, lift=.20, heel=56, heel_swing=84, toe_up=14, curl=30, push=.42, bob=.020, vault=-1.0, sway=.020, roll=3.2, yaw=6.5, pitch=1.6,
-             lean=-5, narrow=.62, shift=.02, crouch=-.055, neck=-7, curve=-5, nod=2.6, tail=13, tail_lag=.07, tail_lift=5, tail_bounce=6, jaw=9, arm=7),
+    run=dict(speed=9.0, stride=6.35, duty=.42, lift=.20, heel=56, heel_swing=84, toe_up=14, curl=30, push=.42, bob=.020, vault=-1.0, sway=.020, roll=3.2, yaw=6.5, pitch=1.6,
+             lean=-5, narrow=.62, shift=.02, crouch=-.085, neck=-7, curve=-5, nod=2.6, tail=13, tail_lag=.07, tail_lift=5, tail_bounce=6, jaw=9, arm=7),
     turn=dict(duty=.66, lift=.085), turn_angle=46, turn_time=2.3,
-    roar=dict(time=3.0, open=50, shake=4.5), bite=dict(time=1.25, reach=.30, open=54),
-    reach=dict(pitch=27, spine=17, neck=64, crouch=.13, head=44), rest_pose=dict(neck=-14, curl=8))
+    attack_kind="bite", attack_radius=.34, roar=dict(time=3.0, open=50, shake=4.5), bite=dict(time=1.25, reach=.30, open=54),
+    reach=dict(pitch=27, spine=17, neck=64, crouch=.13, head=44), rest_pose=dict(neck=-14, curl=8, pitch=4, rise=.11))
 
 
 def clips(k):

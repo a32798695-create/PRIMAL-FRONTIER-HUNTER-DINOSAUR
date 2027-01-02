@@ -18,7 +18,7 @@ sys.path.insert(0, HERE)
 
 import numpy as np
 
-from dinolib import bake, gltf, grid, model, rig, skin
+from dinolib import bake, export, gltf, grid, model, rig, skin
 
 
 def geo(sp, name, cache, coarse=1.0):
@@ -100,6 +100,8 @@ def main():
         path = f"{ROOT}/assets/models/dinosaurs/{a.species}.glb"
         surfaces = [("skin", model.assemble(m, r))]
         gltf.write(path, a.species, r, surfaces, done.clips if done else {})
+        if done:
+            export.write(ROOT, sp, sc, r, m, done.clips)
         print(f"glb: {os.path.getsize(path) / 1e6:.1f} MB")
 
 
